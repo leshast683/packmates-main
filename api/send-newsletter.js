@@ -9,6 +9,7 @@
  * trigger this — see isAuthorizedCron() below.
  */
 const { isAuthorizedCron } = require('./_cron-auth');
+const { welcomeEmailCopy } = require('./_email-copy');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed.' });
@@ -58,7 +59,7 @@ module.exports = async function handler(req, res) {
   let recipients = [];
   try {
     const profRes = await fetch(
-      `${SB_URL}/rest/v1/profiles?select=id,newsletter_unsub_token&notif->>updates=eq.true`,
+      `${SB_URL}/rest/v1/profiles?select=id,newsletter_unsub_token,language&notif->>updates=eq.true`,
       { headers: adminHeaders }
     );
     if (!profRes.ok) throw new Error(await profRes.text());
@@ -80,7 +81,7 @@ module.exports = async function handler(req, res) {
         users.forEach(u => {
           const p = byId.get(u.id);
           if (p && u.email && u.email_confirmed_at) {
-            recipients.push({ email: u.email, token: p.newsletter_unsub_token, userId: u.id });
+            recipients.push({ email: u.email, token: p.newsletter_unsub_token, userId: u.id, language: p.language });
             resolved++;
           }
         });
@@ -108,7 +109,7 @@ module.exports = async function handler(req, res) {
         from: 'Packmates AI <newsletter@packmatesai.com>',
         to: r.email,
         subject: newsletter.subject,
-        html: buildNewsletterHtml(newsletter, r.userId, r.token),
+        html: buildNewsletterHtml(newsletter, r.userId, r.token, r.language),
       }));
       const batchRes = await fetch('https://api.resend.com/emails/batch', {
         method: 'POST',
@@ -474,8 +475,15 @@ function renderDefaultContent(n) {
             </tr>`;
 }
 
-function buildNewsletterHtml(n, userId, token) {
+function buildNewsletterHtml(n, userId, token, language) {
   const unsubUrl = `https://packmatesai.com/api/unsubscribe-newsletter?u=${encodeURIComponent(userId)}&t=${encodeURIComponent(token)}`;
+  /* The newsletter's own headline/body/CTA text is hand-authored per week
+     directly in Supabase (one shared row sent to every recipient) - not
+     something this code can retroactively translate, since there's no
+     per-language content to translate it from. The unsubscribe line is
+     the only genuinely static, code-controlled string here, so it's the
+     only part that localizes per recipient. */
+  const unsubLabel = welcomeEmailCopy(language).unsubscribe;
   const cta = (n.cta_text && n.cta_url) ? `
                 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px auto 0;">
                   <tr>
@@ -543,7 +551,7 @@ function buildNewsletterHtml(n, userId, token) {
               <td class="email-footer" style="padding:18px 32px 28px;border-top:1px solid #eef1f5;text-align:center;">
                 <p class="email-text-3" style="margin:0;color:#7a9aad;font-size:12px;line-height:1.6;">
                   Packmates AI · <a href="https://packmatesai.com" style="color:#7a9aad;">packmatesai.com</a><br />
-                  <a href="${unsubUrl}" style="color:#7a9aad;text-decoration:underline;">Unsubscribe from this newsletter</a>
+                  <a href="${unsubUrl}" style="color:#7a9aad;text-decoration:underline;">${unsubLabel}</a>
                 </p>
               </td>
             </tr>

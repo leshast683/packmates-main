@@ -7,6 +7,8 @@
  * between tabs/frames can never double-send.
  */
 
+const { welcomeEmailCopy } = require('./_email-copy');
+
 const ALLOWED_ORIGINS = ['https://packmatesai.com', 'https://www.packmatesai.com'];
 
 module.exports = async function handler(req, res) {
@@ -60,7 +62,7 @@ module.exports = async function handler(req, res) {
   /* ── Claim the send: flip the flag only if it's still false. An empty
      result means someone else already claimed it (retry / race) — bail
      out quietly rather than sending a duplicate. ── */
-  let name = '';
+  let name = '', language = '';
   try {
     const claimRes = await fetch(
       `${SB_URL}/rest/v1/profiles?id=eq.${userId}&welcome_email_sent=eq.false`,
@@ -77,12 +79,14 @@ module.exports = async function handler(req, res) {
     const claimed = await claimRes.json();
     if (!claimed.length) return res.status(200).json({ success: true, skipped: true });
     name = claimed[0]?.name || '';
+    language = claimed[0]?.language || '';
   } catch (e) {
     console.error('[send-welcome-email] claim error:', e);
     return res.status(500).json({ error: 'Failed to send welcome email.' });
   }
 
   const firstName = name.trim().split(/\s+/)[0] || 'there';
+  const copy = welcomeEmailCopy(language);
 
   try {
     const emailRes = await fetch('https://api.resend.com/emails', {
@@ -94,8 +98,8 @@ module.exports = async function handler(req, res) {
       body: JSON.stringify({
         from: 'Packmates AI <welcome@packmatesai.com>',
         to: userEmail,
-        subject: 'Welcome to Packmates AI 🧳',
-        html: buildWelcomeEmailHtml(firstName),
+        subject: copy.subject,
+        html: buildWelcomeEmailHtml(firstName, copy),
       }),
     });
     if (!emailRes.ok) {
@@ -128,7 +132,7 @@ const DARK_MODE_CSS = `
         table.email-icon-chip { background: rgba(255,255,255,0.92) !important; box-shadow: 0 2px 8px rgba(0,0,0,0.35); }
       }`;
 
-function buildWelcomeEmailHtml(firstName) {
+function buildWelcomeEmailHtml(firstName, copy) {
   return `<!doctype html>
 <html>
   <head>
@@ -147,16 +151,16 @@ function buildWelcomeEmailHtml(firstName) {
             <tr>
               <td style="background-color:#0d3347;background:linear-gradient(135deg,#5f9d30,#0d3347);padding:36px 32px;text-align:center;">
                 <img src="https://packmatesai.com/img/icon-192.png" width="56" height="56" alt="Packmates" style="border-radius:14px;display:block;margin:0 auto 16px;" />
-                <div style="color:#ffffff;font-size:22px;font-weight:700;letter-spacing:-0.02em;">Welcome to Packmates AI, ${escapeHtml(firstName)}!</div>
+                <div style="color:#ffffff;font-size:22px;font-weight:700;letter-spacing:-0.02em;">${copy.headerTitle(escapeHtml(firstName))}</div>
               </td>
             </tr>
             <tr>
               <td style="padding:32px;">
                 <p class="email-text-1" style="margin:0 0 16px;color:#0a1f2e;font-size:16px;line-height:1.6;">
-                  Your account is confirmed and ready to go. Packmates AI builds smart, weather-aware packing lists for every trip — so you never over-pack, under-pack, or forget the one thing you actually needed.
+                  ${copy.intro}
                 </p>
                 <p class="email-text-2" style="margin:0 0 24px;color:#3d5a70;font-size:15px;line-height:1.6;">
-                  Here's what you can do right away:
+                  ${copy.subIntro}
                 </p>
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:28px;">
                   <tr>
@@ -166,7 +170,7 @@ function buildWelcomeEmailHtml(firstName) {
                       </table>
                     </td>
                     <td valign="middle" class="email-text-1" style="padding:0 0 16px;color:#0a1f2e;font-size:15px;line-height:1.5;">
-                      Create a trip and get a packing list tailored to your destination's real forecast
+                      ${copy.bullet1}
                     </td>
                   </tr>
                   <tr>
@@ -176,7 +180,7 @@ function buildWelcomeEmailHtml(firstName) {
                       </table>
                     </td>
                     <td valign="middle" class="email-text-1" style="padding:0 0 16px;color:#0a1f2e;font-size:15px;line-height:1.5;">
-                      Invite packmates to share the same list and split what to bring
+                      ${copy.bullet2}
                     </td>
                   </tr>
                   <tr>
@@ -186,7 +190,7 @@ function buildWelcomeEmailHtml(firstName) {
                       </table>
                     </td>
                     <td valign="middle" class="email-text-1" style="padding:0;color:#0a1f2e;font-size:15px;line-height:1.5;">
-                      Track your packing streak and level up as you travel more
+                      ${copy.bullet3}
                     </td>
                   </tr>
                 </table>
@@ -194,7 +198,7 @@ function buildWelcomeEmailHtml(firstName) {
                   <tr>
                     <td style="border-radius:12px;background-color:#0d3347;background:linear-gradient(135deg,#5f9d30,#0d3347);">
                       <a href="https://packmatesai.com/newTrip.html" style="display:inline-block;padding:14px 32px;color:#ffffff;font-size:15px;font-weight:700;text-decoration:none;border-radius:12px;">
-                        Start your first trip
+                        ${copy.cta}
                       </a>
                     </td>
                   </tr>
@@ -204,7 +208,7 @@ function buildWelcomeEmailHtml(firstName) {
             <tr>
               <td class="email-footer" style="padding:20px 32px 32px;border-top:1px solid #eef1f5;text-align:center;">
                 <p class="email-text-3" style="margin:0;color:#7a9aad;font-size:12px;line-height:1.6;">
-                  Need help? Reach us any time at <a href="mailto:support@packmatesai.com" style="color:#0c7a7a;">support@packmatesai.com</a>.<br />
+                  ${copy.footerHelp('support@packmatesai.com')}<br />
                   Packmates AI · <a href="https://packmatesai.com" style="color:#7a9aad;">packmatesai.com</a>
                 </p>
               </td>
