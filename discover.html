@@ -1566,6 +1566,13 @@
       <span data-i18n="nav.profile">Profile</span>
     </button>
   </nav>
+  <script>
+    // See newTrip.html's identical comment: the early applyTranslations()
+    // call runs before the parser reaches this far down the document, so
+    // this nav's data-i18n spans don't exist yet at that point. Re-running
+    // it now (nav is in the DOM) is what actually translates it.
+    if (typeof applyTranslations === 'function') applyTranslations();
+  </script>
   <script src="lib/app-shell.js"></script>
   <script src="lib/capacitor-nav.js"></script>
 </body>

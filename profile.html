@@ -2004,6 +2004,13 @@
     <button class="bn-btn" data-tab="newTrip.html" onclick="location.href='newTrip.html'"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg><span data-i18n="nav.newTrip">New Trip</span></button>
     <button class="bn-btn active" data-tab="profile.html" onclick="location.href='profile.html'"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span data-i18n="nav.profile">Profile</span></button>
   </nav>
+  <script>
+    // See newTrip.html's identical comment: the early applyTranslations()
+    // call runs before the parser reaches this far down the document, so
+    // this nav's data-i18n spans don't exist yet at that point. Re-running
+    // it now (nav is in the DOM) is what actually translates it.
+    if (typeof applyTranslations === 'function') applyTranslations();
+  </script>
   <script src="lib/app-shell.js"></script>
   <script src="lib/capacitor-nav.js"></script>
 </body>
