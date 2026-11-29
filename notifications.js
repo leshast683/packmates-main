@@ -193,15 +193,18 @@
     document.head.appendChild(el);
   }
 
+  // label is a translation key, not display text - resolved via tr() at
+  // render time (below) so it reflects whatever language is active then,
+  // not whatever was active when this module first loaded.
   const _ICONS = {
-    packing:     { cls: 'pm-ti-green',  img: 'img/notif_packing.png',     label: 'Pack Up' },
-    reminder:    { cls: 'pm-ti-blue',   img: 'img/notif_reminder.png',    label: 'Reminder' },
-    alert:       { cls: 'pm-ti-orange', img: 'img/notif_alert.png',       label: 'Heads Up' },
-    trip:        { cls: 'pm-ti-green',  img: 'img/notif_trip.png',        label: 'Trip' },
-    join:        { cls: 'pm-ti-purple', img: 'img/notif_join.png',      label: 'Joined' },
-    social:      { cls: 'pm-ti-purple', img: 'img/notif_social.png',      label: 'Packmate' },
-    achievement: { cls: 'pm-ti-amber',  img: 'img/notif_achievement.png', label: 'Level Up!' },
-    weather:     { cls: 'pm-ti-blue',   img: 'img/notif_weather.png',     label: 'Weather Update' },
+    packing:     { cls: 'pm-ti-green',  img: 'img/notif_packing.png',     label: 'notif.type.packing' },
+    reminder:    { cls: 'pm-ti-blue',   img: 'img/notif_reminder.png',    label: 'notif.type.reminder' },
+    alert:       { cls: 'pm-ti-orange', img: 'img/notif_alert.png',       label: 'notif.type.alert' },
+    trip:        { cls: 'pm-ti-green',  img: 'img/notif_trip.png',        label: 'notif.type.trip' },
+    join:        { cls: 'pm-ti-purple', img: 'img/notif_join.png',      label: 'notif.type.join' },
+    social:      { cls: 'pm-ti-purple', img: 'img/notif_social.png',      label: 'notif.type.social' },
+    achievement: { cls: 'pm-ti-amber',  img: 'img/notif_achievement.png', label: 'notif.type.achievement' },
+    weather:     { cls: 'pm-ti-blue',   img: 'img/notif_weather.png',     label: 'notif.type.weather' },
   };
 
   // Toasts queue instead of interrupting each other - if two notifications
@@ -258,8 +261,8 @@
       <div class="pm-toast-icon ${meta.cls}">${iconHTML}</div>
       <div class="pm-toast-body">
         <div class="pm-toast-top-row">
-          <div class="pm-toast-label">${meta.label}</div>
-          <div class="pm-toast-time">now</div>
+          <div class="pm-toast-label">${tr(meta.label)}</div>
+          <div class="pm-toast-time">${tr('notif.time.justNow')}</div>
         </div>
         <div class="pm-toast-text" title="${full}">${full}</div>
       </div>
@@ -309,14 +312,14 @@
       // 50%/100% milestones, and a catch-all re-firing every 36 hours -
       // far more volume than a "reminder" should be. ──
       if (days === 7) {
-        if (push('reminder', `One week until ${dest}! Don't forget to start packing.`, dest, `${id}_7d`))
-          newNotif = { type: 'reminder', text: `One week until ${dest}! Don't forget to start packing.` };
+        const text = tr('notif.reminder.oneWeek', { destination: dest });
+        if (push('reminder', text, dest, `${id}_7d`)) newNotif = { type: 'reminder', text };
       } else if (days === 3) {
-        if (push('alert', `Only 3 days until ${dest} — start packing now!`, dest, `${id}_3d`))
-          newNotif = { type: 'alert', text: `Only 3 days until ${dest} — start packing now!` };
+        const text = tr('notif.reminder.threeDays', { destination: dest });
+        if (push('alert', text, dest, `${id}_3d`)) newNotif = { type: 'alert', text };
       } else if (days === 1) {
-        if (push('alert', `Tomorrow is the big day! Final packing check for ${dest}.`, dest, `${id}_1d`))
-          newNotif = { type: 'alert', text: `Tomorrow is the big day! Final check for ${dest}.` };
+        const text = tr('notif.reminder.tomorrow', { destination: dest });
+        if (push('alert', text, dest, `${id}_1d`)) newNotif = { type: 'alert', text };
       }
 
       if (newNotif) showToast(newNotif.text, newNotif.type, '');
@@ -370,12 +373,12 @@
     };
   }
 
-  const _WX_CHANGE_MSG = {
-    rainy: 'rain is now in the forecast for {dest}. We recommend packing an umbrella or rain jacket.',
-    snowy: 'snow is now in the forecast for {dest}. We recommend packing warm, waterproof layers.',
-    cold:  "it's turning colder in {dest}. We recommend packing warmer layers.",
-    hot:   "it's heating up in {dest}. We recommend packing lighter clothing and sunscreen.",
-    windy: "it's looking windy in {dest}. We recommend packing a windbreaker.",
+  const _WX_CHANGE_KEYS = {
+    rainy: 'notif.weather.rainy',
+    snowy: 'notif.weather.snowy',
+    cold:  'notif.weather.cold',
+    hot:   'notif.weather.hot',
+    windy: 'notif.weather.windy',
   };
 
   async function checkWeatherChange() {
@@ -414,13 +417,13 @@
       let text = null, changeKey = null;
       for (const k of ['rainy', 'snowy', 'cold', 'hot', 'windy']) {
         if (curFlags[k] && !prevFlags[k]) {
-          text = `Your destination weather had changed — ${_WX_CHANGE_MSG[k].replace('{dest}', dest)}`;
+          text = tr(_WX_CHANGE_KEYS[k], { destination: dest });
           changeKey = k;
           break;
         }
       }
       if (!text && !curFlags.rainy && prevFlags.rainy) {
-        text = `Good news — the forecast for ${dest} cleared up! Rain is no longer expected.`;
+        text = tr('notif.weather.rainyOff', { destination: dest });
         changeKey = 'rainy_off';
       }
       if (!text) return;
@@ -443,17 +446,10 @@
     { name:'Priya Sharma',     dests:['Rajasthan','Bhutan','Vietnam','Jordan','Portugal'] },
     { name:'Liam Brooks',      dests:['Banff','Patagonia','Norwegian Fjords','New Zealand','Yellowstone'] },
   ];
-  const _BOT_TEMPLATES = [
-    (n,d) => `<strong>${n}</strong> just added a packing list for ${d}!`,
-    (n,d) => `<strong>${n}</strong> completed their trip to ${d} 🎒`,
-    (n,d) => `<strong>${n}</strong> is planning a trip to ${d} — want to join?`,
-    (n,d) => `<strong>${n}</strong> just landed in ${d} ✈️`,
-    (n,d) => `<strong>${n}</strong> packed for ${d} in record time! 🧳`,
-    (n,d) => `Your packmate <strong>${n}</strong> is heading to ${d} next week!`,
-    (n,d) => `<strong>${n}</strong> discovered a hidden gem in ${d}!`,
-    (n,d) => `<strong>${n}</strong> checked off all items for their ${d} trip!`,
-    (n,d) => `<strong>${n}</strong> posted a new update from ${d}`,
-    (n,d) => `<strong>${n}</strong> shared a packing tip from ${d}!`,
+  const _BOT_TEMPLATE_KEYS = [
+    'notif.bot.addedList', 'notif.bot.completedTrip', 'notif.bot.planning', 'notif.bot.landed',
+    'notif.bot.packedFast', 'notif.bot.headingNextWeek', 'notif.bot.hiddenGem', 'notif.bot.checkedOff',
+    'notif.bot.postedUpdate', 'notif.bot.sharedTip',
   ];
 
   // Capped to 2 per rolling 7 days (was up to 1/day = 7/week) and spaced
@@ -475,8 +471,8 @@
       const rng = (n) => Math.floor(Math.random() * n);
       const bot  = _BOT_TRAVELERS[rng(_BOT_TRAVELERS.length)];
       const dest = bot.dests[rng(bot.dests.length)];
-      const tpl  = _BOT_TEMPLATES[rng(_BOT_TEMPLATES.length)];
-      const html = tpl(bot.name, dest);
+      const tplKey = _BOT_TEMPLATE_KEYS[rng(_BOT_TEMPLATE_KEYS.length)];
+      const html = tr(tplKey, { name: bot.name, destination: dest });
       const plain = html.replace(/<[^>]+>/g, '');
       push('social', html, '', 'bot_' + now);
       setTimeout(() => showToast(plain, 'social', ''), 3000);
@@ -533,11 +529,11 @@
                notifications.html's buildItemHTML, and in the toast's own
                innerHTML below. The <strong> tag itself is intentional,
                developer-authored markup, not something to escape. */
-            const name = escapeHtml(adder?.name || 'A packmate');
-            const dest = escapeHtml(tripRes?.data?.data?.destination || 'a trip');
-            const text = `<strong>${name}</strong> added you to their trip to ${dest}! 🎒`;
+            const name = escapeHtml(adder?.name || tr('tripPreview.aPackmate'));
+            const dest = escapeHtml(tripRes?.data?.data?.destination || tr('notif.defaultTripFallback'));
+            const text = tr('notif.default.addedToTrip', { name, destination: dest });
             if (push('join', text, dest, `real_added_${row.trip_id}_${myUserId}`)) {
-              showToast(`${name} added you to their trip to ${dest}!`, 'join', dest);
+              showToast(text, 'join', dest);
             }
             return;
           }
@@ -548,11 +544,11 @@
 
           const members = await DB.getTripMembers(row.trip_id);
           const joiner = members.find(m => m.user_id === row.user_id);
-          const name = escapeHtml(joiner?.name || 'Someone');
-          const dest = escapeHtml(trip.destination || 'your trip');
-          const text = `<strong>${name}</strong> joined your trip to ${dest}! 🎒`;
+          const name = escapeHtml(joiner?.name || tr('tripPreview.aPackmate'));
+          const dest = escapeHtml(trip.destination || tr('notif.defaultTripFallback'));
+          const text = tr('notif.default.joinedYourTrip', { name, destination: dest });
           if (push('join', text, dest, `real_join_${row.trip_id}_${row.user_id}`)) {
-            showToast(`${name} joined your trip to ${dest}!`, 'join', dest);
+            showToast(text, 'join', dest);
           }
         })
         .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'trip_members' }, payload => {
@@ -612,9 +608,9 @@
           sbClient.from('trips').select('data').eq('id', row.trip_id).maybeSingle(),
         ]);
         const adder = members.find(m => m.user_id === row.added_by);
-        const name = escapeHtml(adder?.name || 'A packmate'); // see _initRealSocialEvents()'s own name/dest for why
-        const dest = escapeHtml(tripRes?.data?.data?.destination || 'a trip');
-        push('join', `<strong>${name}</strong> added you to their trip to ${dest}! 🎒`, dest, `real_added_${row.trip_id}_${myUserId}`);
+        const name = escapeHtml(adder?.name || tr('tripPreview.aPackmate')); // see _initRealSocialEvents()'s own name/dest for why
+        const dest = escapeHtml(tripRes?.data?.data?.destination || tr('notif.defaultTripFallback'));
+        push('join', tr('notif.default.addedToTrip', { name, destination: dest }), dest, `real_added_${row.trip_id}_${myUserId}`);
       }
 
       // ── Trips I had cached that I'm silently no longer a member of ──
