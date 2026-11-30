@@ -35,6 +35,11 @@ private struct MainTabView: View {
             case .profile: ProfileView()
             }
 
+            LinearGradient(colors: [.clear, .black.opacity(0.35)], startPoint: .top, endPoint: .bottom)
+                .frame(height: 130)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                .allowsHitTesting(false)
+
             CustomTabBar()
         }
         .ignoresSafeArea(edges: .bottom)

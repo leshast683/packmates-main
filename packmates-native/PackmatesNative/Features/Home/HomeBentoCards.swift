@@ -372,24 +372,20 @@ struct ExploreCardView: View {
             } else {
                 LinearGradient(colors: CSSGradientParser.hexColors(from: destination.fallback), startPoint: .topLeading, endPoint: .bottomTrailing)
             }
-            // Text-shadow alone (matching explore-card-label/-country's
-            // real CSS) wasn't reliably legible over bright photos — a
-            // strong bottom-anchored scrim keeps the name/country
-            // actually readable on every destination photo.
-            LinearGradient(colors: [.black.opacity(0.2), .clear], startPoint: .top, endPoint: .center)
-            LinearGradient(colors: [.black.opacity(0.88), .black.opacity(0)], startPoint: .bottom, endPoint: .center)
-            VStack(alignment: .leading, spacing: 2) {
+            // No overlay/scrim — matches the real design exactly: bold
+            // white text with just a drop shadow, directly on the photo.
+            VStack(alignment: .leading, spacing: 3) {
                 Text(destination.name)
-                    .font(.montserrat(.bold, size: 15))
+                    .font(.montserrat(.bold, size: 20))
                     .foregroundStyle(.white)
-                    .shadow(color: .black.opacity(0.7), radius: 3, y: 1)
+                    .shadow(color: .black.opacity(0.8), radius: 4, y: 1)
                 Text(destination.country.uppercased())
-                    .font(.montserrat(.bold, size: 9))
+                    .font(.montserrat(.bold, size: 11))
                     .tracking(1)
-                    .foregroundStyle(.white.opacity(0.95))
-                    .shadow(color: .black.opacity(0.7), radius: 2, y: 1)
+                    .foregroundStyle(.white)
+                    .shadow(color: .black.opacity(0.8), radius: 3, y: 1)
             }
-            .padding(13)
+            .padding(14)
         }
         .frame(width: 140, height: 160)
         .clipShape(RoundedRectangle(cornerRadius: 20))
