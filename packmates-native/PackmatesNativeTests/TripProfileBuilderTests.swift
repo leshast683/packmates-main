@@ -1,0 +1,124 @@
+import Testing
+@testable import PackmatesNative
+
+@Suite("TripProfileBuilder")
+struct TripProfileBuilderTests {
+    @Test("beach destination in July: hot and beach true, cold/snowy/ski false")
+    func beachDestination() {
+        let input = TripProfileInput(destination: "Hawaii", fromDate: "2026-07-10", destinationCountry: "United States", activityCategories: [], id: nil)
+        let p = TripProfileBuilder.build(input)
+        #expect(p.beach == true)
+        #expect(p.hot == true)
+        #expect(p.cold == false)
+        #expect(p.snowy == false)
+        #expect(p.ski == false)
+    }
+
+    @Test("four-season city in January: cold and snowy true, hot false")
+    func fourSeasonWinter() {
+        let input = TripProfileInput(destination: "Paris", fromDate: "2026-01-15", destinationCountry: "France", activityCategories: [], id: nil)
+        let p = TripProfileBuilder.build(input)
+        #expect(p.cold == true)
+        #expect(p.snowy == true)
+        #expect(p.hot == false)
+        #expect(p.rainy == false)
+    }
+
+    @Test("four-season city in July: hot true, cold/snowy false")
+    func fourSeasonSummer() {
+        let input = TripProfileInput(destination: "Paris", fromDate: "2026-07-15", destinationCountry: "France", activityCategories: [], id: nil)
+        let p = TripProfileBuilder.build(input)
+        #expect(p.hot == true)
+        #expect(p.cold == false)
+        #expect(p.snowy == false)
+    }
+
+    @Test("four-season city in April: rainy (and therefore windy) true")
+    func fourSeasonShoulder() {
+        let input = TripProfileInput(destination: "Berlin", fromDate: "2026-04-10", destinationCountry: "Germany", activityCategories: [], id: nil)
+        let p = TripProfileBuilder.build(input)
+        #expect(p.rainy == true)
+        #expect(p.windy == true)
+        #expect(p.hot == false)
+        #expect(p.cold == false)
+    }
+
+    @Test("ski destination seeds cold/snowy/ski directly, no month needed")
+    func skiDestination() {
+        let input = TripProfileInput(destination: "Aspen", fromDate: nil, destinationCountry: "United States", activityCategories: [], id: nil)
+        let p = TripProfileBuilder.build(input)
+        #expect(p.ski == true)
+        #expect(p.cold == true)
+        #expect(p.snowy == true)
+    }
+
+    @Test("Beach activity chip escalates hot even for a non-beach destination")
+    func beachActivityEscalatesHot() {
+        let input = TripProfileInput(destination: "Berlin", fromDate: "2026-01-10", destinationCountry: "Germany", activityCategories: ["Beach"], id: nil)
+        let p = TripProfileBuilder.build(input)
+        #expect(p.beach == true)
+        #expect(p.hot == true) // escalation overrides the cold winter guess
+    }
+
+    @Test("Snow Sports activity chip sets ski, cold, and snowy")
+    func snowSportsActivityEscalates() {
+        let input = TripProfileInput(destination: "Generic Town", fromDate: "2026-07-10", destinationCountry: "United States", activityCategories: ["Snow Sports"], id: nil)
+        let p = TripProfileBuilder.build(input)
+        #expect(p.ski == true)
+        #expect(p.cold == true)
+        #expect(p.snowy == true)
+    }
+
+    @Test("US destinationCountry means not international")
+    func domesticTrip() {
+        let input = TripProfileInput(destination: "Chicago", fromDate: "2026-07-01", destinationCountry: "United States", activityCategories: [], id: nil)
+        #expect(TripProfileBuilder.build(input).isInternational == false)
+    }
+
+    @Test("non-US destinationCountry means international")
+    func internationalTrip() {
+        let input = TripProfileInput(destination: "Rome", fromDate: "2026-07-01", destinationCountry: "Italy", activityCategories: [], id: nil)
+        #expect(TripProfileBuilder.build(input).isInternational == true)
+    }
+
+    @Test("unknown destinationCountry defaults to international")
+    func unknownCountryDefaultsInternational() {
+        let input = TripProfileInput(destination: "Somewhere", fromDate: "2026-07-01", destinationCountry: nil, activityCategories: [], id: nil)
+        #expect(TripProfileBuilder.build(input).isInternational == true)
+    }
+
+    @Test("springAllergy true for March through May, false outside it", arguments: [
+        (3, true), (4, true), (5, true), (2, false), (6, false)
+    ])
+    func springAllergyMonths(month: Int, expected: Bool) {
+        let dateString = String(format: "2026-%02d-15", month)
+        let input = TripProfileInput(destination: "Nowhere", fromDate: dateString, destinationCountry: "United States", activityCategories: [], id: nil)
+        #expect(TripProfileBuilder.build(input).springAllergy == expected)
+    }
+
+    @Test("fromDate month is parsed by string slice, immune to timezone-shifting Date parsing bugs")
+    func monthParsedByStringSlice() {
+        // If this were parsed via `Date(from:)` + a UTC calendar in a
+        // timezone behind UTC, "2026-03-01" could shift to February.
+        let input = TripProfileInput(destination: "Nowhere", fromDate: "2026-03-01", destinationCountry: "United States", activityCategories: [], id: nil)
+        #expect(TripProfileBuilder.build(input).springAllergy == true)
+    }
+
+    @Test("live weather override wins over the static destination/season guess")
+    func liveWeatherOverride() {
+        let input = TripProfileInput(destination: "Hawaii", fromDate: "2026-01-10", destinationCountry: "United States", activityCategories: [], id: nil)
+        let live = LiveWeatherFlags(hot: false, cold: true, snowy: false, rainy: true, windy: false)
+        let p = TripProfileBuilder.build(input, liveWeather: live)
+        #expect(p.cold == true)
+        #expect(p.rainy == true)
+        #expect(p.windy == true) // windy is forced true whenever rainy live flag is true
+    }
+
+    @Test("sarong destination flag only set for the sarong destinations list")
+    func sarongDestination() {
+        let bali = TripProfileInput(destination: "Bali", fromDate: "2026-07-01", destinationCountry: "Indonesia", activityCategories: [], id: nil)
+        let paris = TripProfileInput(destination: "Paris", fromDate: "2026-07-01", destinationCountry: "France", activityCategories: [], id: nil)
+        #expect(TripProfileBuilder.build(bali).sarongDest == true)
+        #expect(TripProfileBuilder.build(paris).sarongDest == false)
+    }
+}
