@@ -1,0 +1,184 @@
+import Foundation
+import Supabase
+
+@MainActor
+@Observable
+final class PackingListViewModel {
+    struct DisplayItem: Identifiable {
+        let key: String
+        let category: PackingCategory
+        let name: String
+        var packed: Bool
+        var qty: Int
+        var isCustom: Bool
+        var id: String { key }
+    }
+
+    let trip: Trip
+    private(set) var itemsByCategory: [(category: PackingCategory, items: [DisplayItem])] = []
+    private(set) var packedCount = 0
+    private(set) var totalCount = 0
+    var isLoading = true
+    var errorMessage: String?
+    var newCustomItemName = ""
+    var newCustomItemCategory: PackingCategory = .clothing
+
+    private var itemState: [String: ItemState] = [:]
+    private var dismissed: Set<String> = []
+    private var customItems: [String: [String]] = [:]
+    private var userId: UUID?
+    private(set) var userGender: Gender = ""
+
+    private let packingStateRepository = PackingStateRepository()
+    private let weatherService = WeatherService()
+    let collab = RealtimeCollabManager()
+
+    init(trip: Trip) {
+        self.trip = trip
+    }
+
+    func load() async {
+        isLoading = true
+        defer { isLoading = false }
+        do {
+            userId = try await supabase.auth.session.user.id
+            guard let userId else { return }
+
+            async let stateTask = packingStateRepository.fetch(tripId: trip.id, userId: userId)
+            async let profileRow: ProfileGenderRow? = try? await supabase
+                .from("profiles").select("gender,name").eq("id", value: userId).single().execute().value
+
+            let state = try await stateTask
+            itemState = state.itemState
+            dismissed = state.dismissed
+            customItems = state.customItems
+            let profile = await profileRow
+            userGender = profile?.gender ?? ""
+
+            let liveWeather = await weatherService.liveFlags(for: trip)
+            rebuildList(liveWeather: liveWeather)
+
+            await collab.start(
+                tripId: trip.id, myUserId: userId, myName: profile?.name ?? "You"
+            ) { [weak self] remoteItemState in
+                Task { @MainActor in
+                    self?.applyRemoteItemState(remoteItemState)
+                }
+            }
+        } catch {
+            errorMessage = "Couldn't load this packing list. Please try again."
+        }
+    }
+
+    func stopCollaboration() {
+        Task { await collab.stop() }
+    }
+
+    /// Merges a remote item_state map into local state — only updates keys
+    /// whose packed/qty actually differ, matching the web app's change
+    /// detection exactly (not a blanket overwrite).
+    private func applyRemoteItemState(_ remote: [String: ItemState]) {
+        var changed = false
+        for (key, value) in remote {
+            if itemState[key]?.packed != value.packed || itemState[key]?.qty != value.qty {
+                itemState[key] = value
+                changed = true
+            }
+        }
+        guard changed else { return }
+        rebuildList(liveWeather: nil)
+    }
+
+    private struct ProfileGenderRow: Decodable {
+        let gender: String?
+        let name: String?
+    }
+
+    private func rebuildList(liveWeather: LiveWeatherFlags?) {
+        let profile = TripProfileBuilder.build(
+            TripProfileInput(
+                destination: trip.destination, fromDate: trip.fromDate,
+                destinationCountry: trip.destinationCountry,
+                activityCategories: trip.activityCategories, id: trip.id
+            ),
+            liveWeather: liveWeather
+        )
+
+        let keys = PackingListEngine.suggestedItemKeys(
+            profile: profile, userGender: userGender, dismissed: dismissed, customItems: customItems
+        )
+
+        var grouped: [PackingCategory: [DisplayItem]] = [:]
+        var order: [PackingCategory] = []
+        for key in keys {
+            let parts = key.components(separatedBy: "::")
+            guard parts.count == 2, let category = PackingCategory(rawValue: parts[0]) else { continue }
+            let name = parts[1]
+            let state = itemState[key] ?? ItemState()
+            let isCustom = (customItems[category.rawValue] ?? []).contains(name)
+            if grouped[category] == nil { order.append(category) }
+            grouped[category, default: []].append(
+                DisplayItem(key: key, category: category, name: name, packed: state.packed, qty: state.qty, isCustom: isCustom)
+            )
+        }
+        itemsByCategory = order.map { ($0, grouped[$0] ?? []) }
+        totalCount = keys.count
+        packedCount = keys.filter { (itemState[$0]?.packed ?? false) }.count
+    }
+
+    func togglePacked(_ item: DisplayItem) {
+        var state = itemState[item.key] ?? ItemState()
+        state.packed.toggle()
+        itemState[item.key] = state
+        rebuildList(liveWeather: nil)
+        save()
+    }
+
+    func incrementQty(_ item: DisplayItem) {
+        var state = itemState[item.key] ?? ItemState()
+        state.qty += 1
+        itemState[item.key] = state
+        rebuildList(liveWeather: nil)
+        save()
+    }
+
+    func decrementQty(_ item: DisplayItem) {
+        var state = itemState[item.key] ?? ItemState()
+        state.qty = max(1, state.qty - 1)
+        itemState[item.key] = state
+        rebuildList(liveWeather: nil)
+        save()
+    }
+
+    /// Dismissing an Essentials/Electronics item is a no-op in
+    /// PackingListEngine (ALWAYS_SUGGEST_CATS) — still safe to call from
+    /// the UI, it just won't hide.
+    func dismiss(_ item: DisplayItem) {
+        if item.isCustom {
+            customItems[item.category.rawValue]?.removeAll { $0 == item.name }
+        } else {
+            dismissed.insert(item.key)
+        }
+        itemState.removeValue(forKey: item.key)
+        rebuildList(liveWeather: nil)
+        save()
+    }
+
+    func addCustomItem() {
+        let name = newCustomItemName.trimmingCharacters(in: .whitespaces)
+        guard !name.isEmpty else { return }
+        customItems[newCustomItemCategory.rawValue, default: []].append(name)
+        // Restoring a dismissed stock item by typing its exact name back in
+        // matches the web app's "add item" behavior.
+        dismissed.remove(PackingListEngine.itemKey(newCustomItemCategory, name))
+        newCustomItemName = ""
+        rebuildList(liveWeather: nil)
+        save()
+    }
+
+    private func save() {
+        guard let userId else { return }
+        let state = PackingState(itemState: itemState, dismissed: dismissed, customItems: customItems, finished: false)
+        Task { await packingStateRepository.save(tripId: trip.id, userId: userId, state: state) }
+    }
+}

@@ -7,12 +7,14 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		03CD4F0AE5B185B211A74724 /* PackingListViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F299E22892C962EA5B7C3E27 /* PackingListViewModelTests.swift */; };
 		0A16DE603CDD0BBD02A8CAF0 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A2DBB341AB2231BB2BC42E2 /* AppState.swift */; };
 		15668C691E672864DD13C5ED /* PackmatesNativeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FEEF72BEBBF6B210083FDDE /* PackmatesNativeTests.swift */; };
 		1BC1AD6A302D91EFC0D2402A /* PackmatesNativeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F4FAC70074B5D1A23ECBE8F /* PackmatesNativeApp.swift */; };
 		2385A74166D84FB8DA5B6695 /* ItemDatabase.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA136A8E66768407ED3A2A06 /* ItemDatabase.swift */; };
 		2AF6C0A1CBDB8BAE068BA6F5 /* PackingStateRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00029B5A12311D298EDFA42D /* PackingStateRepository.swift */; };
 		2E86E7428E434EF70A030D63 /* ResetPasswordView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9ED3151E794BEAE59861FD6A /* ResetPasswordView.swift */; };
+		35F3A60F3F504C18E133C012 /* RealtimeCollabManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F81E8C6787C34D12E36DEF12 /* RealtimeCollabManager.swift */; };
 		3625DD65FC963C791BE8A286 /* SignupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86B3EF33AE376C1A98F28D6B /* SignupView.swift */; };
 		3A90003F26BBF6EB07DA2EE2 /* SupabaseClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = F33A521FA19C018D3375240F /* SupabaseClient.swift */; };
 		43F9D3356F092EA12D3B7421 /* PackingIconsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5C4A54A251FB56F974425BA /* PackingIconsTests.swift */; };
@@ -35,7 +37,10 @@
 		92CEF66CE9DBDC61A678617D /* SyncGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCD62FAB4BD3099881FF468C /* SyncGuard.swift */; };
 		941B4E864D186EA6ADA01557 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 478AC6BAB4D4C42867984F58 /* LoginView.swift */; };
 		94FE4E39D7DC6BA3D777BF5E /* Trip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 406F2C784134A0D966BFEBCD /* Trip.swift */; };
+		A62308DE1E8ACB43E7C82149 /* WeatherService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C2BF42A44961D14EC1CBCCF /* WeatherService.swift */; };
+		A720578047D230F140A8B4A1 /* PackingListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE9F735F451899454321F8A6 /* PackingListView.swift */; };
 		A81118256510D242FC401D13 /* PackingIconNames.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30BAC8012AFC150647C2FCAE /* PackingIconNames.swift */; };
+		AE684E629C4E16C0DB383E68 /* PackingListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B0D12F4DE9DC6CE99D1A679 /* PackingListViewModel.swift */; };
 		B302D4EC1B294AA2799C6A25 /* Debouncer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0902D664415EC5795235A094 /* Debouncer.swift */; };
 		B47ED0D818CF1EE3FAF689C2 /* DataLayerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFA07D91F5726B3DF1C03497 /* DataLayerTests.swift */; };
 		B660288EB8DD70CBE19C3A24 /* AuthServiceBehaviorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A789AC54F492E3DF7AF7E8EB /* AuthServiceBehaviorTests.swift */; };
@@ -79,9 +84,11 @@
 		540E98650DB835A54617C112 /* HomeViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeViewModel.swift; sourceTree = "<group>"; };
 		614800C7CD013B0BC3168092 /* OpenMeteoClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenMeteoClientTests.swift; sourceTree = "<group>"; };
 		67B1196749823C5AF0C988FD /* PackingListEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackingListEngine.swift; sourceTree = "<group>"; };
+		6B0D12F4DE9DC6CE99D1A679 /* PackingListViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackingListViewModel.swift; sourceTree = "<group>"; };
 		6E3BE7FE1C866C4CFF6AF480 /* LogoutOrderingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogoutOrderingTests.swift; sourceTree = "<group>"; };
 		712EC50C91FC34313DCF13ED /* PackingState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackingState.swift; sourceTree = "<group>"; };
 		7A2DBB341AB2231BB2BC42E2 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
+		7C2BF42A44961D14EC1CBCCF /* WeatherService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherService.swift; sourceTree = "<group>"; };
 		7FEEF72BEBBF6B210083FDDE /* PackmatesNativeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackmatesNativeTests.swift; sourceTree = "<group>"; };
 		85E4BA102FFB932AEE4E7125 /* Config.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Config.swift; sourceTree = "<group>"; };
 		86B3EF33AE376C1A98F28D6B /* SignupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignupView.swift; sourceTree = "<group>"; };
@@ -93,6 +100,7 @@
 		ADE717ED907019B2672C4424 /* TripProfileBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripProfileBuilder.swift; sourceTree = "<group>"; };
 		B313661B526A516E93B0EBAC /* PackmatesNative.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = PackmatesNative.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B725CA07D78EAC583BADDA95 /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
+		BE9F735F451899454321F8A6 /* PackingListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackingListView.swift; sourceTree = "<group>"; };
 		C229617B5A6546E8CEAAA2B8 /* AuthService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthService.swift; sourceTree = "<group>"; };
 		C4CB1D4498C4D85339338BAC /* NewTripViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewTripViewModelTests.swift; sourceTree = "<group>"; };
 		CC662DF79BA8F9AED4243526 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -103,8 +111,10 @@
 		E43AF994A6E85DCC8F79C417 /* SessionPersistenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionPersistenceTests.swift; sourceTree = "<group>"; };
 		E4F4B10CE42B5A14718EE1BF /* OpenMeteoClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenMeteoClient.swift; sourceTree = "<group>"; };
 		F2895D8C5DB359417C8BD8EA /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		F299E22892C962EA5B7C3E27 /* PackingListViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackingListViewModelTests.swift; sourceTree = "<group>"; };
 		F33A521FA19C018D3375240F /* SupabaseClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseClient.swift; sourceTree = "<group>"; };
 		F765C3C686A9D8DBEA1DD0C7 /* PackmatesNativeTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PackmatesNativeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		F81E8C6787C34D12E36DEF12 /* RealtimeCollabManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealtimeCollabManager.swift; sourceTree = "<group>"; };
 		F8854DBDB2D1134F0ED569F0 /* ItemDatabaseReachabilityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemDatabaseReachabilityTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -149,6 +159,7 @@
 				614800C7CD013B0BC3168092 /* OpenMeteoClientTests.swift */,
 				A5C4A54A251FB56F974425BA /* PackingIconsTests.swift */,
 				0B67DA7742AD65F00BF97B0F /* PackingListEngineTests.swift */,
+				F299E22892C962EA5B7C3E27 /* PackingListViewModelTests.swift */,
 				7FEEF72BEBBF6B210083FDDE /* PackmatesNativeTests.swift */,
 				503007C63FE59E4A80D77907 /* PasswordResetTests.swift */,
 				E43AF994A6E85DCC8F79C417 /* SessionPersistenceTests.swift */,
@@ -165,8 +176,17 @@
 				930966DAB1C00502C3EB36D7 /* Networking */,
 				EFACCC77093A0EFA3599B9E2 /* PackingEngine */,
 				AB376F64564DEC10D516C9B1 /* Persistence */,
+				5AAADE98D260123817A7641E /* Weather */,
 			);
 			path = Core;
+			sourceTree = "<group>";
+		};
+		5AAADE98D260123817A7641E /* Weather */ = {
+			isa = PBXGroup;
+			children = (
+				7C2BF42A44961D14EC1CBCCF /* WeatherService.swift */,
+			);
+			path = Weather;
 			sourceTree = "<group>";
 		};
 		6508A82E6F5D410642C94D70 /* Onboarding */ = {
@@ -195,6 +215,7 @@
 				AFC88ACCB9C3082F8FB8151E /* Home */,
 				022C857373D2720D45219998 /* NewTrip */,
 				6508A82E6F5D410642C94D70 /* Onboarding */,
+				9F1D804841A0D894B0987102 /* PackingList */,
 			);
 			path = Features;
 			sourceTree = "<group>";
@@ -230,6 +251,16 @@
 				3627D9C15041210676520BAF /* TripRepository.swift */,
 			);
 			path = Networking;
+			sourceTree = "<group>";
+		};
+		9F1D804841A0D894B0987102 /* PackingList */ = {
+			isa = PBXGroup;
+			children = (
+				BE9F735F451899454321F8A6 /* PackingListView.swift */,
+				6B0D12F4DE9DC6CE99D1A679 /* PackingListViewModel.swift */,
+				F81E8C6787C34D12E36DEF12 /* RealtimeCollabManager.swift */,
+			);
+			path = PackingList;
 			sourceTree = "<group>";
 		};
 		AB376F64564DEC10D516C9B1 /* Persistence */ = {
@@ -389,9 +420,12 @@
 				A81118256510D242FC401D13 /* PackingIconNames.swift in Sources */,
 				BD38DDC23359D624BF7DD7B4 /* PackingIcons.swift in Sources */,
 				857BD5CA3D97588FAF55BC47 /* PackingListEngine.swift in Sources */,
+				A720578047D230F140A8B4A1 /* PackingListView.swift in Sources */,
+				AE684E629C4E16C0DB383E68 /* PackingListViewModel.swift in Sources */,
 				4F9AA148D1A43B9CFDC04321 /* PackingState.swift in Sources */,
 				2AF6C0A1CBDB8BAE068BA6F5 /* PackingStateRepository.swift in Sources */,
 				1BC1AD6A302D91EFC0D2402A /* PackmatesNativeApp.swift in Sources */,
+				35F3A60F3F504C18E133C012 /* RealtimeCollabManager.swift in Sources */,
 				2E86E7428E434EF70A030D63 /* ResetPasswordView.swift in Sources */,
 				73847B9887AF8128215D0EDC /* RootView.swift in Sources */,
 				3625DD65FC963C791BE8A286 /* SignupView.swift in Sources */,
@@ -401,6 +435,7 @@
 				C923038CC25B027C6B5AB3DA /* TripProfile.swift in Sources */,
 				8D2CFEFB4BCC053D7F1DF4E2 /* TripProfileBuilder.swift in Sources */,
 				B9CECDDEACB8F638A2E64ED7 /* TripRepository.swift in Sources */,
+				A62308DE1E8ACB43E7C82149 /* WeatherService.swift in Sources */,
 				59E5DFDBB4B16645753BE032 /* WelcomeView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -417,6 +452,7 @@
 				63782CCAE15ACFA041BCE87E /* OpenMeteoClientTests.swift in Sources */,
 				43F9D3356F092EA12D3B7421 /* PackingIconsTests.swift in Sources */,
 				823F6B8F464D9CF8A510EEE4 /* PackingListEngineTests.swift in Sources */,
+				03CD4F0AE5B185B211A74724 /* PackingListViewModelTests.swift in Sources */,
 				15668C691E672864DD13C5ED /* PackmatesNativeTests.swift in Sources */,
 				711795AED6B095F347843D2B /* PasswordResetTests.swift in Sources */,
 				E2AAA21204709B381160ECAA /* SessionPersistenceTests.swift in Sources */,

@@ -68,7 +68,7 @@ struct HomeView: View {
         List {
             ForEach(viewModel.trips) { owned in
                 NavigationLink {
-                    PackingListPlaceholderView(trip: owned.trip)
+                    PackingListView(trip: owned.trip)
                 } label: {
                     TripRow(owned: owned)
                 }
@@ -102,18 +102,6 @@ private struct TripRow: View {
                 .foregroundStyle(.secondary)
         }
         .padding(.vertical, 4)
-    }
-}
-
-/// Stands in for the real packing list screen, built in a later milestone.
-private struct PackingListPlaceholderView: View {
-    let trip: Trip
-
-    var body: some View {
-        Text("Packing list for \(trip.destination) lands in a later milestone")
-            .multilineTextAlignment(.center)
-            .padding()
-            .navigationTitle(trip.destination)
     }
 }
 
