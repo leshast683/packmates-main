@@ -10,11 +10,13 @@
 		0A16DE603CDD0BBD02A8CAF0 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A2DBB341AB2231BB2BC42E2 /* AppState.swift */; };
 		15668C691E672864DD13C5ED /* PackmatesNativeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FEEF72BEBBF6B210083FDDE /* PackmatesNativeTests.swift */; };
 		1BC1AD6A302D91EFC0D2402A /* PackmatesNativeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F4FAC70074B5D1A23ECBE8F /* PackmatesNativeApp.swift */; };
+		2E86E7428E434EF70A030D63 /* ResetPasswordView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9ED3151E794BEAE59861FD6A /* ResetPasswordView.swift */; };
 		3625DD65FC963C791BE8A286 /* SignupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86B3EF33AE376C1A98F28D6B /* SignupView.swift */; };
 		3A90003F26BBF6EB07DA2EE2 /* SupabaseClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = F33A521FA19C018D3375240F /* SupabaseClient.swift */; };
 		59E5DFDBB4B16645753BE032 /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B725CA07D78EAC583BADDA95 /* WelcomeView.swift */; };
 		5C0F47A010DF7BA248A51B79 /* AuthService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C229617B5A6546E8CEAAA2B8 /* AuthService.swift */; };
 		605F1139460F37F94F763565 /* Config.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85E4BA102FFB932AEE4E7125 /* Config.swift */; };
+		711795AED6B095F347843D2B /* PasswordResetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 503007C63FE59E4A80D77907 /* PasswordResetTests.swift */; };
 		73847B9887AF8128215D0EDC /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EC87A9D15CAE8D00C605FF0 /* RootView.swift */; };
 		8107780776ADE2CDD7DED7E3 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CC662DF79BA8F9AED4243526 /* Assets.xcassets */; };
 		91BFE79171970512CC945057 /* LogoutOrderingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E3BE7FE1C866C4CFF6AF480 /* LogoutOrderingTests.swift */; };
@@ -44,11 +46,13 @@
 		3EC87A9D15CAE8D00C605FF0 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		3F4FAC70074B5D1A23ECBE8F /* PackmatesNativeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackmatesNativeApp.swift; sourceTree = "<group>"; };
 		478AC6BAB4D4C42867984F58 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
+		503007C63FE59E4A80D77907 /* PasswordResetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordResetTests.swift; sourceTree = "<group>"; };
 		6E3BE7FE1C866C4CFF6AF480 /* LogoutOrderingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogoutOrderingTests.swift; sourceTree = "<group>"; };
 		7A2DBB341AB2231BB2BC42E2 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
 		7FEEF72BEBBF6B210083FDDE /* PackmatesNativeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackmatesNativeTests.swift; sourceTree = "<group>"; };
 		85E4BA102FFB932AEE4E7125 /* Config.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Config.swift; sourceTree = "<group>"; };
 		86B3EF33AE376C1A98F28D6B /* SignupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignupView.swift; sourceTree = "<group>"; };
+		9ED3151E794BEAE59861FD6A /* ResetPasswordView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResetPasswordView.swift; sourceTree = "<group>"; };
 		A789AC54F492E3DF7AF7E8EB /* AuthServiceBehaviorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthServiceBehaviorTests.swift; sourceTree = "<group>"; };
 		B313661B526A516E93B0EBAC /* PackmatesNative.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = PackmatesNative.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B725CA07D78EAC583BADDA95 /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
@@ -87,6 +91,7 @@
 				A789AC54F492E3DF7AF7E8EB /* AuthServiceBehaviorTests.swift */,
 				6E3BE7FE1C866C4CFF6AF480 /* LogoutOrderingTests.swift */,
 				7FEEF72BEBBF6B210083FDDE /* PackmatesNativeTests.swift */,
+				503007C63FE59E4A80D77907 /* PasswordResetTests.swift */,
 				E43AF994A6E85DCC8F79C417 /* SessionPersistenceTests.swift */,
 				3C4EBA454C84690979CF792A /* SupabaseConnectivityTests.swift */,
 			);
@@ -106,6 +111,7 @@
 			isa = PBXGroup;
 			children = (
 				478AC6BAB4D4C42867984F58 /* LoginView.swift */,
+				9ED3151E794BEAE59861FD6A /* ResetPasswordView.swift */,
 				86B3EF33AE376C1A98F28D6B /* SignupView.swift */,
 				B725CA07D78EAC583BADDA95 /* WelcomeView.swift */,
 			);
@@ -277,6 +283,7 @@
 				B302D4EC1B294AA2799C6A25 /* Debouncer.swift in Sources */,
 				941B4E864D186EA6ADA01557 /* LoginView.swift in Sources */,
 				1BC1AD6A302D91EFC0D2402A /* PackmatesNativeApp.swift in Sources */,
+				2E86E7428E434EF70A030D63 /* ResetPasswordView.swift in Sources */,
 				73847B9887AF8128215D0EDC /* RootView.swift in Sources */,
 				3625DD65FC963C791BE8A286 /* SignupView.swift in Sources */,
 				3A90003F26BBF6EB07DA2EE2 /* SupabaseClient.swift in Sources */,
@@ -292,6 +299,7 @@
 				B660288EB8DD70CBE19C3A24 /* AuthServiceBehaviorTests.swift in Sources */,
 				91BFE79171970512CC945057 /* LogoutOrderingTests.swift in Sources */,
 				15668C691E672864DD13C5ED /* PackmatesNativeTests.swift in Sources */,
+				711795AED6B095F347843D2B /* PasswordResetTests.swift in Sources */,
 				E2AAA21204709B381160ECAA /* SessionPersistenceTests.swift in Sources */,
 				FCEE3E01BC3D6E5F9D849BCF /* SupabaseConnectivityTests.swift in Sources */,
 			);

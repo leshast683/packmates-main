@@ -68,6 +68,12 @@ struct LoginView: View {
                 }
                 .disabled(viewModel.isLoading || viewModel.email.isEmpty || viewModel.password.isEmpty)
             }
+
+            Section {
+                NavigationLink("Forgot password?") {
+                    ResetPasswordView()
+                }
+            }
         }
         .navigationTitle("Log In")
     }
