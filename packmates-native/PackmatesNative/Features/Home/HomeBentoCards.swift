@@ -128,7 +128,7 @@ struct ProgressCardView: View {
     let total: Int
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 6) {
             Text("PACKING PROGRESS")
                 .font(.montserrat(.bold, size: 9))
                 .tracking(1.6)
@@ -137,14 +137,14 @@ struct ProgressCardView: View {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text("\(pct)%")
-                        .font(.blauerNue(.heavy, size: 32))
+                        .font(.blauerNue(.heavy, size: 26))
                         .foregroundStyle(.white)
                     Text(total > 0 ? "\(packed)/\(total) items packed" : "Create a trip to start")
                         .font(.montserrat(size: 10))
                         .foregroundStyle(.white.opacity(0.62))
                 }
                 Spacer()
-                ProgressRing(pct: pct, size: 58, stroke: 5)
+                ProgressRing(pct: pct, size: 46, stroke: 4)
             }
 
             RoundedRectangle(cornerRadius: 99)
@@ -159,7 +159,8 @@ struct ProgressCardView: View {
                     }
                 }
         }
-        .padding(16)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
         .frame(maxWidth: .infinity)
         .background(
             LinearGradient(
@@ -249,10 +250,11 @@ struct WeatherCardView: View {
                     Text("No destination selected").font(.montserrat(size: 11)).foregroundStyle(.white.opacity(0.6))
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 12)
+                .padding(.vertical, 22)
             }
         }
-        .padding(18)
+        .padding(.horizontal, 18)
+        .padding(.vertical, 22)
         .frame(maxWidth: .infinity)
         .background(
             LinearGradient(colors: [Color(hex: "033d3d"), Brand.tealA, Color(hex: "4ecece")], startPoint: .topLeading, endPoint: .bottomTrailing)
@@ -374,20 +376,22 @@ struct ExploreCardView: View {
             }
             // No overlay/scrim — matches the real design exactly: bold
             // white text with just a drop shadow, directly on the photo.
+            // Name above, country below — same text block position across
+            // every card since they all share the same frame/padding.
             VStack(alignment: .leading, spacing: 3) {
                 Text(destination.name)
-                    .font(.montserrat(.bold, size: 20))
+                    .font(.montserrat(.bold, size: 18))
                     .foregroundStyle(.white)
                     .shadow(color: .black.opacity(0.8), radius: 4, y: 1)
                 Text(destination.country.uppercased())
-                    .font(.montserrat(.bold, size: 11))
+                    .font(.montserrat(.bold, size: 10))
                     .tracking(1)
                     .foregroundStyle(.white)
                     .shadow(color: .black.opacity(0.8), radius: 3, y: 1)
             }
             .padding(14)
         }
-        .frame(width: 150, height: 190)
+        .frame(width: 150, height: 205)
         .clipShape(RoundedRectangle(cornerRadius: 20))
         .shadow(color: .black.opacity(0.13), radius: 10, y: 4)
     }
