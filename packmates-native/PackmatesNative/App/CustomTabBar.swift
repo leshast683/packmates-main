@@ -49,7 +49,7 @@ struct CustomTabBar: View {
                 .offset(y: fabRise - fabRadius)
         }
         .padding(.horizontal, 14)
-        .padding(.bottom, 2)
+        .padding(.bottom, 0)
     }
 
     private func tabButton(_ tab: TabRouter.Tab, systemImage: String, label: String) -> some View {
