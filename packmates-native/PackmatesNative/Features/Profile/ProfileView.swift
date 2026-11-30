@@ -193,6 +193,13 @@ struct ProfileView: View {
             }
         }
         .onChange(of: viewModel.profile.language) {
+            // Updated immediately (not waiting on the save round-trip) so
+            // the UI re-renders in the new language right away — unlike
+            // the web app, which needs a full page reload for its
+            // persistent nav bar, SwiftUI just re-renders on its own.
+            if let language = viewModel.profile.language {
+                LanguageManager.shared.currentLanguage = language
+            }
             Task { await viewModel.save() }
         }
         .onChange(of: viewModel.profile.tempUnit) {

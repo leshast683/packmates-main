@@ -1,6 +1,14 @@
 import SwiftUI
 
 struct WelcomeView: View {
+    // Proof-of-concept for Phase 5's i18n mechanism: these two labels come
+    // from the real TRANSLATIONS keys via LanguageManager, so switching
+    // language in Profile re-renders them with no reload. Full rewiring of
+    // every other screen's strings is a deliberately separate follow-up
+    // (see the Phase 5 commit notes) — this screen demonstrates the
+    // mechanism works end-to-end, not a full UI pass.
+    @State private var language = LanguageManager.shared
+
     var body: some View {
         NavigationStack {
             VStack(spacing: 28) {
@@ -17,13 +25,13 @@ struct WelcomeView: View {
                 Spacer()
 
                 VStack(spacing: 12) {
-                    NavigationLink("Log In") {
+                    NavigationLink(language.tr("login.signIn")) {
                         LoginView()
                     }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.large)
 
-                    NavigationLink("Create Account") {
+                    NavigationLink(language.tr("signup.createAccountBtn")) {
                         SignupView()
                     }
                     .buttonStyle(.bordered)

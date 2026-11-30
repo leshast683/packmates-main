@@ -46,13 +46,20 @@ final class AppState {
         switch event {
         case .initialSession:
             route = session != nil ? .loggedIn : .loggedOut
+            if let userId = session?.user.id { await loadLanguage(userId: userId) }
         case .signedIn:
             route = .loggedIn
+            if let userId = session?.user.id { await loadLanguage(userId: userId) }
         case .signedOut:
             route = .loggedOut
             intentionalSignOut = false
         default:
             break
         }
+    }
+
+    private func loadLanguage(userId: UUID) async {
+        guard let language = try? await ProfileRepository().fetch(userId: userId).language, !language.isEmpty else { return }
+        LanguageManager.shared.currentLanguage = language
     }
 }
