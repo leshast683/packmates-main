@@ -10,7 +10,18 @@ struct RootView: View {
         case .loggedOut:
             WelcomeView()
         case .loggedIn:
+            MainTabView()
+        }
+    }
+}
+
+private struct MainTabView: View {
+    var body: some View {
+        TabView {
             HomeView()
+                .tabItem { Label("Trips", systemImage: "suitcase.fill") }
+            ProfileView()
+                .tabItem { Label("Profile", systemImage: "person.fill") }
         }
     }
 }
