@@ -387,7 +387,7 @@ struct ExploreCardView: View {
             }
             .padding(14)
         }
-        .frame(width: 140, height: 160)
+        .frame(width: 150, height: 190)
         .clipShape(RoundedRectangle(cornerRadius: 20))
         .shadow(color: .black.opacity(0.13), radius: 10, y: 4)
     }

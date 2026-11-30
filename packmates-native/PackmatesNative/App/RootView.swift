@@ -35,9 +35,19 @@ private struct MainTabView: View {
             case .profile: ProfileView()
             }
 
-            LinearGradient(colors: [.clear, .black.opacity(0.35)], startPoint: .top, endPoint: .bottom)
+            // Frosted glass that fades in from fully transparent to fully
+            // blurred, so content scrolling behind the tab bar eases into
+            // it instead of being cut off sharply or just darkened.
+            Rectangle()
+                .fill(.ultraThinMaterial)
+                .environment(\.colorScheme, .dark)
                 .frame(height: 130)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                .mask(
+                    LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
+                        .frame(height: 130)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                )
                 .allowsHitTesting(false)
 
             CustomTabBar()
