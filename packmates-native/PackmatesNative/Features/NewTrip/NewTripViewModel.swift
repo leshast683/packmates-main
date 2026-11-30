@@ -1,0 +1,159 @@
+import Foundation
+import Supabase
+
+@MainActor
+@Observable
+final class NewTripViewModel {
+    var tripName = ""
+    var destination = ""
+    var selectedDestinationCountry: String?
+    var fromDate = Date()
+    var toDate = Date().addingTimeInterval(86400 * 7)
+    var travelers = 1
+    var selectedActivities: Set<PackingCategory> = []
+    var notes = ""
+    var airline = ""
+
+    var suggestions: [OpenMeteoClient.GeocodingResult] = []
+    var weatherTags: [String] = []
+    var isLoadingWeather = false
+    var isSaving = false
+    var errorMessage: String?
+
+    /// Only the activity categories that are meaningful as trip-creation
+    /// chips (matches newTrip.html's 15 activity-chip data-category
+    /// values) — not every ITEM_DB category (Essentials/Clothing/etc.
+    /// aren't "activities" you pick).
+    static let activityChipCategories: [PackingCategory] = [
+        .beach, .snowSports, .hiking, .camping, .swimming, .gym,
+        .businessTrip, .nightOut, .baby, .themePark, .festival,
+        .roadTrip, .citySightseeing, .dining, .cruise,
+    ]
+
+    private var suggestionsTask: Task<Void, Never>?
+    private var weatherTask: Task<Void, Never>?
+    private let tripRepository = TripRepository()
+    private let packingStateRepository = PackingStateRepository()
+
+    private static let isoDateFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateFormat = "yyyy-MM-dd"
+        f.calendar = Calendar(identifier: .gregorian)
+        f.timeZone = TimeZone(identifier: "UTC")
+        return f
+    }()
+
+    func destinationChanged() {
+        selectedDestinationCountry = nil
+        suggestionsTask?.cancel()
+        guard !destination.trimmingCharacters(in: .whitespaces).isEmpty else {
+            suggestions = []
+            return
+        }
+        suggestionsTask = Task {
+            try? await Task.sleep(for: .milliseconds(260))
+            guard !Task.isCancelled else { return }
+            let results = await OpenMeteoClient.suggestions(for: destination, language: "en")
+            guard !Task.isCancelled else { return }
+            suggestions = results
+        }
+        scheduleWeatherFetch()
+    }
+
+    func selectSuggestion(_ suggestion: OpenMeteoClient.GeocodingResult) {
+        destination = suggestion.name
+        selectedDestinationCountry = suggestion.country
+        suggestions = []
+        scheduleWeatherFetch()
+    }
+
+    func datesChanged() {
+        scheduleWeatherFetch()
+    }
+
+    private func scheduleWeatherFetch() {
+        weatherTask?.cancel()
+        let dest = destination.trimmingCharacters(in: .whitespaces)
+        guard !dest.isEmpty else {
+            weatherTags = []
+            return
+        }
+        weatherTask = Task {
+            try? await Task.sleep(for: .milliseconds(900))
+            guard !Task.isCancelled else { return }
+            isLoadingWeather = true
+            defer { isLoadingWeather = false }
+
+            guard let place = await OpenMeteoClient.geocodeLookup(city: dest, language: "en") else { return }
+            guard !Task.isCancelled else { return }
+            let from = Self.isoDateFormatter.string(from: fromDate)
+            let to = Self.isoDateFormatter.string(from: toDate)
+            guard let weather = await OpenMeteoClient.fetchWeather(latitude: place.latitude, longitude: place.longitude, startDate: from, endDate: to) else { return }
+            guard !Task.isCancelled else { return }
+            weatherTags = OpenMeteoClient.weatherToTags(weather)
+        }
+    }
+
+    func toggleActivity(_ category: PackingCategory) {
+        if selectedActivities.contains(category) {
+            selectedActivities.remove(category)
+        } else {
+            selectedActivities.insert(category)
+        }
+    }
+
+    /// CSPRNG-backed (SecRandomCopyBytes), not a weak PRNG — matches
+    /// generateInviteCode()'s rationale even though brute-forcing an
+    /// 8-char code from this alphabet is infeasible regardless.
+    private static func generateInviteCode() -> String {
+        let chars = Array("ABCDEFGHJKLMNPQRSTUVWXYZ23456789")
+        func segment() -> String {
+            var bytes = [UInt8](repeating: 0, count: 4)
+            _ = SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes)
+            return String(bytes.map { chars[Int($0) % chars.count] })
+        }
+        return "\(segment())-\(segment())"
+    }
+
+    func save() async -> Bool {
+        guard !destination.trimmingCharacters(in: .whitespaces).isEmpty else {
+            errorMessage = "Please enter a destination."
+            return false
+        }
+        isSaving = true
+        defer { isSaving = false }
+
+        do {
+            let userId = try await supabase.auth.session.user.id
+            let tripId = String(Int(Date().timeIntervalSince1970 * 1000), radix: 36)
+            let inviteCode = Self.generateInviteCode()
+
+            let trip = Trip(
+                id: tripId,
+                name: tripName.trimmingCharacters(in: .whitespaces).isEmpty ? nil : tripName,
+                destination: destination.trimmingCharacters(in: .whitespaces),
+                destinationLang: "en",
+                destinationCountry: selectedDestinationCountry,
+                fromDate: Self.isoDateFormatter.string(from: fromDate),
+                toDate: Self.isoDateFormatter.string(from: toDate),
+                travelers: travelers,
+                activityCategories: Self.activityChipCategories.filter { selectedActivities.contains($0) }.map(\.rawValue),
+                activities: [],
+                notes: notes.isEmpty ? nil : notes,
+                airline: airline.isEmpty ? nil : airline,
+                inviteCode: inviteCode,
+                weatherTags: weatherTags,
+                createdAt: ISO8601DateFormatter().string(from: Date()),
+                ownerEmail: try? await supabase.auth.session.user.email,
+                imageUrl: nil
+            )
+
+            try await tripRepository.saveTrip(trip, ownerId: userId)
+            await packingStateRepository.save(tripId: tripId, userId: userId, state: PackingState())
+            return true
+        } catch {
+            errorMessage = "Couldn't save the trip. Please try again."
+            return false
+        }
+    }
+}
