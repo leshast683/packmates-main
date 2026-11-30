@@ -374,11 +374,10 @@ struct ExploreCardView: View {
             }
             // Text-shadow alone (matching explore-card-label/-country's
             // real CSS) wasn't reliably legible over bright photos — a
-            // light bottom-anchored scrim on top keeps the name/country
+            // strong bottom-anchored scrim keeps the name/country
             // actually readable on every destination photo.
-            LinearGradient(colors: [.black.opacity(0.65), .black.opacity(0)], startPoint: .bottom, endPoint: .top)
-                .frame(height: 70)
-                .frame(maxHeight: .infinity, alignment: .bottom)
+            LinearGradient(colors: [.black.opacity(0.2), .clear], startPoint: .top, endPoint: .center)
+            LinearGradient(colors: [.black.opacity(0.88), .black.opacity(0)], startPoint: .bottom, endPoint: .center)
             VStack(alignment: .leading, spacing: 2) {
                 Text(destination.name)
                     .font(.montserrat(.bold, size: 15))

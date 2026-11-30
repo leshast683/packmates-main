@@ -36,8 +36,8 @@ private struct MainTabView: View {
             }
 
             CustomTabBar()
-                .ignoresSafeArea(edges: .bottom)
         }
+        .ignoresSafeArea(edges: .bottom)
     }
 }
 
