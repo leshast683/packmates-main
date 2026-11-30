@@ -23,3 +23,17 @@ extension UIFont {
         }
     }
 }
+
+/// Blauer Nue is the web app's secondary display face — used only for a
+/// handful of large headline-style numbers/titles (dash stats, trip-card
+/// titles, the hero destination name, the big packing-progress percentage),
+/// never for body text.
+extension Font {
+    static func blauerNue(_ weight: Font.Weight = .heavy, size: CGFloat) -> Font {
+        switch weight {
+        case .medium: .custom("BlauerNue-Medium", size: size)
+        case .light, .thin, .ultraLight: .custom("BlauerNue-Light", size: size)
+        default: .custom("BlauerNue-Heavy", size: size)
+        }
+    }
+}

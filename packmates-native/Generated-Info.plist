@@ -23,6 +23,9 @@
 		<string>Montserrat-Regular.ttf</string>
 		<string>Montserrat-Medium.ttf</string>
 		<string>Montserrat-ExtraBold.ttf</string>
+		<string>BlauerNue-Heavy.otf</string>
+		<string>BlauerNue-Medium.otf</string>
+		<string>BlauerNue-Light.otf</string>
 	</array>
 	<key>UIBackgroundModes</key>
 	<array>

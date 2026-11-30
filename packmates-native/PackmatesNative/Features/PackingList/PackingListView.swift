@@ -18,6 +18,11 @@ struct PackingListView: View {
         }
         .navigationTitle(viewModel.trip.destination)
         .task { await viewModel.load() }
+        .task {
+            if let userId = try? await supabase.auth.session.user.id {
+                LastTripStore.set(viewModel.trip.id, userId: userId)
+            }
+        }
         .onDisappear { viewModel.stopCollaboration() }
     }
 

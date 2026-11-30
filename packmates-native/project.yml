@@ -48,6 +48,9 @@ targets:
           - Montserrat-Regular.ttf
           - Montserrat-Medium.ttf
           - Montserrat-ExtraBold.ttf
+          - BlauerNue-Heavy.otf
+          - BlauerNue-Medium.otf
+          - BlauerNue-Light.otf
     dependencies:
       - package: Supabase
         product: Supabase

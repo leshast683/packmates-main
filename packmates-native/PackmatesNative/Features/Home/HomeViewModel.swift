@@ -4,26 +4,195 @@ import Supabase
 @MainActor
 @Observable
 final class HomeViewModel {
+    enum TimeOfDay: String {
+        case morning, afternoon, evening
+
+        var greeting: String {
+            switch self {
+            case .morning: "Good morning,"
+            case .afternoon: "Good afternoon,"
+            case .evening: "Good evening,"
+            }
+        }
+
+        var iconName: String {
+            switch self {
+            case .morning: "morning"
+            case .afternoon: "afternoon"
+            case .evening: "evening"
+            }
+        }
+
+        static var now: TimeOfDay {
+            let hour = Calendar.current.component(.hour, from: Date())
+            return hour < 12 ? .morning : hour < 18 ? .afternoon : .evening
+        }
+    }
+
     private(set) var trips: [OwnedTrip] = []
     private(set) var isLoading = false
     var errorMessage: String?
 
-    private let tripRepository = TripRepository()
+    private(set) var currentTrip: OwnedTrip?
+    private(set) var userGender: Gender = ""
+    private(set) var firstName = "Traveler"
+    private(set) var avatarImageData: Data?
+    let timeOfDay = TimeOfDay.now
 
-    func loadTrips() async {
+    private(set) var statTrips = 0
+    private(set) var statPacked = 0
+    private(set) var statDestinations = 0
+
+    private(set) var heroPackedCount = 0
+    private(set) var heroTotalSuggested = 0
+    private(set) var heroPct = 0
+
+    private(set) var weather: DashboardWeatherService.CurrentWeather?
+    private(set) var popularItems: [PopularItem] = []
+    let exploreDestinations = DiscoverContentLoader.destinations
+    let videoURL = HomeViewModel.randomVideoURL()
+
+    private let tripRepository = TripRepository()
+    private let packingStateRepository = PackingStateRepository()
+    private let profileRepository = ProfileRepository()
+    private let dashboardWeatherService = DashboardWeatherService()
+
+    /// Sorted newest-first, with active/upcoming trips always ahead of
+    /// past ones — matches index.js's `tripsGrid` ordering exactly.
+    var sortedTrips: [OwnedTrip] {
+        trips.reversed().sorted { isPast($0.trip) == isPast($1.trip) ? false : !isPast($0.trip) }
+    }
+
+    func isPast(_ trip: Trip) -> Bool {
+        guard let toDate = trip.toDate, let date = Self.dateOnlyFormatter.date(from: toDate) else { return false }
+        return date.addingTimeInterval(23 * 3600 + 59 * 60 + 59) < Date()
+    }
+
+    func daysAway(_ trip: Trip) -> Int? {
+        guard let fromDate = trip.fromDate, let date = Self.dateOnlyFormatter.date(from: fromDate) else { return nil }
+        let startOfToday = Calendar.current.startOfDay(for: Date())
+        let startOfTarget = Calendar.current.startOfDay(for: date)
+        return Calendar.current.dateComponents([.day], from: startOfToday, to: startOfTarget).day
+    }
+
+    private static let dateOnlyFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"
+        formatter.timeZone = TimeZone(identifier: "UTC")
+        return formatter
+    }()
+
+    func load() async {
         isLoading = true
         defer { isLoading = false }
-        do {
-            trips = try await tripRepository.fetchTrips()
-            errorMessage = nil
-        } catch {
+        guard let userId = try? await supabase.auth.session.user.id else {
             errorMessage = "Couldn't load your trips. Pull to refresh to try again."
+            return
+        }
+
+        async let fetchedTrips = try? tripRepository.fetchTrips()
+        async let fetchedProfile = try? profileRepository.fetch(userId: userId)
+        trips = await fetchedTrips ?? []
+        let profile = await fetchedProfile
+
+        firstName = Self.firstName(from: profile?.name)
+        userGender = profile?.gender ?? ""
+        if let avatar = profile?.avatar, let data = Self.decodeDataURL(avatar) {
+            avatarImageData = data
+        }
+
+        selectCurrentTrip(userId: userId)
+        await computeStats()
+
+        if let trip = currentTrip?.trip {
+            popularItems = PopularItemsData.shownItems(for: trip.activityCategories)
+            async let heroProgress: Void = loadHeroProgress(trip: trip, userId: userId)
+            async let fetchedWeather = dashboardWeatherService.weather(for: trip.destination, language: trip.destinationLang)
+            await heroProgress
+            weather = await fetchedWeather
+        } else {
+            popularItems = PopularItemsData.shownItems(for: [])
+            weather = nil
         }
     }
 
-    /// Returns true if the caller owned the trip (it's fully gone for
-    /// everyone) vs. just left it (still exists for the owner/other
-    /// members) — mirrors TripRepository.deleteOrLeaveTrip()'s result.
+    private func selectCurrentTrip(userId: UUID) {
+        if let savedId = LastTripStore.get(userId: userId), let match = trips.first(where: { $0.id == savedId }) {
+            currentTrip = match
+            return
+        }
+        // No saved selection yet: default to the most recently created
+        // trip (matches auth.js's own backfill-into-pm_trips behavior for
+        // a brand-new session) and persist it immediately.
+        if let fallback = trips.last {
+            currentTrip = fallback
+            LastTripStore.set(fallback.id, userId: userId)
+        } else {
+            currentTrip = nil
+        }
+    }
+
+    private func loadHeroProgress(trip: Trip, userId: UUID) async {
+        let (packed, total) = await Self.packedAndTotal(trip: trip, userId: userId, userGender: userGender, packingStateRepository: packingStateRepository)
+        heroPackedCount = packed
+        heroTotalSuggested = total
+        heroPct = Self.calcPct(packed: packed, total: total)
+    }
+
+    private func computeStats() async {
+        statTrips = trips.count
+        statDestinations = Set(trips.map(\.trip.destination).filter { !$0.isEmpty }).count
+
+        guard let userId = try? await supabase.auth.session.user.id else { return }
+        var total = 0
+        for owned in trips {
+            let state = try? await packingStateRepository.fetch(tripId: owned.id, userId: userId)
+            total += state?.itemState.values.filter(\.packed).count ?? 0
+        }
+        statPacked = total
+    }
+
+    static func packedAndTotal(trip: Trip, userId: UUID, userGender: Gender, packingStateRepository: PackingStateRepository) async -> (packed: Int, total: Int) {
+        guard let state = try? await packingStateRepository.fetch(tripId: trip.id, userId: userId) else { return (0, 0) }
+        let profile = TripProfileBuilder.build(
+            TripProfileInput(destination: trip.destination, fromDate: trip.fromDate, destinationCountry: trip.destinationCountry, activityCategories: trip.activityCategories, id: trip.id)
+        )
+        let keys = PackingListEngine.suggestedItemKeys(profile: profile, userGender: userGender, dismissed: state.dismissed, customItems: state.customItems)
+        let packedCount = state.itemState.values.filter(\.packed).count
+        return (packedCount, keys.count)
+    }
+
+    /// Mirrors PackingMath.calcPackedPct — percentage of suggested items
+    /// actually packed, 0 when there's nothing to pack yet.
+    static func calcPct(packed: Int, total: Int) -> Int {
+        guard total > 0 else { return 0 }
+        return min(100, Int((Double(packed) / Double(total) * 100).rounded()))
+    }
+
+    private static func firstName(from fullName: String?) -> String {
+        guard let raw = fullName?.split(separator: " ").first, !raw.isEmpty else { return "Traveler" }
+        return raw.prefix(1).uppercased() + raw.dropFirst().lowercased()
+    }
+
+    private static func decodeDataURL(_ dataURL: String) -> Data? {
+        guard let commaIndex = dataURL.firstIndex(of: ",") else { return nil }
+        return Data(base64Encoded: String(dataURL[dataURL.index(after: commaIndex)...]))
+    }
+
+    /// The web app's video card streams one of 11 bundled local mp4s,
+    /// picked once per page load (img/hero-*.mp4) — native streams the
+    /// same files from the live site rather than bundling ~50MB of video
+    /// into the app binary, since nothing about the visual result differs.
+    private static func randomVideoURL() -> URL {
+        let names = [
+            "hero-ready-to-start", "hero-desert-dunes", "hero-alpine-village", "hero-lake-dusk",
+            "hero-palm-grove", "hero-colosseum-night", "hero-san-francisco", "hero-emerald-lake",
+            "hero-budapest", "hero-cherry-blossom", "hero-speedboat-turquoise",
+        ]
+        let name = names.randomElement() ?? "hero-forest-compressed"
+        return URL(string: "https://packmatesai.com/img/\(name).mp4")!
+    }
+
     @discardableResult
     func deleteOrLeaveTrip(_ trip: OwnedTrip) async -> Bool {
         do {
