@@ -4,3 +4,9 @@ DerivedData/
 .build/
 .swiftpm/
 *.xcuserstate
+# iCloud Desktop-sync conflict copies (this repo lives under ~/Desktop) —
+# xcodegen regenerating PackmatesNative.xcodeproj while iCloud is still
+# syncing the previous version creates "PackmatesNative 2.xcodeproj" etc.
+* [0-9].xcodeproj
+* [0-9]/
+* [0-9].*
