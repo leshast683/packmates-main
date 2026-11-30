@@ -16,11 +16,12 @@ final class AppState {
     }
 
     private(set) var route: Route = .loading
+    let authService = AuthService()
 
-    /// Set by AuthService.logout() before it calls signOut(), so the
-    /// SIGNED_OUT auth-state event that follows is recognized as expected
-    /// rather than treated as an unexpected session expiry.
-    var intentionalSignOut = false
+    /// Set before calling `authService.logout()` so the SIGNED_OUT
+    /// auth-state event that follows is recognized as expected rather than
+    /// treated as an unexpected session expiry.
+    private var intentionalSignOut = false
 
     private var authStateTask: Task<Void, Never>?
 
@@ -30,6 +31,15 @@ final class AppState {
                 await handleAuthStateChange(event: event, session: session)
             }
         }
+    }
+
+    /// Callers must await this before navigating — logout() itself awaits
+    /// the real signOut() call to completion, so by the time this returns,
+    /// Keychain has actually been cleared (see AuthService.logout()'s doc
+    /// comment for why this ordering matters).
+    func signOut() async {
+        intentionalSignOut = true
+        await authService.logout()
     }
 
     private func handleAuthStateChange(event: AuthChangeEvent, session: Session?) async {
