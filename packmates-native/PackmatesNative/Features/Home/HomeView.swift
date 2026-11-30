@@ -16,11 +16,7 @@ struct HomeView: View {
                 }
             }
             .background(Brand.bg)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .principal) { Color.clear.frame(height: 0) }
-            }
-            .toolbarBackground(.hidden, for: .navigationBar)
+            .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showingNotifications) { NotificationsView() }
             .task { await viewModel.load() }
             .refreshable { await viewModel.load() }
@@ -36,7 +32,9 @@ struct HomeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 header
-                statsRow
+                if !viewModel.trips.isEmpty {
+                    statsRow
+                }
                 bento
                 popularSection
                 exploreSection
@@ -80,21 +78,23 @@ struct HomeView: View {
                 }
             }
 
-            HStack(spacing: 10) {
-                Image(systemName: "magnifyingglass").foregroundStyle(Brand.textTertiary).font(.system(size: 14))
-                TextField("Search destinations…", text: $searchText)
-                    .font(.montserrat(size: 13))
+            if !viewModel.trips.isEmpty {
+                HStack(spacing: 10) {
+                    Image(systemName: "magnifyingglass").foregroundStyle(Brand.textTertiary).font(.system(size: 14))
+                    TextField("Search destinations…", text: $searchText)
+                        .font(.montserrat(size: 13))
+                }
+                .padding(.horizontal, 14).padding(.vertical, 11)
+                .background(Brand.surface, in: RoundedRectangle(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Brand.border, lineWidth: 1.5))
             }
-            .padding(.horizontal, 14).padding(.vertical, 11)
-            .background(Brand.surface, in: RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Brand.border, lineWidth: 1.5))
         }
     }
 
     @ViewBuilder private var greetingIcon: some View {
         if let url = Bundle.main.url(forResource: viewModel.timeOfDay.iconName, withExtension: "png"),
            let data = try? Data(contentsOf: url), let uiImage = UIImage(data: data) {
-            Image(uiImage: uiImage).resizable().scaledToFit().frame(width: 28, height: 28)
+            Image(uiImage: uiImage).resizable().scaledToFit().frame(width: 34, height: 34)
         }
     }
 

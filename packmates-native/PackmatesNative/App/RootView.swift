@@ -17,31 +17,26 @@ struct RootView: View {
     }
 }
 
-/// Matches index.html's real bottom-nav exactly: Home / Discover /
-/// Packing / New Trip / Profile. Notifications isn't a tab on the web
-/// app either — it's a bell icon in the Home header (see HomeView),
-/// opened here as a sheet.
+/// Matches lib/capacitor-nav.js's native-app-only bottom nav exactly:
+/// Home / Discover / New Trip (raised center FAB) / Packing / Profile —
+/// a custom bar, not a stock `TabView` (which can't do the raised-FAB
+/// treatment). Notifications isn't a tab on the web app either — it's a
+/// bell icon in the Home header (see HomeView), opened here as a sheet.
 private struct MainTabView: View {
     @Environment(TabRouter.self) private var tabRouter
 
     var body: some View {
-        @Bindable var router = tabRouter
-        TabView(selection: $router.selected) {
-            HomeView()
-                .tabItem { Label("Home", systemImage: "house.fill") }
-                .tag(TabRouter.Tab.home)
-            DiscoverView()
-                .tabItem { Label("Discover", systemImage: "safari.fill") }
-                .tag(TabRouter.Tab.discover)
-            PackingTabView()
-                .tabItem { Label("Packing", systemImage: "checklist") }
-                .tag(TabRouter.Tab.packing)
-            NewTripTabView()
-                .tabItem { Label("New Trip", systemImage: "plus.circle.fill") }
-                .tag(TabRouter.Tab.newTrip)
-            ProfileView()
-                .tabItem { Label("Profile", systemImage: "person.fill") }
-                .tag(TabRouter.Tab.profile)
+        Group {
+            switch tabRouter.selected {
+            case .home: HomeView()
+            case .discover: DiscoverView()
+            case .newTrip: NewTripTabView()
+            case .packing: PackingTabView()
+            case .profile: ProfileView()
+            }
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            CustomTabBar()
         }
     }
 }

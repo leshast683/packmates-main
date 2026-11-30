@@ -326,18 +326,23 @@ struct PopularChipView: View {
                         Image(systemName: "bag.fill").foregroundStyle(item.barColor).font(.system(size: 18))
                     }
                 }
-            if isTopPick {
-                Text("TOP PICK")
-                    .font(.montserrat(.bold, size: 8))
-                    .foregroundStyle(Color(hex: "c98b00"))
-                    .padding(.horizontal, 6).padding(.vertical, 2)
-                    .background(Color(hex: "dca800").opacity(0.12), in: RoundedRectangle(cornerRadius: 5))
+            Group {
+                if isTopPick {
+                    Text("TOP PICK")
+                        .font(.montserrat(.bold, size: 8))
+                        .foregroundStyle(Color(hex: "c98b00"))
+                        .padding(.horizontal, 6).padding(.vertical, 2)
+                        .background(Color(hex: "dca800").opacity(0.12), in: RoundedRectangle(cornerRadius: 5))
+                }
             }
+            .frame(height: 16)
+
             Text(item.name)
                 .font(.montserrat(.bold, size: 10))
                 .foregroundStyle(Brand.textPrimary)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
+                .frame(height: 26)
             RoundedRectangle(cornerRadius: 99)
                 .fill(Brand.border)
                 .frame(height: 3)
@@ -347,7 +352,7 @@ struct PopularChipView: View {
                     }
                 }
         }
-        .frame(width: 90)
+        .frame(width: 90, height: 140)
         .padding(.top, 14).padding(.horizontal, 8).padding(.bottom, 10)
         .overlay(alignment: .topTrailing) {
             Text("\(item.pct)%")
@@ -373,10 +378,16 @@ struct ExploreCardView: View {
             } else {
                 LinearGradient(colors: CSSGradientParser.hexColors(from: destination.fallback), startPoint: .topLeading, endPoint: .bottomTrailing)
             }
-            LinearGradient(colors: [Color.black.opacity(0.55), Color.black.opacity(0.05)], startPoint: .bottom, endPoint: .top)
             VStack(alignment: .leading, spacing: 2) {
-                Text(destination.name).font(.montserrat(.bold, size: 15)).foregroundStyle(.white)
-                Text(destination.country.uppercased()).font(.montserrat(.bold, size: 9)).tracking(1).foregroundStyle(.white.opacity(0.9))
+                Text(destination.name)
+                    .font(.montserrat(.bold, size: 15))
+                    .foregroundStyle(.white)
+                    .shadow(color: .black.opacity(0.7), radius: 3, y: 1)
+                Text(destination.country.uppercased())
+                    .font(.montserrat(.bold, size: 9))
+                    .tracking(1)
+                    .foregroundStyle(.white.opacity(0.9))
+                    .shadow(color: .black.opacity(0.7), radius: 2, y: 1)
             }
             .padding(13)
         }

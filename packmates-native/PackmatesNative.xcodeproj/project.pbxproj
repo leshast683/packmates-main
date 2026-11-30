@@ -63,6 +63,7 @@
 		6BEBCD967A5242F171BD86CF /* TripProfileBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9E41F2C188B934E07EA0122 /* TripProfileBuilderTests.swift */; };
 		6C40407A0A809DD0FA874B1F /* HomeBentoCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62F54BCD234AC927DC2F4678 /* HomeBentoCards.swift */; };
 		711795AED6B095F347843D2B /* PasswordResetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 503007C63FE59E4A80D77907 /* PasswordResetTests.swift */; };
+		728727CAB16EA8D5253FCB7E /* PackingProgressBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17359E4FD992C750FC11D8B2 /* PackingProgressBar.swift */; };
 		72E68B431DD3EE2CFF1DB96F /* Translations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4669051068792FBFD7BEE06C /* Translations.swift */; };
 		73615B52FF4404E42D99C4EA /* Montserrat-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 81C8F76F75A33FFA2450CCEC /* Montserrat-Regular.ttf */; };
 		73847B9887AF8128215D0EDC /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EC87A9D15CAE8D00C605FF0 /* RootView.swift */; };
@@ -117,6 +118,7 @@
 		D9A1F318BD8B13064D3B764D /* Montserrat-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B0ADF31459BA1674850AE7BE /* Montserrat-Medium.ttf */; };
 		DA6E03290ECCF2E9199F4C71 /* WeatherChangeNotificationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EEE1389B38CCBD680AD001C /* WeatherChangeNotificationTests.swift */; };
 		DC50D1A35DFCAC82413AA0A6 /* ProfileViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F88F78912D2C3A1365BBE2CD /* ProfileViewModel.swift */; };
+		DC89E8C221A133FB633896E6 /* CustomTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B7867A9D9E7F46733CC1EBA /* CustomTabBar.swift */; };
 		DCF4352DFF4D7395529330A2 /* DiscoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F858AB684CAD08B398D81AD /* DiscoverView.swift */; };
 		DD3723AF3AEDBCED7A434D81 /* NotificationStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 307A394302B9B7D468997983 /* NotificationStore.swift */; };
 		E2AAA21204709B381160ECAA /* SessionPersistenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E43AF994A6E85DCC8F79C417 /* SessionPersistenceTests.swift */; };
@@ -155,7 +157,9 @@
 		0902D664415EC5795235A094 /* Debouncer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Debouncer.swift; sourceTree = "<group>"; };
 		0A9B16CA6386421420B395D8 /* bali.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = bali.jpg; sourceTree = "<group>"; };
 		0B67DA7742AD65F00BF97B0F /* PackingListEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackingListEngineTests.swift; sourceTree = "<group>"; };
+		0B7867A9D9E7F46733CC1EBA /* CustomTabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomTabBar.swift; sourceTree = "<group>"; };
 		0B8989B836002C689E94128D /* barcelona.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = barcelona.jpg; sourceTree = "<group>"; };
+		17359E4FD992C750FC11D8B2 /* PackingProgressBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackingProgressBar.swift; sourceTree = "<group>"; };
 		1F858AB684CAD08B398D81AD /* DiscoverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoverView.swift; sourceTree = "<group>"; };
 		22EDA5698B696A5701A2A40A /* SocialEventsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialEventsManager.swift; sourceTree = "<group>"; };
 		243C3F9E9D8E276F069A96F5 /* SocialEventsManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialEventsManagerTests.swift; sourceTree = "<group>"; };
@@ -495,6 +499,7 @@
 			children = (
 				BE9F735F451899454321F8A6 /* PackingListView.swift */,
 				6B0D12F4DE9DC6CE99D1A679 /* PackingListViewModel.swift */,
+				17359E4FD992C750FC11D8B2 /* PackingProgressBar.swift */,
 				F81E8C6787C34D12E36DEF12 /* RealtimeCollabManager.swift */,
 			);
 			path = PackingList;
@@ -568,6 +573,7 @@
 			children = (
 				40F13B7E139DB21805038A6B /* AppDelegate.swift */,
 				7A2DBB341AB2231BB2BC42E2 /* AppState.swift */,
+				0B7867A9D9E7F46733CC1EBA /* CustomTabBar.swift */,
 				3F4FAC70074B5D1A23ECBE8F /* PackmatesNativeApp.swift */,
 				3EC87A9D15CAE8D00C605FF0 /* RootView.swift */,
 				D3DC4AAC13C5DA2DC40401C6 /* TabRouter.swift */,
@@ -754,6 +760,7 @@
 				1EE1EA82A9CBE916877257EC /* BadgeLevelsService.swift in Sources */,
 				1A07002EE9EFB2D812C60E09 /* BrandColors.swift in Sources */,
 				605F1139460F37F94F763565 /* Config.swift in Sources */,
+				DC89E8C221A133FB633896E6 /* CustomTabBar.swift in Sources */,
 				36039E47A6CF12B8D1679DFE /* DashboardWeatherService.swift in Sources */,
 				B302D4EC1B294AA2799C6A25 /* Debouncer.swift in Sources */,
 				A5E2227EAE1F078EB9948F77 /* DestinationBriefService.swift in Sources */,
@@ -786,6 +793,7 @@
 				857BD5CA3D97588FAF55BC47 /* PackingListEngine.swift in Sources */,
 				A720578047D230F140A8B4A1 /* PackingListView.swift in Sources */,
 				AE684E629C4E16C0DB383E68 /* PackingListViewModel.swift in Sources */,
+				728727CAB16EA8D5253FCB7E /* PackingProgressBar.swift in Sources */,
 				4F9AA148D1A43B9CFDC04321 /* PackingState.swift in Sources */,
 				2AF6C0A1CBDB8BAE068BA6F5 /* PackingStateRepository.swift in Sources */,
 				1BC1AD6A302D91EFC0D2402A /* PackmatesNativeApp.swift in Sources */,

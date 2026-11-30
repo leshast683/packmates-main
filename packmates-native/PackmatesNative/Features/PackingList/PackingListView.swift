@@ -30,10 +30,7 @@ struct PackingListView: View {
         List {
             if viewModel.totalCount > 0 {
                 Section {
-                    ProgressView(value: Double(viewModel.packedCount), total: Double(viewModel.totalCount))
-                    Text("\(viewModel.packedCount) of \(viewModel.totalCount) packed")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    PackingProgressBar(packed: viewModel.packedCount, total: viewModel.totalCount)
                 }
             }
 
