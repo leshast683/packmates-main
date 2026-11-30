@@ -132,7 +132,7 @@ struct ProgressCardView: View {
             Text("PACKING PROGRESS")
                 .font(.montserrat(.bold, size: 9))
                 .tracking(1.6)
-                .foregroundStyle(.white.opacity(0.35))
+                .foregroundStyle(.white.opacity(0.55))
 
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 0) {
@@ -141,28 +141,34 @@ struct ProgressCardView: View {
                         .foregroundStyle(.white)
                     Text(total > 0 ? "\(packed)/\(total) items packed" : "Create a trip to start")
                         .font(.montserrat(size: 10))
-                        .foregroundStyle(.white.opacity(0.45))
+                        .foregroundStyle(.white.opacity(0.62))
                 }
                 Spacer()
                 ProgressRing(pct: pct, size: 58, stroke: 5)
             }
 
             RoundedRectangle(cornerRadius: 99)
-                .fill(.white.opacity(0.1))
+                .fill(.white.opacity(0.2))
                 .frame(height: 2)
                 .overlay(alignment: .leading) {
                     GeometryReader { geo in
                         RoundedRectangle(cornerRadius: 99)
-                            .fill(Brand.green)
+                            .fill(.white)
+                            .shadow(color: .white.opacity(0.4), radius: 4)
                             .frame(width: geo.size.width * CGFloat(pct) / 100)
                     }
                 }
         }
         .padding(16)
         .frame(maxWidth: .infinity)
-        .background(Brand.navyDeep)
+        .background(
+            LinearGradient(
+                colors: [Color(hex: "1a4a08"), Color(hex: "2d6a10"), Brand.green, Color(hex: "7cc63e")],
+                startPoint: .topLeading, endPoint: .bottomTrailing
+            )
+        )
         .clipShape(RoundedRectangle(cornerRadius: 18))
-        .shadow(color: .black.opacity(0.1), radius: 10, y: 4)
+        .shadow(color: Color(hex: "2d6a10").opacity(0.3), radius: 12, y: 6)
     }
 }
 
@@ -314,15 +320,15 @@ struct PopularChipView: View {
     let item: PopularItem
 
     var body: some View {
-        VStack(spacing: 7) {
+        VStack(spacing: 6) {
             Circle()
                 .fill(item.circleBg)
-                .frame(width: 50, height: 50)
+                .frame(width: 42, height: 42)
                 .overlay {
                     if let asset = PackingIcons.assetNameForCustomItem(item.name), UIImage(named: asset) != nil {
-                        Image(asset).resizable().scaledToFit().frame(width: 28, height: 28)
+                        Image(asset).resizable().scaledToFit().frame(width: 24, height: 24)
                     } else {
-                        Image(systemName: "bag.fill").foregroundStyle(item.barColor).font(.system(size: 18))
+                        Image(systemName: "bag.fill").foregroundStyle(item.barColor).font(.system(size: 15))
                     }
                 }
             Text(item.name)
@@ -330,7 +336,7 @@ struct PopularChipView: View {
                 .foregroundStyle(Brand.textPrimary)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
-                .frame(height: 26)
+                .frame(height: 22)
             RoundedRectangle(cornerRadius: 99)
                 .fill(Brand.border)
                 .frame(height: 3)
@@ -340,8 +346,8 @@ struct PopularChipView: View {
                     }
                 }
         }
-        .frame(width: 90, height: 120)
-        .padding(.top, 14).padding(.horizontal, 8).padding(.bottom, 10)
+        .frame(width: 90, height: 96)
+        .padding(.top, 11).padding(.horizontal, 8).padding(.bottom, 8)
         .overlay(alignment: .topTrailing) {
             Text("\(item.pct)%")
                 .font(.montserrat(.bold, size: 9))
@@ -366,6 +372,13 @@ struct ExploreCardView: View {
             } else {
                 LinearGradient(colors: CSSGradientParser.hexColors(from: destination.fallback), startPoint: .topLeading, endPoint: .bottomTrailing)
             }
+            // Text-shadow alone (matching explore-card-label/-country's
+            // real CSS) wasn't reliably legible over bright photos — a
+            // light bottom-anchored scrim on top keeps the name/country
+            // actually readable on every destination photo.
+            LinearGradient(colors: [.black.opacity(0.65), .black.opacity(0)], startPoint: .bottom, endPoint: .top)
+                .frame(height: 70)
+                .frame(maxHeight: .infinity, alignment: .bottom)
             VStack(alignment: .leading, spacing: 2) {
                 Text(destination.name)
                     .font(.montserrat(.bold, size: 15))
@@ -374,7 +387,7 @@ struct ExploreCardView: View {
                 Text(destination.country.uppercased())
                     .font(.montserrat(.bold, size: 9))
                     .tracking(1)
-                    .foregroundStyle(.white.opacity(0.9))
+                    .foregroundStyle(.white.opacity(0.95))
                     .shadow(color: .black.opacity(0.7), radius: 2, y: 1)
             }
             .padding(13)

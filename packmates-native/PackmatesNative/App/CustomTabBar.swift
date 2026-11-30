@@ -12,9 +12,6 @@ struct CustomTabBar: View {
     private let notchRadius: CGFloat = 34
     private let fabRadius: CGFloat = 28
 
-    private let lime = Color(hex: "c7ec6e")
-    private let limeDeep = Color(hex: "9bd13f")
-
     /// How far the FAB's own top rises above the bar's top edge — reserved
     /// as real top padding (not just a visual `.offset`) so scrolled
     /// content stops short of it instead of colliding with it.
@@ -66,7 +63,7 @@ struct CustomTabBar: View {
             VStack(spacing: 2) {
                 icon()
                     .frame(width: 22, height: 22)
-                    .foregroundStyle(isActive ? limeDeep : .white.opacity(0.5))
+                    .foregroundStyle(isActive ? Brand.green : .white.opacity(0.5))
                 Text(label)
                     .font(.montserrat(.medium, size: 9))
                     .foregroundStyle(isActive ? .white : .white.opacity(0.5))
@@ -89,12 +86,13 @@ struct CustomTabBar: View {
         } label: {
             ZStack {
                 Circle()
-                    .fill(RadialGradient(colors: [lime, limeDeep], center: .center, startRadius: 2, endRadius: fabRadius))
+                    .fill(LinearGradient(colors: [Brand.green, Brand.greenDark], startPoint: .topLeading, endPoint: .bottomTrailing))
                     .frame(width: fabRadius * 2, height: fabRadius * 2)
-                    .shadow(color: limeDeep.opacity(0.5), radius: 10, y: 4)
+                    .overlay(Circle().stroke(Brand.navyDeep, lineWidth: 5))
+                    .shadow(color: Brand.greenDark.opacity(0.5), radius: 10, y: 4)
                 Image(systemName: "plus")
                     .font(.system(size: 24, weight: .bold))
-                    .foregroundStyle(Brand.navyDeep)
+                    .foregroundStyle(.white)
             }
         }
         .buttonStyle(.plain)
