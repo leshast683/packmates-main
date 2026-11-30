@@ -247,7 +247,7 @@ struct HomeView: View {
 
     private func sectionHeader(_ title: String) -> some View {
         HStack(spacing: 10) {
-            Text(title).font(.montserrat(.bold, size: 17)).foregroundStyle(Brand.textPrimary)
+            Text(title).font(.blauerNue(.heavy, size: 17)).foregroundStyle(Brand.textPrimary)
             Rectangle().fill(Brand.border).frame(height: 1)
         }
     }

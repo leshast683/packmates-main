@@ -1,51 +1,82 @@
 import SwiftUI
 
-/// Port of lib/capacitor-nav.js's native-app-only bottom nav tweak: New
-/// Trip is pulled out of its natural DOM position and re-inserted as a
-/// bigger, raised, centered FAB — SwiftUI's stock `TabView` can't do this,
-/// so this is a fully custom bar instead. Order/icons/colors match that
-/// script + style.css's `.bottom-nav`/`.bn-btn`/`.bn-fab` exactly: Home,
-/// Discover, New Trip (center FAB), Packing, Profile — green for the
-/// active state, not the app's general teal accent.
+/// Order/behavior still matches lib/capacitor-nav.js's native-only bottom
+/// nav (Home, Discover, New Trip as a raised center FAB, Packing,
+/// Profile), but the visual treatment here is a floating glass pill per
+/// explicit design direction — not a literal CSS port like the rest of
+/// the app.
 struct CustomTabBar: View {
     @Environment(TabRouter.self) private var tabRouter
 
+    private let barHeight: CGFloat = 72
+    private let notchRadius: CGFloat = 34
+    private let fabRadius: CGFloat = 28
+
+    private let lime = Color(hex: "c7ec6e")
+    private let limeDeep = Color(hex: "9bd13f")
+
     var body: some View {
-        HStack(spacing: 0) {
-            tabButton(.home, systemImage: "house", label: "Home")
-            tabButton(.discover, systemImage: "safari", label: "Discover")
-            fabButton
-            tabButton(.packing, systemImage: "checklist", label: "Packing")
-            tabButton(.profile, systemImage: "person", label: "Profile")
-        }
-        .padding(.horizontal, 4)
-        .padding(.top, 6)
-        .padding(.bottom, 2)
-        .background {
-            ZStack {
-                Rectangle().fill(.ultraThinMaterial)
-                Rectangle().fill(Brand.navyDeep.opacity(0.65))
+        ZStack(alignment: .top) {
+            TabBarShape(cornerRadius: barHeight / 2, notchRadius: notchRadius)
+                .fill(.ultraThinMaterial)
+                .environment(\.colorScheme, .dark)
+                .overlay(
+                    TabBarShape(cornerRadius: barHeight / 2, notchRadius: notchRadius)
+                        .fill(Brand.navyDeep.opacity(0.78), style: FillStyle(eoFill: true))
+                )
+                .frame(height: barHeight)
+
+            HStack(spacing: 0) {
+                tabButton(.home, systemImage: "house", label: "Home")
+                tabButton(.discover, systemImage: "safari", label: "Discover")
+                VStack(spacing: 2) {
+                    Color.clear.frame(width: 22, height: 22)
+                    Text("New Trip")
+                        .font(.montserrat(.medium, size: 9))
+                        .foregroundStyle(.white)
+                }
+                .padding(.vertical, 8)
+                .frame(maxWidth: .infinity)
+                tabButton(.packing, label: "Packing") { BackpackIcon() }
+                tabButton(.profile, systemImage: "person", label: "Profile")
             }
-            .ignoresSafeArea(edges: .bottom)
+            .padding(.horizontal, 10)
+            .frame(height: barHeight)
+
+            fabButton
+                .offset(y: -fabRadius * 0.75)
         }
-        .environment(\.colorScheme, .dark)
+        .padding(.horizontal, 14)
+        .padding(.bottom, 6)
     }
 
     private func tabButton(_ tab: TabRouter.Tab, systemImage: String, label: String) -> some View {
+        tabButton(tab, label: label) {
+            Image(systemName: systemImage).font(.system(size: 20, weight: .regular))
+        }
+    }
+
+    private func tabButton<Icon: View>(_ tab: TabRouter.Tab, label: String, @ViewBuilder icon: () -> Icon) -> some View {
         let isActive = tabRouter.selected == tab
         return Button {
             tabRouter.selected = tab
         } label: {
-            VStack(spacing: 3) {
-                Image(systemName: systemImage)
-                    .font(.system(size: 21, weight: .regular))
-                    .foregroundStyle(isActive ? Brand.green : .white.opacity(0.45))
+            VStack(spacing: 2) {
+                icon()
+                    .frame(width: 22, height: 22)
+                    .foregroundStyle(isActive ? limeDeep : .white.opacity(0.5))
                 Text(label)
                     .font(.montserrat(.medium, size: 9))
-                    .foregroundStyle(isActive ? .white : .white.opacity(0.45))
+                    .foregroundStyle(isActive ? .white : .white.opacity(0.5))
             }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 8)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 3)
+            .background {
+                if isActive {
+                    Capsule().fill(Brand.green.opacity(0.22))
+                }
+            }
         }
         .buttonStyle(.plain)
     }
@@ -54,24 +85,15 @@ struct CustomTabBar: View {
         Button {
             tabRouter.selected = .newTrip
         } label: {
-            VStack(spacing: 4) {
-                ZStack {
-                    Circle()
-                        .fill(LinearGradient(colors: [Color(hex: "5faf2e"), Color(hex: "4a8a24")], startPoint: .topLeading, endPoint: .bottomTrailing))
-                        .overlay(Circle().stroke(Brand.navyDeep, lineWidth: 5))
-                        .frame(width: 56, height: 56)
-                        .shadow(color: Color(hex: "4a8c24").opacity(0.5), radius: 10, y: 5)
-                    Image(systemName: "plus")
-                        .font(.system(size: 22, weight: .bold))
-                        .foregroundStyle(.white)
-                }
-                .offset(y: -22)
-                Text("New Trip")
-                    .font(.montserrat(.medium, size: 9))
-                    .foregroundStyle(.white)
-                    .offset(y: -14)
+            ZStack {
+                Circle()
+                    .fill(RadialGradient(colors: [lime, limeDeep], center: .center, startRadius: 2, endRadius: fabRadius))
+                    .frame(width: fabRadius * 2, height: fabRadius * 2)
+                    .shadow(color: limeDeep.opacity(0.5), radius: 10, y: 4)
+                Image(systemName: "plus")
+                    .font(.system(size: 24, weight: .bold))
+                    .foregroundStyle(Brand.navyDeep)
             }
-            .frame(width: 74)
         }
         .buttonStyle(.plain)
     }

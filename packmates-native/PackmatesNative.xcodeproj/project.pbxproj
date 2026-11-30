@@ -13,6 +13,7 @@
 		0A16DE603CDD0BBD02A8CAF0 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A2DBB341AB2231BB2BC42E2 /* AppState.swift */; };
 		0DBF63A8E8754F2621F5A2EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40F13B7E139DB21805038A6B /* AppDelegate.swift */; };
 		0FFCFE5CAC4A131049BD4541 /* Typography.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3C906191FBEEB1B24EBD60 /* Typography.swift */; };
+		11455465CE06AEFCBF6A5EB4 /* BackpackIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90CDFAD2047F6D2DB7FBB844 /* BackpackIcon.swift */; };
 		136940F7783FD9CAE394EEA7 /* BlauerNue-Medium.otf in Resources */ = {isa = PBXBuildFile; fileRef = BDA6F3311FBF49F43B028A46 /* BlauerNue-Medium.otf */; };
 		15668C691E672864DD13C5ED /* PackmatesNativeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FEEF72BEBBF6B210083FDDE /* PackmatesNativeTests.swift */; };
 		17822E7CF1ADCE892620EF53 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = FBF5B44566F6A1B02756DCF0 /* GoogleService-Info.plist */; };
@@ -55,6 +56,7 @@
 		5EBA82568B890C0C719130A9 /* OpenMeteoClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4F4B10CE42B5A14718EE1BF /* OpenMeteoClient.swift */; };
 		60360D18059E73AAE28B631A /* NotificationCenterService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0DC727C545A1CA83CBB4C43 /* NotificationCenterService.swift */; };
 		605F1139460F37F94F763565 /* Config.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85E4BA102FFB932AEE4E7125 /* Config.swift */; };
+		62A41CA9551D0A5060E4576E /* TabBarShape.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD5814EB8851EBEE199E5733 /* TabBarShape.swift */; };
 		63782CCAE15ACFA041BCE87E /* OpenMeteoClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 614800C7CD013B0BC3168092 /* OpenMeteoClientTests.swift */; };
 		661B9792CFC2DE3289E07C90 /* NotificationCenterServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27D9AC6F99043026060EC142 /* NotificationCenterServiceTests.swift */; };
 		666DB85C5E475410AF6938A1 /* ChangePasswordTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBA24C7498D0833E0B5041E7 /* ChangePasswordTests.swift */; };
@@ -214,6 +216,7 @@
 		882EB270E76E220D0D7B3711 /* LanguageManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageManager.swift; sourceTree = "<group>"; };
 		8A329B5AC64241200CABC783 /* BlauerNue-Light.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "BlauerNue-Light.otf"; sourceTree = "<group>"; };
 		8FFF81D2D6EF83341B09F904 /* NewTripViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewTripViewModel.swift; sourceTree = "<group>"; };
+		90CDFAD2047F6D2DB7FBB844 /* BackpackIcon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackpackIcon.swift; sourceTree = "<group>"; };
 		965A8F0DD4AD985B4AD9A941 /* PopularItemsData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PopularItemsData.swift; sourceTree = "<group>"; };
 		9981BCBCF6D7A6CA383B8439 /* newyork.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = newyork.jpg; sourceTree = "<group>"; };
 		9B3C906191FBEEB1B24EBD60 /* Typography.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Typography.swift; sourceTree = "<group>"; };
@@ -226,6 +229,7 @@
 		A789AC54F492E3DF7AF7E8EB /* AuthServiceBehaviorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthServiceBehaviorTests.swift; sourceTree = "<group>"; };
 		A90D9F2077417A6CD023ADA8 /* travelers.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = travelers.json; sourceTree = "<group>"; };
 		A9E41F2C188B934E07EA0122 /* TripProfileBuilderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripProfileBuilderTests.swift; sourceTree = "<group>"; };
+		AD5814EB8851EBEE199E5733 /* TabBarShape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabBarShape.swift; sourceTree = "<group>"; };
 		ADE717ED907019B2672C4424 /* TripProfileBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripProfileBuilder.swift; sourceTree = "<group>"; };
 		B0ADF31459BA1674850AE7BE /* Montserrat-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Montserrat-Medium.ttf"; sourceTree = "<group>"; };
 		B24BF6EBC51D1E6087DA982F /* NotificationsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationsViewModel.swift; sourceTree = "<group>"; };
@@ -573,9 +577,11 @@
 			children = (
 				40F13B7E139DB21805038A6B /* AppDelegate.swift */,
 				7A2DBB341AB2231BB2BC42E2 /* AppState.swift */,
+				90CDFAD2047F6D2DB7FBB844 /* BackpackIcon.swift */,
 				0B7867A9D9E7F46733CC1EBA /* CustomTabBar.swift */,
 				3F4FAC70074B5D1A23ECBE8F /* PackmatesNativeApp.swift */,
 				3EC87A9D15CAE8D00C605FF0 /* RootView.swift */,
+				AD5814EB8851EBEE199E5733 /* TabBarShape.swift */,
 				D3DC4AAC13C5DA2DC40401C6 /* TabRouter.swift */,
 			);
 			path = App;
@@ -756,6 +762,7 @@
 				0DBF63A8E8754F2621F5A2EE /* AppDelegate.swift in Sources */,
 				0A16DE603CDD0BBD02A8CAF0 /* AppState.swift in Sources */,
 				5C0F47A010DF7BA248A51B79 /* AuthService.swift in Sources */,
+				11455465CE06AEFCBF6A5EB4 /* BackpackIcon.swift in Sources */,
 				B72478119E403F2BE573480B /* BadgeLevels.swift in Sources */,
 				1EE1EA82A9CBE916877257EC /* BadgeLevelsService.swift in Sources */,
 				1A07002EE9EFB2D812C60E09 /* BrandColors.swift in Sources */,
@@ -811,6 +818,7 @@
 				533FBB3D58A83C1C844FFCF7 /* SocialEventsManager.swift in Sources */,
 				3A90003F26BBF6EB07DA2EE2 /* SupabaseClient.swift in Sources */,
 				92CEF66CE9DBDC61A678617D /* SyncGuard.swift in Sources */,
+				62A41CA9551D0A5060E4576E /* TabBarShape.swift in Sources */,
 				E6CF41C3D9A048CC6347A9BC /* TabRouter.swift in Sources */,
 				72E68B431DD3EE2CFF1DB96F /* Translations.swift in Sources */,
 				F3BBF4B09B409265267FE5EF /* TravelerDetailView.swift in Sources */,
