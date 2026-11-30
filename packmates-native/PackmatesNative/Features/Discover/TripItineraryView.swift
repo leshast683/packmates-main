@@ -17,9 +17,9 @@ struct TripItineraryView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(trip.dest).font(.title2.bold())
-                    Text(trip.country).foregroundStyle(.secondary)
-                    Text(trip.dates).font(.caption).foregroundStyle(.secondary)
+                    Text(trip.dest).font(.blauerNue(.heavy, size: 24))
+                    Text(trip.country).font(.montserrat(size: 15)).foregroundStyle(.secondary)
+                    Text(trip.dates).font(.montserrat(size: 12)).foregroundStyle(.secondary)
                 }
                 .padding(.horizontal)
 
@@ -47,7 +47,7 @@ struct TripItineraryView: View {
                 ProgressView().frame(maxWidth: .infinity).padding()
             } else if let brief {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("Before You Go").font(.headline)
+                    Text("Before You Go").font(.montserrat(.bold, size: 17))
                     briefTile("🛂", "Visa", brief.visa)
                     briefTile("💳", "Currency", brief.currency)
                     briefTile("🌤️", "Weather", brief.weather)

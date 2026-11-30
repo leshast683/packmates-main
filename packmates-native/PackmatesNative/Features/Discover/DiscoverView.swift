@@ -27,7 +27,7 @@ struct DiscoverView: View {
 
     private var trendingSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Trending Destinations").font(.headline).padding(.horizontal)
+            Text("Trending Destinations").font(.blauerNue(.heavy, size: 17)).padding(.horizontal)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 12) {
                     ForEach(viewModel.destinations) { dest in
@@ -57,8 +57,8 @@ struct DiscoverView: View {
             }
             LinearGradient(colors: [.black.opacity(0.6), .clear], startPoint: .bottom, endPoint: .top)
             VStack(alignment: .leading, spacing: 2) {
-                Text(dest.name).font(.subheadline.bold()).foregroundStyle(.white)
-                Text(dest.country).font(.caption2).foregroundStyle(.white.opacity(0.8))
+                Text(dest.name).font(.montserrat(.bold, size: 14)).foregroundStyle(.white)
+                Text(dest.country).font(.montserrat(size: 11)).foregroundStyle(.white.opacity(0.8))
             }
             .padding(8)
         }
@@ -68,7 +68,7 @@ struct DiscoverView: View {
 
     private var travelersSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Community Travelers").font(.headline).padding(.horizontal)
+            Text("Community Travelers").font(.blauerNue(.heavy, size: 17)).padding(.horizontal)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 12) {
                     ForEach(viewModel.travelers) { traveler in
@@ -93,10 +93,10 @@ struct DiscoverView: View {
                 .background(LinearGradient(colors: CSSGradientParser.hexColors(from: traveler.color), startPoint: .topLeading, endPoint: .bottomTrailing))
                 .foregroundStyle(.white)
                 .clipShape(Circle())
-            Text(traveler.name).font(.caption.bold()).lineLimit(1)
-            Text(traveler.city).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+            Text(traveler.name).font(.montserrat(.bold, size: 12)).lineLimit(1)
+            Text(traveler.city).font(.montserrat(size: 10)).foregroundStyle(.secondary).lineLimit(1)
             if traveler.isReal {
-                Text("Verified").font(.caption2).foregroundStyle(.blue)
+                Text("Verified").font(.montserrat(size: 10)).foregroundStyle(.blue)
             }
         }
         .frame(width: 100)
@@ -104,7 +104,7 @@ struct DiscoverView: View {
 
     private var inspirationSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Inspiration for you").font(.headline).padding(.horizontal)
+            Text("Inspiration for you").font(.blauerNue(.heavy, size: 17)).padding(.horizontal)
             ForEach(viewModel.sharedTrips) { trip in
                 NavigationLink {
                     TripItineraryView(trip: trip)
@@ -120,8 +120,8 @@ struct DiscoverView: View {
         ZStack(alignment: .bottomLeading) {
             LinearGradient(colors: CSSGradientParser.hexColors(from: trip.fallback), startPoint: .topLeading, endPoint: .bottomTrailing)
             VStack(alignment: .leading, spacing: 2) {
-                Text(trip.dest).font(.subheadline.bold()).foregroundStyle(.white)
-                Text(trip.dates).font(.caption2).foregroundStyle(.white.opacity(0.85))
+                Text(trip.dest).font(.montserrat(.bold, size: 14)).foregroundStyle(.white)
+                Text(trip.dates).font(.montserrat(size: 11)).foregroundStyle(.white.opacity(0.85))
             }
             .padding(10)
         }

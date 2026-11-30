@@ -15,16 +15,17 @@ struct CustomTabBar: View {
     private let lime = Color(hex: "c7ec6e")
     private let limeDeep = Color(hex: "9bd13f")
 
+    /// How far the FAB's own top rises above the bar's top edge — reserved
+    /// as real top padding (not just a visual `.offset`) so scrolled
+    /// content stops short of it instead of colliding with it.
+    private var fabRise: CGFloat { fabRadius * 0.75 }
+
     var body: some View {
         ZStack(alignment: .top) {
             TabBarShape(cornerRadius: barHeight / 2, notchRadius: notchRadius)
-                .fill(.ultraThinMaterial)
-                .environment(\.colorScheme, .dark)
-                .overlay(
-                    TabBarShape(cornerRadius: barHeight / 2, notchRadius: notchRadius)
-                        .fill(Brand.navyDeep.opacity(0.78), style: FillStyle(eoFill: true))
-                )
+                .fill(Brand.navyDeep, style: FillStyle(eoFill: true))
                 .frame(height: barHeight)
+                .padding(.top, fabRise)
 
             HStack(spacing: 0) {
                 tabButton(.home, systemImage: "house", label: "Home")
@@ -42,12 +43,13 @@ struct CustomTabBar: View {
             }
             .padding(.horizontal, 10)
             .frame(height: barHeight)
+            .padding(.top, fabRise)
 
             fabButton
-                .offset(y: -fabRadius * 0.75)
+                .offset(y: fabRise - fabRadius)
         }
         .padding(.horizontal, 14)
-        .padding(.bottom, 6)
+        .padding(.bottom, 2)
     }
 
     private func tabButton(_ tab: TabRouter.Tab, systemImage: String, label: String) -> some View {

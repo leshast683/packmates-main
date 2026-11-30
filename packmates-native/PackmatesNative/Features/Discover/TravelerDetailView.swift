@@ -36,10 +36,10 @@ struct TravelerDetailView: View {
                         .clipShape(Circle())
 
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(displayName).font(.title3.bold())
-                        Text(traveler.city).font(.caption).foregroundStyle(.secondary)
+                        Text(displayName).font(.montserrat(.bold, size: 17))
+                        Text(traveler.city).font(.montserrat(size: 12)).foregroundStyle(.secondary)
                         if !traveler.memberSince.isEmpty {
-                            Text("Joined \(traveler.memberSince)").font(.caption2).foregroundStyle(.secondary)
+                            Text("Joined \(traveler.memberSince)").font(.montserrat(size: 10)).foregroundStyle(.secondary)
                         }
                     }
                     Spacer()
@@ -77,13 +77,13 @@ struct TravelerDetailView: View {
                 // rather than shown empty — matches the web app exactly.
                 if !traveler.isReal, !traveler.packingLists.isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Recent Packing Lists").font(.headline).padding(.horizontal)
+                        Text("Recent Packing Lists").font(.montserrat(.bold, size: 17)).padding(.horizontal)
                         ForEach(traveler.packingLists) { list in
                             HStack {
-                                Text(list.name)
+                                Text(list.name).font(.montserrat(size: 14))
                                 Spacer()
-                                Text("\(list.items) items").foregroundStyle(.secondary)
-                                Text(list.status).font(.caption).foregroundStyle(.secondary)
+                                Text("\(list.items) items").font(.montserrat(size: 13)).foregroundStyle(.secondary)
+                                Text(list.status).font(.montserrat(size: 11)).foregroundStyle(.secondary)
                             }
                             .padding(.horizontal)
                         }
@@ -123,20 +123,20 @@ struct TravelerDetailView: View {
 
     private func stat(_ label: String, _ value: String) -> some View {
         VStack {
-            Text(value).font(.headline)
-            Text(label).font(.caption2).foregroundStyle(.secondary)
+            Text(value).font(.blauerNue(.heavy, size: 20))
+            Text(label).font(.montserrat(.bold, size: 9)).tracking(1).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity)
     }
 
     private func chipSection(_ title: String, _ items: [String]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.headline).padding(.horizontal)
+            Text(title).font(.montserrat(.bold, size: 15)).padding(.horizontal)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack {
                     ForEach(items, id: \.self) { item in
                         Text(item)
-                            .font(.caption)
+                            .font(.montserrat(size: 12))
                             .padding(.horizontal, 10).padding(.vertical, 6)
                             .background(.quaternary, in: Capsule())
                     }

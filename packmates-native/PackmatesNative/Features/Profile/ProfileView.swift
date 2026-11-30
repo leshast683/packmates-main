@@ -104,9 +104,9 @@ struct ProfileView: View {
     private var badgeSection: some View {
         Section("Badge Level") {
             VStack(alignment: .leading, spacing: 6) {
-                Text(viewModel.badgeTier.name).font(.headline)
+                Text(viewModel.badgeTier.name).font(.montserrat(.bold, size: 17))
                 Text("\(viewModel.totalItemsPacked) items packed")
-                    .font(.caption)
+                    .font(.montserrat(size: 12))
                     .foregroundStyle(.secondary)
                 if let nextTier = BadgeLevels.tiers.first(where: { $0.min > viewModel.badgeTier.min }) {
                     ProgressView(value: Double(viewModel.totalItemsPacked - viewModel.badgeTier.min), total: Double(nextTier.min - viewModel.badgeTier.min))

@@ -53,7 +53,7 @@ struct HomeView: View {
             HStack(alignment: .center) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(viewModel.timeOfDay.greeting)
-                        .font(.montserrat(.bold, size: 20))
+                        .font(.blauerNue(.heavy, size: 20))
                         .foregroundStyle(Brand.textPrimary)
                     HStack(spacing: 6) {
                         Text(viewModel.firstName)
@@ -199,6 +199,7 @@ struct HomeView: View {
                         ExploreCardView(destination: dest)
                     }
                 }
+                .padding(.bottom, 12)
             }
         }
     }

@@ -35,7 +35,7 @@ struct ResetPasswordView: View {
                         .font(.system(size: 48))
                         .foregroundStyle(Color.accentColor)
                     Text("Check your email")
-                        .font(.title2.bold())
+                        .font(.montserrat(.bold, size: 20))
                     Text("If an account exists for \(viewModel.email), a reset link is on its way.")
                         .multilineTextAlignment(.center)
                         .foregroundStyle(.secondary)

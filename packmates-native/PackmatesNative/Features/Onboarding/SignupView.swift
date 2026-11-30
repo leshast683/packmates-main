@@ -98,7 +98,7 @@ struct SignupView: View {
                 .font(.system(size: 48))
                 .foregroundStyle(Color.accentColor)
             Text("Check your email")
-                .font(.title2.bold())
+                .font(.montserrat(.bold, size: 20))
             Text("We've sent a confirmation link to \(viewModel.email). Open it, then come back and log in.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)

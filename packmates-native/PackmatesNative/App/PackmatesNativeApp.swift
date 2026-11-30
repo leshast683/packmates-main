@@ -9,6 +9,7 @@ struct PackmatesNativeApp: App {
         WindowGroup {
             RootView()
                 .environment(appState)
+                .environment(\.font, .custom("Montserrat-Regular", size: 17, relativeTo: .body))
                 .task {
                     appState.start()
                 }
