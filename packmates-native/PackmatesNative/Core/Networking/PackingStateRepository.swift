@@ -1,0 +1,116 @@
+import Foundation
+import Supabase
+
+/// Port of auth.js's `DB.savePackState`/`syncPackState` — per-user row
+/// (unique on trip_id, user_id), debounced 2s writes, and a SyncGuard so a
+/// background pull can never clobber a very recent local edit.
+actor PackingStateRepository {
+    private let syncGuard = SyncGuard<String>()
+    private var debouncers: [String: Debouncer] = [:]
+
+    private func debouncer(for tripId: String) -> Debouncer {
+        if let existing = debouncers[tripId] { return existing }
+        let created = Debouncer(delay: .seconds(2))
+        debouncers[tripId] = created
+        return created
+    }
+
+    private struct SelectRow: Decodable {
+        let itemState: [String: ItemState]
+        let dismissed: [String]
+        let customItems: [String: [String]]
+        let finished: Bool?
+
+        enum CodingKeys: String, CodingKey {
+            case itemState = "item_state"
+            case dismissed
+            case customItems = "custom_items"
+            case finished
+        }
+    }
+
+    private struct UpsertRowWithFinished: Encodable {
+        let tripId: String
+        let userId: UUID
+        let itemState: [String: ItemState]
+        let dismissed: [String]
+        let customItems: [String: [String]]
+        let finished: Bool
+
+        enum CodingKeys: String, CodingKey {
+            case tripId = "trip_id"
+            case userId = "user_id"
+            case itemState = "item_state"
+            case dismissed
+            case customItems = "custom_items"
+            case finished
+        }
+    }
+
+    private struct UpsertRowNoFinished: Encodable {
+        let tripId: String
+        let userId: UUID
+        let itemState: [String: ItemState]
+        let dismissed: [String]
+        let customItems: [String: [String]]
+
+        enum CodingKeys: String, CodingKey {
+            case tripId = "trip_id"
+            case userId = "user_id"
+            case itemState = "item_state"
+            case dismissed
+            case customItems = "custom_items"
+        }
+    }
+
+    func fetch(tripId: String, userId: UUID) async throws -> PackingState {
+        let rows: [SelectRow] = try await supabase
+            .from("packing_state")
+            .select("item_state,dismissed,custom_items,finished")
+            .eq("trip_id", value: tripId)
+            .eq("user_id", value: userId)
+            .execute()
+            .value
+        guard let row = rows.first else { return PackingState() }
+        return PackingState(
+            itemState: row.itemState,
+            dismissed: Set(row.dismissed),
+            customItems: row.customItems,
+            finished: row.finished ?? false
+        )
+    }
+
+    /// Debounced (2s) — callers don't need to debounce themselves, matching
+    /// the web app's savePackState() exactly.
+    func save(tripId: String, userId: UUID, state: PackingState) async {
+        await syncGuard.markDirty(tripId)
+        await debouncer(for: tripId).debounce { [self] in
+            await self.persistNow(tripId: tripId, userId: userId, state: state)
+        }
+    }
+
+    private func persistNow(tripId: String, userId: UUID, state: PackingState) async {
+        let full = UpsertRowWithFinished(
+            tripId: tripId, userId: userId,
+            itemState: state.itemState, dismissed: Array(state.dismissed),
+            customItems: state.customItems, finished: state.finished
+        )
+        do {
+            try await supabase.from("packing_state").upsert(full, onConflict: "trip_id,user_id").execute()
+            await syncGuard.clear(tripId)
+        } catch {
+            // packing_state.finished migration not applied yet on this
+            // project — retry without it so item_state/dismissed/
+            // custom_items still sync instead of the whole row failing
+            // (ported verbatim from auth.js's savePackState()).
+            guard String(describing: error).lowercased().contains("finished") else { return }
+            let reduced = UpsertRowNoFinished(
+                tripId: tripId, userId: userId,
+                itemState: state.itemState, dismissed: Array(state.dismissed),
+                customItems: state.customItems
+            )
+            try? await supabase.from("packing_state").upsert(reduced, onConflict: "trip_id,user_id").execute()
+            await syncGuard.clear(tripId)
+        }
+    }
+}

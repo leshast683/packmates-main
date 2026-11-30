@@ -18,7 +18,11 @@ enum PackingListEngine {
         profile: TripProfile,
         userGender: Gender,
         dismissed: Set<String>,
-        customItems: [PackingCategory: [String]] = [:]
+        /// Keyed by raw category string (e.g. "Clothing"), matching the
+        /// wire format of packing_state.custom_items exactly — not
+        /// PackingCategory, to avoid Dictionary<Enum, _> Codable ambiguity
+        /// against that plain jsonb object.
+        customItems: [String: [String]] = [:]
     ) -> [String] {
         var keys: [String] = []
         var seenNames = Set<String>()
@@ -36,9 +40,9 @@ enum PackingListEngine {
             }
         }
 
-        for (category, names) in customItems {
+        for (categoryRaw, names) in customItems {
             for name in names {
-                keys.append(itemKey(category, name))
+                keys.append("\(categoryRaw)::\(name)")
             }
         }
 

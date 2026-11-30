@@ -39,7 +39,7 @@ struct PackingListEngineTests {
         let profile = Self.hawaiiProfile()
         let keys = PackingListEngine.suggestedItemKeys(
             profile: profile, userGender: "", dismissed: [],
-            customItems: [.clothing: ["Lucky Socks"]]
+            customItems: ["Clothing": ["Lucky Socks"]]
         )
         #expect(keys.contains(PackingListEngine.itemKey(.clothing, "Lucky Socks")))
     }

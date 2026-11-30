@@ -1,0 +1,144 @@
+import Foundation
+import Supabase
+
+/// Port of auth.js's `DB` object's trip-related methods
+/// (saveTrip/deleteTrip/syncTrips/previewTripByCode/joinTripByCode).
+/// RLS lets any trip member read, but only the creator write — enforced
+/// server-side, not duplicated here.
+actor TripRepository {
+    private let syncGuard = SyncGuard<String>()
+
+    /// Wire shape for writes — mirrors auth.js's `_tripRow()` exactly:
+    /// only id/user_id/invite_code/created_at/data are ever written. The
+    /// schema's other individual columns (destination, from_date, etc.)
+    /// are vestigial; preview_trip_by_code reads straight from `data`.
+    private struct TripRow: Encodable {
+        let id: String
+        let userId: UUID
+        let inviteCode: String
+        let createdAt: String
+        let data: Trip
+
+        enum CodingKeys: String, CodingKey {
+            case id
+            case userId = "user_id"
+            case inviteCode = "invite_code"
+            case createdAt = "created_at"
+            case data
+        }
+    }
+
+    private struct TripSelectRow: Decodable {
+        let userId: UUID
+        let data: Trip
+
+        enum CodingKeys: String, CodingKey {
+            case userId = "user_id"
+            case data
+        }
+    }
+
+    private struct IdRow: Decodable {
+        let id: String
+    }
+
+    /// Any trip the caller is a member of (owned or joined) — RLS handles
+    /// the filtering via is_trip_member(), no explicit user_id filter
+    /// needed (matching auth.js's syncTrips() comment on this exact point).
+    func fetchTrips() async throws -> [OwnedTrip] {
+        let rows: [TripSelectRow] = try await supabase
+            .from("trips")
+            .select("user_id,data")
+            .order("created_at", ascending: false)
+            .execute()
+            .value
+        return rows.map { OwnedTrip(trip: $0.data, ownerId: $0.userId) }
+    }
+
+    /// Genuinely awaited (not fire-and-forget) — a real failure (network,
+    /// RLS, a validation constraint) should surface to the caller instead
+    /// of silently vanishing while the UI proceeds as if it worked.
+    func saveTrip(_ trip: Trip, ownerId: UUID) async throws {
+        await syncGuard.markDirty(trip.id)
+        let row = TripRow(
+            id: trip.id,
+            userId: ownerId,
+            inviteCode: trip.inviteCode ?? trip.id,
+            createdAt: trip.createdAt ?? ISO8601DateFormatter().string(from: Date()),
+            data: trip
+        )
+        try await supabase
+            .from("trips")
+            .upsert(row, onConflict: "id")
+            .execute()
+        await syncGuard.clear(trip.id)
+    }
+
+    /// Returns true if the caller owned (and therefore actually deleted)
+    /// the trip row — false means they were a member, and "delete" means
+    /// "leave" for them instead (their own trip_members + packing_state
+    /// rows are removed, the trip itself stays intact for everyone else).
+    @discardableResult
+    func deleteOrLeaveTrip(_ tripId: String, currentUserId: UUID) async throws -> Bool {
+        await syncGuard.markDirty(tripId)
+        defer { Task { await syncGuard.clear(tripId) } }
+
+        let deletedRows: [IdRow] = try await supabase
+            .from("trips")
+            .delete()
+            .eq("id", value: tripId)
+            .select("id")
+            .execute()
+            .value
+
+        let wasOwner = !deletedRows.isEmpty
+        if !wasOwner {
+            try await supabase
+                .from("trip_members")
+                .delete()
+                .eq("trip_id", value: tripId)
+                .eq("user_id", value: currentUserId)
+                .execute()
+        }
+        try await supabase
+            .from("packing_state")
+            .delete()
+            .eq("trip_id", value: tripId)
+            .eq("user_id", value: currentUserId)
+            .execute()
+
+        return wasOwner
+    }
+
+    struct TripPreview: Decodable, Sendable {
+        let destination: String
+        let fromDate: String?
+        let toDate: String?
+        let travelers: Int?
+    }
+
+    /// Read-only preview by invite code, safe to call before joining.
+    func previewTrip(byCode inviteCode: String) async throws -> TripPreview? {
+        struct Params: Encodable { let pInviteCode: String
+            enum CodingKeys: String, CodingKey { case pInviteCode = "p_invite_code" }
+        }
+        let rows: [TripPreview] = try await supabase
+            .rpc("preview_trip_by_code", params: Params(pInviteCode: inviteCode))
+            .execute()
+            .value
+        return rows.first
+    }
+
+    /// Adds the caller as a member server-side and returns the full trip.
+    func joinTrip(byCode inviteCode: String) async throws -> OwnedTrip {
+        struct Params: Encodable { let pInviteCode: String
+            enum CodingKeys: String, CodingKey { case pInviteCode = "p_invite_code" }
+        }
+        let row: TripSelectRow = try await supabase
+            .rpc("join_trip_by_code", params: Params(pInviteCode: inviteCode))
+            .single()
+            .execute()
+            .value
+        return OwnedTrip(trip: row.data, ownerId: row.userId)
+    }
+}
