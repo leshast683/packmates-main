@@ -370,24 +370,29 @@ struct ExploreCardView: View {
     var body: some View {
         ZStack(alignment: .bottomLeading) {
             if let uiImage = Self.bundledPhoto(destination.img) {
-                Image(uiImage: uiImage).resizable().scaledToFill()
+                Image(uiImage: uiImage).resizable().scaledToFill().frame(width: 150, height: 205)
             } else {
                 LinearGradient(colors: CSSGradientParser.hexColors(from: destination.fallback), startPoint: .topLeading, endPoint: .bottomTrailing)
             }
-            // No overlay/scrim — matches the real design exactly: bold
-            // white text with just a drop shadow, directly on the photo.
-            // Name above, country below — same text block position across
-            // every card since they all share the same frame/padding.
+            // Bright skies behind the text (Paris, New York, Dubai, Rome,
+            // Barcelona) made shadow-only text unreadable — a very light
+            // safety-net scrim guarantees contrast on every photo without
+            // looking like a visible dark bar the way the first attempt did.
+            LinearGradient(colors: [.black.opacity(0.45), .clear], startPoint: .bottom, endPoint: .top)
+                .frame(height: 60)
+                .frame(maxHeight: .infinity, alignment: .bottom)
             VStack(alignment: .leading, spacing: 3) {
                 Text(destination.name)
                     .font(.montserrat(.bold, size: 18))
                     .foregroundStyle(.white)
-                    .shadow(color: .black.opacity(0.8), radius: 4, y: 1)
+                    .shadow(color: .black.opacity(0.9), radius: 5, y: 1)
+                    .shadow(color: .black.opacity(0.9), radius: 1, y: 0)
                 Text(destination.country.uppercased())
                     .font(.montserrat(.bold, size: 10))
                     .tracking(1)
                     .foregroundStyle(.white)
-                    .shadow(color: .black.opacity(0.8), radius: 3, y: 1)
+                    .shadow(color: .black.opacity(0.9), radius: 4, y: 1)
+                    .shadow(color: .black.opacity(0.9), radius: 1, y: 0)
             }
             .padding(14)
         }
