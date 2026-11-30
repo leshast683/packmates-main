@@ -20,7 +20,7 @@ struct CustomTabBar: View {
         }
         .padding(.horizontal, 4)
         .padding(.top, 6)
-        .padding(.bottom, 6)
+        .padding(.bottom, 2)
         .background {
             ZStack {
                 Rectangle().fill(.ultraThinMaterial)
@@ -45,7 +45,7 @@ struct CustomTabBar: View {
                     .foregroundStyle(isActive ? .white : .white.opacity(0.45))
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 6)
+            .padding(.vertical, 3)
         }
         .buttonStyle(.plain)
     }
