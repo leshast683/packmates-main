@@ -26,7 +26,7 @@ private struct MainTabView: View {
     @Environment(TabRouter.self) private var tabRouter
 
     var body: some View {
-        Group {
+        ZStack(alignment: .bottom) {
             switch tabRouter.selected {
             case .home: HomeView()
             case .discover: DiscoverView()
@@ -34,9 +34,9 @@ private struct MainTabView: View {
             case .packing: PackingTabView()
             case .profile: ProfileView()
             }
-        }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+
             CustomTabBar()
+                .ignoresSafeArea(edges: .bottom)
         }
     }
 }

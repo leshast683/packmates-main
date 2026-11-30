@@ -36,6 +36,7 @@ struct ProfileView: View {
             faqSection
             signOutSection
         }
+        .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 90) }
         .alert("Error", isPresented: .constant(viewModel.errorMessage != nil)) {
             Button("OK") { viewModel.errorMessage = nil }
         } message: {

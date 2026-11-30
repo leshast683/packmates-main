@@ -18,6 +18,7 @@ struct DiscoverView: View {
                         }
                         .padding(.vertical)
                     }
+                    .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 90) }
                 }
             }
             .navigationTitle("Discover")

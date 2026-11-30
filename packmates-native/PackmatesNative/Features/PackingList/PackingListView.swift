@@ -17,6 +17,7 @@ struct PackingListView: View {
             }
         }
         .navigationTitle(viewModel.trip.destination)
+        .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 90) }
         .task { await viewModel.load() }
         .task {
             if let userId = try? await supabase.auth.session.user.id {

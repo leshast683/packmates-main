@@ -47,7 +47,6 @@ struct CustomTabBar: View {
         }
         .padding(.horizontal, 14)
         .padding(.bottom, 6)
-        .ignoresSafeArea(edges: .bottom)
     }
 
     private func tabButton(_ tab: TabRouter.Tab, systemImage: String, label: String) -> some View {

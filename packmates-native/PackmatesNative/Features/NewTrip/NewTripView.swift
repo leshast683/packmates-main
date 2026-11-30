@@ -89,6 +89,7 @@ struct NewTripView: View {
             }
         }
         .navigationTitle("New Trip")
+        .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 90) }
     }
 }
 
