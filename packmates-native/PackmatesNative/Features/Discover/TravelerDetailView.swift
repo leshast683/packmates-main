@@ -1,6 +1,8 @@
 import SwiftUI
 
-/// Port of discover.html's Traveler Profile Modal (openTravelerModal()).
+/// Port of discover.html's Traveler Profile Modal (openTravelerModal()),
+/// styled from style.css's `.tp-*` rules (shared across pages, not
+/// discover.html's own inline <style>).
 struct TravelerDetailView: View {
     let traveler: CommunityTraveler
     @Bindable var viewModel: DiscoverViewModel
@@ -24,83 +26,90 @@ struct TravelerDetailView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 0) {
                 header
 
-                HStack(spacing: 10) {
-                    Text(traveler.avatar)
-                        .font(.title2.bold())
-                        .frame(width: 60, height: 60)
-                        .background(gradient(traveler.color))
-                        .foregroundStyle(.white)
-                        .clipShape(Circle())
+                avatarRow
 
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(displayName).font(.montserrat(.bold, size: 17))
-                        Text(traveler.city).font(.montserrat(size: 12)).foregroundStyle(.secondary)
-                        if !traveler.memberSince.isEmpty {
-                            Text("Joined \(traveler.memberSince)").font(.montserrat(size: 10)).foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(spacing: 6) {
+                        Text(displayName).font(.montserrat(.bold, size: 19)).foregroundStyle(Brand.textPrimary)
+                        if traveler.isReal {
+                            Text("Verified").font(.montserrat(.bold, size: 10)).foregroundStyle(Brand.green)
                         }
                     }
-                    Spacer()
-                    if traveler.isReal {
-                        Label("Verified Member", systemImage: "checkmark.seal.fill")
-                            .font(.caption2)
-                            .foregroundStyle(.blue)
+
+                    HStack(spacing: 5) {
+                        Image(systemName: "mappin.circle.fill").font(.system(size: 12))
+                        Text(traveler.city).font(.montserrat(size: 12))
                     }
-                }
-                .padding(.horizontal)
+                    .foregroundStyle(Brand.textTertiary)
 
-                if !traveler.bio.isEmpty {
-                    Text(traveler.bio).font(.subheadline).padding(.horizontal)
-                }
-
-                HStack {
-                    stat("Trips", "\(traveler.trips)")
-                    stat("Countries", "\(traveler.countries)")
-                    stat("Items Packed", itemsPackedDisplay)
-                }
-                .padding(.horizontal)
-
-                if !traveler.travelStyles.isEmpty {
-                    chipSection("Travel Style", traveler.travelStyles)
-                }
-                if !traveler.places.isEmpty {
-                    chipSection("Favorite Destinations", traveler.places)
-                }
-                if !traveler.activities.isEmpty {
-                    chipSection("Activities", traveler.activities)
-                }
-
-                // Real members' packing history was never fetched from
-                // anywhere, so this section is hidden outright for them
-                // rather than shown empty — matches the web app exactly.
-                if !traveler.isReal, !traveler.packingLists.isEmpty {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Recent Packing Lists").font(.montserrat(.bold, size: 17)).padding(.horizontal)
-                        ForEach(traveler.packingLists) { list in
-                            HStack {
-                                Text(list.name).font(.montserrat(size: 14))
-                                Spacer()
-                                Text("\(list.items) items").font(.montserrat(size: 13)).foregroundStyle(.secondary)
-                                Text(list.status).font(.montserrat(size: 11)).foregroundStyle(.secondary)
+                    if !traveler.memberSince.isEmpty || !traveler.level.isEmpty {
+                        HStack(spacing: 14) {
+                            if !traveler.memberSince.isEmpty {
+                                Text("Member since \(traveler.memberSince)")
                             }
-                            .padding(.horizontal)
+                            if !traveler.level.isEmpty {
+                                Text(traveler.level)
+                            }
                         }
+                        .font(.montserrat(size: 10)).foregroundStyle(Brand.textTertiary)
                     }
-                }
 
-                Button {
-                    viewModel.toggleFollow(traveler)
-                } label: {
-                    Text(viewModel.isFollowing(traveler) ? "Following" : "Follow")
-                        .frame(maxWidth: .infinity)
+                    if !traveler.bio.isEmpty {
+                        Text(traveler.bio).font(.montserrat(size: 13)).foregroundStyle(Brand.textSecondary)
+                    }
+
+                    statsRow
+                        .padding(.vertical, 4)
+
+                    if !traveler.travelStyles.isEmpty {
+                        chipSection("🧭 TRAVEL STYLE", traveler.travelStyles, style: .plain)
+                    }
+                    if !traveler.places.isEmpty {
+                        chipSection("📍 FAVORITE DESTINATIONS", traveler.places, style: .place)
+                    }
+                    if !traveler.activities.isEmpty {
+                        chipSection("📈 FAVORITE ACTIVITIES", traveler.activities, style: .activity)
+                    }
+
+                    // Real members' packing history was never fetched from
+                    // anywhere, so this section is hidden outright for them
+                    // rather than shown empty — matches the web app exactly.
+                    if !traveler.isReal, !traveler.packingLists.isEmpty {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("🧳 RECENT PACKING LISTS")
+                                .font(.montserrat(.bold, size: 10)).tracking(0.8).foregroundStyle(Brand.textTertiary)
+                            ForEach(traveler.packingLists) { list in
+                                HStack {
+                                    Text(list.name).font(.montserrat(size: 14))
+                                    Spacer()
+                                    Text("\(list.items) items").font(.montserrat(size: 13)).foregroundStyle(.secondary)
+                                    Text(list.status).font(.montserrat(size: 11)).foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                        .padding(.top, 6)
+                    }
+
+                    Button {
+                        viewModel.toggleFollow(traveler)
+                    } label: {
+                        Text(viewModel.isFollowing(traveler) ? "Following" : "Packmate")
+                            .font(.montserrat(.bold, size: 14))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 12)
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(viewModel.isFollowing(traveler) ? Brand.textSecondary : .white)
+                    .background(viewModel.isFollowing(traveler) ? Brand.border : Brand.green, in: RoundedRectangle(cornerRadius: 12))
+                    .padding(.top, 10)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(viewModel.isFollowing(traveler) ? .gray : .accentColor)
-                .padding(.horizontal)
+                .padding(.horizontal, 22)
+                .padding(.top, 12)
+                .padding(.bottom, 24)
             }
-            .padding(.vertical)
         }
         .task { coverPhotoURL = await pexels.photoURL(for: traveler.coverDest) }
     }
@@ -116,34 +125,88 @@ struct TravelerDetailView: View {
             } else {
                 gradient(traveler.color)
             }
+            LinearGradient(colors: [.black.opacity(0.1), .black.opacity(0.4)], startPoint: .top, endPoint: .bottom)
         }
-        .frame(height: 140)
+        .frame(height: 190)
+        .frame(maxWidth: .infinity)
         .clipped()
     }
 
-    private func stat(_ label: String, _ value: String) -> some View {
-        VStack {
-            Text(value).font(.blauerNue(.heavy, size: 20))
-            Text(label).font(.montserrat(.bold, size: 9)).tracking(1).foregroundStyle(.secondary)
+    private var avatarRow: some View {
+        HStack(alignment: .bottom) {
+            ZStack(alignment: .bottomTrailing) {
+                Circle()
+                    .fill(LinearGradient(colors: [Color(hex: "7cc63e"), Brand.tealA], startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .frame(width: 112, height: 112)
+                    .overlay {
+                        Text(traveler.avatar)
+                            .font(.blauerNue(.heavy, size: 28))
+                            .foregroundStyle(.white)
+                            .frame(width: 104, height: 104)
+                            .background(gradient(traveler.color))
+                            .clipShape(Circle())
+                            .overlay(Circle().stroke(Brand.surface, lineWidth: 3))
+                    }
+                Circle()
+                    .fill(Color(hex: "7cc63e"))
+                    .frame(width: 18, height: 18)
+                    .overlay(Circle().stroke(Brand.surface, lineWidth: 3))
+                    .offset(x: -2, y: -2)
+            }
+            .shadow(color: .black.opacity(0.18), radius: 10, y: 4)
+            Spacer()
+        }
+        .padding(.horizontal, 22)
+        .offset(y: -56)
+        .padding(.bottom, -56)
+    }
+
+    private var statsRow: some View {
+        HStack(spacing: 0) {
+            stat(icon: "circle.grid.cross", label: "TRIPS", value: "\(traveler.trips)")
+            Divider().frame(height: 36)
+            stat(icon: "globe", label: "COUNTRIES", value: "\(traveler.countries)")
+            Divider().frame(height: 36)
+            stat(icon: "checkmark.circle", label: "ITEMS PACKED", value: itemsPackedDisplay)
+        }
+    }
+
+    private func stat(icon: String, label: String, value: String) -> some View {
+        VStack(spacing: 6) {
+            Image(systemName: icon)
+                .font(.system(size: 13))
+                .foregroundStyle(Brand.tealA)
+                .frame(width: 26, height: 26)
+                .background(Brand.tealA.opacity(0.1), in: Circle())
+            Text(value).font(.montserrat(.bold, size: 16)).foregroundStyle(Brand.textPrimary)
+            Text(label).font(.montserrat(.bold, size: 8)).tracking(0.8).foregroundStyle(Brand.textTertiary)
         }
         .frame(maxWidth: .infinity)
     }
 
-    private func chipSection(_ title: String, _ items: [String]) -> some View {
+    private enum ChipStyle { case plain, place, activity }
+
+    private func chipSection(_ title: String, _ items: [String], style: ChipStyle) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.montserrat(.bold, size: 15)).padding(.horizontal)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack {
-                    ForEach(items, id: \.self) { item in
-                        Text(item)
-                            .font(.montserrat(size: 12))
-                            .padding(.horizontal, 10).padding(.vertical, 6)
-                            .background(.quaternary, in: Capsule())
-                    }
-                }
-                .padding(.horizontal)
+            Text(title).font(.montserrat(.bold, size: 10)).tracking(0.8).foregroundStyle(Brand.textTertiary)
+            FlowChipsLayout(items: items) { item in
+                chip(item, style: style)
             }
         }
+    }
+
+    private func chip(_ text: String, style: ChipStyle) -> some View {
+        let (fg, bg, border): (Color, Color, Color) = switch style {
+        case .plain: (Brand.textSecondary, Brand.bg, Brand.border)
+        case .place: (Brand.navy, Brand.navy.opacity(0.06), Brand.navy.opacity(0.15))
+        case .activity: (Color(hex: "5a8e2a"), Color(hex: "7cc63e").opacity(0.1), Color(hex: "7cc63e").opacity(0.3))
+        }
+        return Text(text)
+            .font(.montserrat(.medium, size: 12))
+            .foregroundStyle(fg)
+            .padding(.horizontal, 12).padding(.vertical, 5)
+            .background(bg, in: Capsule())
+            .overlay(Capsule().stroke(border, lineWidth: 1.5))
     }
 
     private func gradient(_ cssLinearGradient: String) -> some View {
@@ -154,6 +217,55 @@ struct TravelerDetailView: View {
             colors: hexColors.isEmpty ? [.gray] : hexColors,
             startPoint: .topLeading, endPoint: .bottomTrailing
         )
+    }
+}
+
+/// Simple wrapping chip layout (SwiftUI's `Layout` protocol) — the real
+/// page wraps chips onto multiple lines rather than a single horizontal
+/// scroll strip.
+private struct FlowChipsLayout<Content: View>: View {
+    let items: [String]
+    @ViewBuilder let content: (String) -> Content
+
+    var body: some View {
+        FlowLayout(spacing: 8) {
+            ForEach(items, id: \.self) { content($0) }
+        }
+    }
+}
+
+private struct FlowLayout: Layout {
+    var spacing: CGFloat = 8
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let maxWidth = proposal.width ?? .infinity
+        var x: CGFloat = 0, y: CGFloat = 0, rowHeight: CGFloat = 0
+        for subview in subviews {
+            let size = subview.sizeThatFits(.unspecified)
+            if x + size.width > maxWidth, x > 0 {
+                x = 0
+                y += rowHeight + spacing
+                rowHeight = 0
+            }
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+        }
+        return CGSize(width: maxWidth, height: y + rowHeight)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x: CGFloat = bounds.minX, y: CGFloat = bounds.minY, rowHeight: CGFloat = 0
+        for subview in subviews {
+            let size = subview.sizeThatFits(.unspecified)
+            if x + size.width > bounds.maxX, x > bounds.minX {
+                x = bounds.minX
+                y += rowHeight + spacing
+                rowHeight = 0
+            }
+            subview.place(at: CGPoint(x: x, y: y), anchor: .topLeading, proposal: .unspecified)
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+        }
     }
 }
 

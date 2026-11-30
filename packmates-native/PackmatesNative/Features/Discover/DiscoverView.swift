@@ -12,19 +12,46 @@ struct DiscoverView: View {
                 } else {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 28) {
+                            heroBanner
                             trendingSection
                             travelersSection
                             inspirationSection
                         }
-                        .padding(.vertical)
+                        .padding(.bottom)
                     }
                     .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 90) }
+                    .ignoresSafeArea(edges: .top)
                 }
             }
-            .navigationTitle("Discover")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar(.hidden, for: .navigationBar)
             .task { await viewModel.load() }
         }
     }
+
+    // MARK: Hero banner
+
+    /// Port of discover.html's `.discover-hero` — a single wide photo
+    /// with "Discover ✦ your next adventure" already baked into the
+    /// image itself, so no separate text overlay is needed.
+    private var heroBanner: some View {
+        Group {
+            if let uiImage = Self.heroImage {
+                Image(uiImage: uiImage).resizable().scaledToFill()
+            } else {
+                Brand.navyDeep
+            }
+        }
+        .frame(height: 180)
+        .frame(maxWidth: .infinity)
+        .clipped()
+    }
+
+    private static let heroImage: UIImage? = {
+        guard let url = Bundle.main.url(forResource: "discover-hero", withExtension: "jpg"),
+              let data = try? Data(contentsOf: url) else { return nil }
+        return UIImage(data: data)
+    }()
 
     // MARK: Section headers
 
@@ -110,29 +137,18 @@ struct DiscoverView: View {
     private var inspirationSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             sectionHeader(icon: "sparkles", gradient: [Color(hex: "4a8c1c"), Color(hex: "2d6010")], title: "Inspiration for you")
-            ForEach(viewModel.sharedTrips) { trip in
-                NavigationLink {
-                    TripItineraryView(trip: trip)
-                } label: {
-                    inspirationCard(trip)
+            VStack(spacing: 14) {
+                ForEach(viewModel.sharedTrips) { trip in
+                    NavigationLink {
+                        TripItineraryView(trip: trip)
+                    } label: {
+                        InspirationCardView(trip: trip)
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
             }
+            .padding(.horizontal)
         }
-    }
-
-    private func inspirationCard(_ trip: SharedTrip) -> some View {
-        ZStack(alignment: .bottomLeading) {
-            LinearGradient(colors: CSSGradientParser.hexColors(from: trip.fallback), startPoint: .topLeading, endPoint: .bottomTrailing)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(trip.dest).font(.montserrat(.bold, size: 14)).foregroundStyle(.white)
-                Text(trip.dates).font(.montserrat(size: 11)).foregroundStyle(.white.opacity(0.85))
-            }
-            .padding(10)
-        }
-        .frame(height: 80)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .padding(.horizontal)
     }
 }
 
@@ -209,6 +225,105 @@ private struct DestinationCardView: View {
         let name = (filename as NSString).lastPathComponent.replacingOccurrences(of: ".jpg", with: "")
         guard let url = Bundle.main.url(forResource: name, withExtension: "jpg"), let data = try? Data(contentsOf: url) else { return nil }
         return UIImage(data: data)
+    }
+}
+
+/// Port of discover.html's `.inspo-card` — a real Pexels photo (fetched
+/// by `trip.query`, matching `fetchDestPhoto` there), a "PUBLIC" badge,
+/// a bookmark button, the travelers' avatar stack, and the destination
+/// name over the image; country/dates sit in a plain body below.
+private struct InspirationCardView: View {
+    let trip: SharedTrip
+    @State private var photoURL: String?
+    @State private var isBookmarked = false
+    private let pexels = PexelsService()
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ZStack(alignment: .bottomLeading) {
+                Group {
+                    if let photoURL, let url = URL(string: photoURL) {
+                        AsyncImage(url: url) { phase in
+                            if let image = phase.image { image.resizable().scaledToFill() } else { fallback }
+                        }
+                    } else {
+                        fallback
+                    }
+                }
+                .frame(height: 130)
+                .frame(maxWidth: .infinity)
+
+                LinearGradient(colors: [.black.opacity(0.65), .black.opacity(0.1), .clear], startPoint: .bottom, endPoint: .top)
+
+                HStack {
+                    Text("PUBLIC")
+                        .font(.montserrat(.bold, size: 9))
+                        .tracking(0.8)
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 9).padding(.vertical, 3)
+                        .background(Color(hex: "7cc63e").opacity(0.85), in: Capsule())
+                    Spacer()
+                    Button {
+                        isBookmarked.toggle()
+                    } label: {
+                        Image(systemName: isBookmarked ? "bookmark.fill" : "bookmark")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .frame(width: 30, height: 30)
+                            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 8))
+                            .environment(\.colorScheme, .dark)
+                    }
+                    .buttonStyle(.plain)
+                }
+                .padding(10)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+
+                HStack(alignment: .bottom) {
+                    HStack(spacing: -6) {
+                        ForEach(Array(trip.avatars.enumerated()), id: \.offset) { _, avatar in
+                            Text(avatar.i)
+                                .font(.montserrat(.bold, size: 8))
+                                .foregroundStyle(.white)
+                                .frame(width: 22, height: 22)
+                                .background(Color(hex: avatar.c.trimmingCharacters(in: CharacterSet(charactersIn: "#"))), in: Circle())
+                                .overlay(Circle().stroke(.white, lineWidth: 2))
+                        }
+                        if trip.extra > 0 {
+                            Text("+\(trip.extra)")
+                                .font(.montserrat(.bold, size: 8))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 6)
+                                .frame(height: 22)
+                                .background(.black.opacity(0.45), in: Capsule())
+                                .overlay(Capsule().stroke(.white, lineWidth: 2))
+                        }
+                    }
+                    Spacer()
+                    Text(trip.dest)
+                        .font(.blauerNue(.heavy, size: 16))
+                        .foregroundStyle(.white)
+                        .shadow(color: .black.opacity(0.7), radius: 4, y: 1)
+                        .multilineTextAlignment(.trailing)
+                }
+                .padding(12)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+
+            HStack(spacing: 4) {
+                Text(trip.country.uppercased()).font(.montserrat(.bold, size: 11)).foregroundStyle(Brand.green)
+                Text("•").foregroundStyle(Brand.textTertiary)
+                Text(trip.dates).font(.montserrat(size: 11)).foregroundStyle(Brand.textTertiary)
+            }
+            .padding(.horizontal, 14).padding(.vertical, 12)
+        }
+        .background(Brand.surface)
+        .overlay(RoundedRectangle(cornerRadius: 20).stroke(Brand.border, lineWidth: 1.5))
+        .clipShape(RoundedRectangle(cornerRadius: 20))
+        .task { photoURL = await pexels.photoURL(for: trip.query) }
+    }
+
+    private var fallback: some View {
+        LinearGradient(colors: CSSGradientParser.hexColors(from: trip.fallback), startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 }
 
