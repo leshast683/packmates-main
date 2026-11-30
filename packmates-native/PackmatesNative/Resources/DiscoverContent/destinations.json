@@ -1,0 +1,86 @@
+[
+  {
+    "name": "Santorini",
+    "country": "Greece",
+    "img": "img/santorini.jpg",
+    "fallback": "linear-gradient(135deg,#1a78c2,#00c6ff)",
+    "trips": "2.4k"
+  },
+  {
+    "name": "Bali",
+    "country": "Indonesia",
+    "img": "img/bali.jpg",
+    "fallback": "linear-gradient(135deg,#e67e22,#c0392b)",
+    "trips": "3.1k"
+  },
+  {
+    "name": "Tokyo",
+    "country": "Japan",
+    "img": "img/tokyo.jpg",
+    "fallback": "linear-gradient(135deg,#c0392b,#8e44ad)",
+    "trips": "4.2k"
+  },
+  {
+    "name": "Paris",
+    "country": "France",
+    "img": "img/paris.jpg",
+    "fallback": "linear-gradient(135deg,#4a6fa5,#2c3e50)",
+    "trips": "5.4k"
+  },
+  {
+    "name": "Maldives",
+    "country": "Maldives",
+    "img": "img/maldives.jpg",
+    "fallback": "linear-gradient(135deg,#00b4db,#0083b0)",
+    "trips": "3.9k"
+  },
+  {
+    "name": "New York",
+    "country": "USA",
+    "img": "img/newyork.jpg",
+    "fallback": "linear-gradient(135deg,#2c3e50,#3498db)",
+    "trips": "6.2k"
+  },
+  {
+    "name": "Dubai",
+    "country": "UAE",
+    "img": "img/dubai.jpg",
+    "fallback": "linear-gradient(135deg,#f7971e,#ffd200)",
+    "trips": "2.7k"
+  },
+  {
+    "name": "Rome",
+    "country": "Italy",
+    "img": "img/rome.jpg",
+    "fallback": "linear-gradient(135deg,#d35400,#e74c3c)",
+    "trips": "3.5k"
+  },
+  {
+    "name": "Banff",
+    "country": "Canada",
+    "img": "img/banff.jpg",
+    "fallback": "linear-gradient(135deg,#2d6a4f,#1b4332)",
+    "trips": "1.4k"
+  },
+  {
+    "name": "Barcelona",
+    "country": "Spain",
+    "img": "img/barcelona.jpg",
+    "fallback": "linear-gradient(135deg,#f093fb,#c0392b)",
+    "trips": "3.9k"
+  },
+  {
+    "name": "Sydney",
+    "country": "Australia",
+    "img": "img/sydney.jpg",
+    "fallback": "linear-gradient(135deg,#4facfe,#00f2fe)",
+    "trips": "2.2k"
+  },
+  {
+    "name": "Cancun",
+    "country": "Mexico",
+    "img": "img/cancun.jpg",
+    "fallback": "linear-gradient(135deg,#00b09b,#0099cc)",
+    "trips": "2.8k"
+  }
+]

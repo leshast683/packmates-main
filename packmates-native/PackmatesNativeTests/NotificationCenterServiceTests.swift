@@ -2,14 +2,30 @@ import Testing
 @testable import PackmatesNative
 import Foundation
 
-@Suite("NotificationCenterService")
+@Suite("NotificationCenterService", .serialized)
 struct NotificationCenterServiceTests {
     static func makeService() -> NotificationCenterService {
         NotificationCenterService(userId: UUID(), weatherService: WeatherService())
     }
 
+    /// checkTripReminders computes `round((targetMidnightUTC - now) / 86400)`
+    /// — since `fromDate` is date-only (no time component, matching a real
+    /// date-input value), this rounds to `daysFromNow` only when "now" is
+    /// before noon UTC, and to `daysFromNow - 1` when "now" is after noon
+    /// UTC (the gap crosses the ".5 day" rounding boundary exactly at
+    /// local noon UTC, every day, by construction — not a production bug,
+    /// the JS version has the identical characteristic). Compensates for
+    /// whichever side of noon UTC it actually is right now, so this test
+    /// is deterministic regardless of what time it runs rather than
+    /// flaking once a day.
     static func trip(id: String = UUID().uuidString, daysFromNow: Int) -> Trip {
-        let date = Calendar(identifier: .gregorian).date(byAdding: .day, value: daysFromNow, to: Date())!
+        var utcCalendar = Calendar(identifier: .gregorian)
+        utcCalendar.timeZone = TimeZone(identifier: "UTC")!
+        let now = Date()
+        let elapsedTodaySeconds = now.timeIntervalSince(utcCalendar.startOfDay(for: now))
+        let isPastNoonUTC = elapsedTodaySeconds >= 12 * 3600
+        let daysToAdd = daysFromNow + (isPastNoonUTC ? 1 : 0)
+        let date = utcCalendar.date(byAdding: .day, value: daysToAdd, to: utcCalendar.startOfDay(for: now))!
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM-dd"
         formatter.timeZone = TimeZone(identifier: "UTC")

@@ -1,0 +1,169 @@
+import Foundation
+
+/// Real, opted-in Community Travelers (via get_discoverable_travelers RPC,
+/// unchanged) + the cosmetic follow/unfollow mechanism against
+/// followed_travelers. The 8 fabricated demo travelers are static bundled
+/// content (DiscoverContentLoader), not fetched from anywhere.
+actor DiscoverRepository {
+    private struct DiscoverableTravelerRow: Decodable {
+        let userId: UUID
+        let name: String?
+        let avatar: String?
+        let handle: String?
+        let bio: String?
+        let location: String?
+        let gender: String?
+        let favoriteActivities: [String]?
+        let memberSince: String?
+        let tripCount: Int?
+        let countries: Int?
+        let favoriteDestinations: [String]?
+        let itemsPacked: Int?
+
+        enum CodingKeys: String, CodingKey {
+            case userId = "user_id", name, avatar, handle, bio, location, gender
+            case favoriteActivities = "favorite_activities"
+            case memberSince = "member_since"
+            case tripCount = "trip_count"
+            case countries
+            case favoriteDestinations = "favorite_destinations"
+            case itemsPacked = "items_packed"
+        }
+    }
+
+    /// Maps ITEM_DB activity categories onto the same style vocabulary the
+    /// demo travelers use — ported verbatim from ACTIVITY_TO_STYLE.
+    /// Activities with no good fit (Baby, Theme Park, Road Trip) simply
+    /// don't contribute one, matching the web app exactly.
+    static let activityToStyle: [String: String] = [
+        "Beach": "Beach", "Swimming": "Beach", "Hiking": "Hiking", "Camping": "Off-the-grid",
+        "Snow Sports": "Sports", "Gym": "Sports", "Business Trip": "City Break", "Night Out": "City Break",
+        "Festival": "Cultural", "City Sightseeing": "Cultural", "Dining": "Foodie", "Cruise": "Luxury",
+    ]
+
+    static func stylesFromActivities(_ activities: [String]) -> [String] {
+        var out: [String] = []
+        for activity in activities {
+            if let style = activityToStyle[activity], !out.contains(style) {
+                out.append(style)
+            }
+        }
+        return out
+    }
+
+    /// Ported from _realLevelForTrips — same tier names as BadgeLevels,
+    /// scaled to trip count instead of lifetime items packed (there's no
+    /// way to read another person's items-packed total the way profile.html
+    /// does for yourself; trip_count is real, server-computed data
+    /// available for anyone marked discoverable).
+    static func levelForTrips(_ n: Int) -> String {
+        let tiers: [(min: Int, name: String, stars: Int)] = [
+            (26, "World Citizen", 5), (13, "Globetrotter", 4), (7, "Explorer", 3),
+            (4, "Wanderer", 2), (2, "Adventurer", 1), (0, "Beginner", 1),
+        ]
+        let tier = tiers.first { n >= $0.min } ?? tiers.last!
+        return "\(tier.name) \(String(repeating: "⭐", count: tier.stars))"
+    }
+
+    /// Ported from _capName — real users can type their display name
+    /// however they like; Community Traveler cards always show it
+    /// capitalized the same consistent way.
+    static func capitalizedName(_ raw: String) -> String {
+        raw.split(separator: " ").map { word in
+            guard let first = word.first else { return String(word) }
+            return first.uppercased() + word.dropFirst().lowercased()
+        }.joined(separator: " ")
+    }
+
+    /// Ported from _hashUser/_colorForUser/_destForUser — deterministic,
+    /// stable across reloads (not re-randomized every time) rather than
+    /// a real per-user cover photo preference, since none is stored.
+    private static func hash(_ userId: UUID) -> UInt32 {
+        var h: UInt32 = 0
+        for byte in userId.uuidString.utf8 {
+            h = h &* 31 &+ UInt32(byte)
+        }
+        return h
+    }
+
+    static func colorForUser(_ userId: UUID) -> String {
+        let colors = DiscoverContentLoader.realMemberColors
+        return colors[Int(hash(userId)) % colors.count]
+    }
+
+    static func coverDestForUser(_ userId: UUID) -> String {
+        let dests = DiscoverContentLoader.realMemberDests
+        return dests[Int(hash(userId)) % dests.count]
+    }
+
+    func fetchRealTravelers() async -> [CommunityTraveler] {
+        struct Params: Encodable { let pLimit: Int
+            enum CodingKeys: String, CodingKey { case pLimit = "p_limit" }
+        }
+        guard let rows: [DiscoverableTravelerRow] = try? await supabase
+            .rpc("get_discoverable_travelers", params: Params(pLimit: 12))
+            .execute()
+            .value
+        else { return [] }
+
+        return rows.map { row in
+            let name = row.name.map(Self.capitalizedName) ?? "Traveler"
+            let activities = row.favoriteActivities ?? []
+            return CommunityTraveler(
+                name: name,
+                city: row.location ?? row.handle.map { "@\($0)" } ?? "Somewhere",
+                trips: row.tripCount ?? 0,
+                countries: row.countries ?? 0,
+                followers: 0,
+                avatar: String(name.prefix(1)).uppercased(),
+                gender: row.gender ?? "",
+                color: Self.colorForUser(row.userId),
+                coverDest: Self.coverDestForUser(row.userId),
+                memberSince: row.memberSince ?? "",
+                level: Self.levelForTrips(row.tripCount ?? 0),
+                travelStyles: Self.stylesFromActivities(activities),
+                bio: row.bio ?? "",
+                places: row.favoriteDestinations ?? [],
+                activities: activities,
+                packingLists: [],
+                recentTrips: [],
+                userId: row.userId,
+                itemsPacked: row.itemsPacked ?? 0,
+                isReal: true
+            )
+        }
+    }
+
+    func isFollowing(userId: UUID, followKey: String) async -> Bool {
+        struct Row: Decodable { let travelerKey: String
+            enum CodingKeys: String, CodingKey { case travelerKey = "traveler_key" }
+        }
+        let rows: [Row] = (try? await supabase
+            .from("followed_travelers")
+            .select("traveler_key")
+            .eq("user_id", value: userId)
+            .eq("traveler_key", value: followKey)
+            .execute()
+            .value) ?? []
+        return !rows.isEmpty
+    }
+
+    func setFollowing(userId: UUID, followKey: String, following: Bool) async {
+        struct Row: Encodable {
+            let userId: UUID
+            let travelerKey: String
+            enum CodingKeys: String, CodingKey { case userId = "user_id", travelerKey = "traveler_key" }
+        }
+        if following {
+            try? await supabase.from("followed_travelers")
+                .upsert(Row(userId: userId, travelerKey: followKey), onConflict: "user_id,traveler_key")
+                .execute()
+        } else {
+            try? await supabase.from("followed_travelers")
+                .delete()
+                .eq("user_id", value: userId)
+                .eq("traveler_key", value: followKey)
+                .execute()
+        }
+    }
+}

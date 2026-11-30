@@ -1,0 +1,546 @@
+[
+  {
+    "name": "Sofia Martinez",
+    "city": "New York, USA",
+    "trips": 14,
+    "countries": 9,
+    "followers": 1240,
+    "avatar": "SM",
+    "gender": "Female",
+    "color": "linear-gradient(135deg,#667eea,#764ba2)",
+    "coverDest": "Santorini Greece white buildings ocean sunset",
+    "memberSince": "Jan 2023",
+    "level": "Explorer ⭐⭐⭐",
+    "travelStyles": [
+      "Cultural",
+      "Foodie",
+      "City Break",
+      "Solo"
+    ],
+    "bio": "Architect by day, explorer by weekend. I chase sunsets, street food, and hidden museums. Always planning the next escape ✈️",
+    "places": [
+      "Santorini",
+      "Havana",
+      "Lisbon",
+      "Marrakech",
+      "Kyoto"
+    ],
+    "activities": [
+      "City Walking Tours",
+      "Street Food Markets",
+      "Museum Hopping",
+      "Sunrise Hikes",
+      "Wine Tasting"
+    ],
+    "packingLists": [
+      {
+        "name": "Greece Island Hop",
+        "items": 42,
+        "status": "Completed"
+      },
+      {
+        "name": "Marrakech Weekend",
+        "items": 28,
+        "status": "Completed"
+      },
+      {
+        "name": "NYC Day Trips",
+        "items": 15,
+        "status": "Active"
+      }
+    ],
+    "recentTrips": [
+      {
+        "name": "Lisbon & Porto",
+        "date": "Mar 2025",
+        "status": "Completed"
+      },
+      {
+        "name": "Marrakech Medina",
+        "date": "Jan 2025",
+        "status": "Completed"
+      },
+      {
+        "name": "Greek Island Hopping",
+        "date": "Sep 2024",
+        "status": "Completed"
+      }
+    ]
+  },
+  {
+    "name": "James Richardson",
+    "city": "London, UK",
+    "trips": 22,
+    "countries": 18,
+    "followers": 3870,
+    "avatar": "JR",
+    "gender": "Male",
+    "color": "linear-gradient(135deg,#f093fb,#f5576c)",
+    "coverDest": "Tokyo Japan street night neon lights",
+    "memberSince": "Aug 2022",
+    "level": "Globetrotter ⭐⭐⭐⭐",
+    "travelStyles": [
+      "Adventure",
+      "Photography",
+      "Backpacker",
+      "Cultural"
+    ],
+    "bio": "Travel photographer & food blogger. If there's a train to take it, I'm on it. Documenting stories one frame at a time 📸",
+    "places": [
+      "Tokyo",
+      "Patagonia",
+      "Iceland",
+      "Morocco",
+      "Sri Lanka"
+    ],
+    "activities": [
+      "Photography",
+      "Food Blogging",
+      "Train Journeys",
+      "Coastal Hikes",
+      "Local Markets"
+    ],
+    "packingLists": [
+      {
+        "name": "Iceland Road Trip",
+        "items": 55,
+        "status": "Completed"
+      },
+      {
+        "name": "Sri Lanka Trek",
+        "items": 38,
+        "status": "Completed"
+      },
+      {
+        "name": "Morocco Medina",
+        "items": 31,
+        "status": "Completed"
+      }
+    ],
+    "recentTrips": [
+      {
+        "name": "Iceland Northern Lights",
+        "date": "Feb 2025",
+        "status": "Completed"
+      },
+      {
+        "name": "Sri Lanka Tea Country",
+        "date": "Nov 2024",
+        "status": "Completed"
+      },
+      {
+        "name": "Patagonia Trek",
+        "date": "Jul 2024",
+        "status": "Completed"
+      }
+    ]
+  },
+  {
+    "name": "Aiko Tanaka",
+    "city": "Tokyo, Japan",
+    "trips": 9,
+    "countries": 7,
+    "followers": 892,
+    "avatar": "AT",
+    "gender": "Female",
+    "color": "linear-gradient(135deg,#4facfe,#00f2fe)",
+    "coverDest": "Bali rice terraces temple Indonesia",
+    "memberSince": "Apr 2024",
+    "level": "Wanderer ⭐⭐",
+    "travelStyles": [
+      "Wellness",
+      "Minimalist",
+      "Solo",
+      "Cultural"
+    ],
+    "bio": "Software engineer who travels to recharge. Obsessed with minimalist packing and finding the calmest spots in busy cities 🎒",
+    "places": [
+      "Kyoto",
+      "Bali",
+      "Seoul",
+      "Chiang Mai",
+      "Reykjavik"
+    ],
+    "activities": [
+      "Temple Visits",
+      "Minimalist Packing",
+      "Café Hopping",
+      "Hot Springs",
+      "Cycling"
+    ],
+    "packingLists": [
+      {
+        "name": "Bali Wellness Retreat",
+        "items": 22,
+        "status": "Completed"
+      },
+      {
+        "name": "Seoul City Break",
+        "items": 18,
+        "status": "Completed"
+      },
+      {
+        "name": "Chiang Mai Temples",
+        "items": 25,
+        "status": "Completed"
+      }
+    ],
+    "recentTrips": [
+      {
+        "name": "Bali Wellness Retreat",
+        "date": "Apr 2025",
+        "status": "Completed"
+      },
+      {
+        "name": "Seoul Street Food Tour",
+        "date": "Jan 2025",
+        "status": "Completed"
+      },
+      {
+        "name": "Chiang Mai Temples",
+        "date": "Oct 2024",
+        "status": "Completed"
+      }
+    ]
+  },
+  {
+    "name": "Carlos Vega",
+    "city": "Barcelona, Spain",
+    "trips": 31,
+    "countries": 24,
+    "followers": 6210,
+    "avatar": "CV",
+    "gender": "Male",
+    "color": "linear-gradient(135deg,#f7971e,#ffd200)",
+    "coverDest": "Colombia coffee region mountains green",
+    "memberSince": "Mar 2021",
+    "level": "World Citizen ⭐⭐⭐⭐⭐",
+    "travelStyles": [
+      "Adventure",
+      "Sports",
+      "Off-the-grid",
+      "Luxury"
+    ],
+    "bio": "Retired footballer turned full-time traveler. Love adventure sports, off-the-beaten-path villages, and long dinners with locals 🌍",
+    "places": [
+      "Colombia",
+      "Nepal",
+      "Tanzania",
+      "Georgia (Caucasus)",
+      "Cuba"
+    ],
+    "activities": [
+      "Surfing",
+      "Mountain Biking",
+      "Scuba Diving",
+      "Off-road Jeep Tours",
+      "Salsa Dancing"
+    ],
+    "packingLists": [
+      {
+        "name": "Nepal Annapurna",
+        "items": 68,
+        "status": "Completed"
+      },
+      {
+        "name": "Tanzania Safari",
+        "items": 44,
+        "status": "Completed"
+      },
+      {
+        "name": "Colombia Adventure",
+        "items": 52,
+        "status": "Completed"
+      }
+    ],
+    "recentTrips": [
+      {
+        "name": "Nepal Annapurna Circuit",
+        "date": "May 2025",
+        "status": "Completed"
+      },
+      {
+        "name": "Tanzania Safari",
+        "date": "Feb 2025",
+        "status": "Completed"
+      },
+      {
+        "name": "Colombia Coffee Region",
+        "date": "Dec 2024",
+        "status": "Completed"
+      }
+    ]
+  },
+  {
+    "name": "Emma Laurent",
+    "city": "Paris, France",
+    "trips": 17,
+    "countries": 12,
+    "followers": 2150,
+    "avatar": "EL",
+    "gender": "Female",
+    "color": "linear-gradient(135deg,#84fab0,#8fd3f4)",
+    "coverDest": "Amsterdam Netherlands canals boats flowers",
+    "memberSince": "Jun 2022",
+    "level": "Explorer ⭐⭐⭐",
+    "travelStyles": [
+      "Slow Travel",
+      "Cultural",
+      "Luxury",
+      "Foodie"
+    ],
+    "bio": "Fashion designer with a passion for slow travel. I spend weeks not days in each city. Art galleries, botanical gardens & vintage shops 🌿",
+    "places": [
+      "Florence",
+      "Amsterdam",
+      "Copenhagen",
+      "Buenos Aires",
+      "New Orleans"
+    ],
+    "activities": [
+      "Art Galleries",
+      "Vintage Shopping",
+      "Botanical Gardens",
+      "Cooking Classes",
+      "Jazz Bars"
+    ],
+    "packingLists": [
+      {
+        "name": "Copenhagen Design Trip",
+        "items": 30,
+        "status": "Completed"
+      },
+      {
+        "name": "Buenos Aires Tango",
+        "items": 27,
+        "status": "Completed"
+      },
+      {
+        "name": "Florence Art Week",
+        "items": 33,
+        "status": "Completed"
+      }
+    ],
+    "recentTrips": [
+      {
+        "name": "Copenhagen Design Week",
+        "date": "Apr 2025",
+        "status": "Completed"
+      },
+      {
+        "name": "Buenos Aires Tango Tour",
+        "date": "Jan 2025",
+        "status": "Completed"
+      },
+      {
+        "name": "Florence Renaissance Art",
+        "date": "Sep 2024",
+        "status": "Completed"
+      }
+    ]
+  },
+  {
+    "name": "Noah Kim",
+    "city": "Sydney, Australia",
+    "trips": 26,
+    "countries": 20,
+    "followers": 4480,
+    "avatar": "NK",
+    "gender": "Male",
+    "color": "linear-gradient(135deg,#43e97b,#38f9d7)",
+    "coverDest": "Maldives overwater bungalow turquoise ocean",
+    "memberSince": "Nov 2021",
+    "level": "Globetrotter ⭐⭐⭐⭐",
+    "travelStyles": [
+      "Beach",
+      "Adventure",
+      "Eco",
+      "Dive"
+    ],
+    "bio": "Marine biologist & ocean lover. Every trip involves water — diving, surfing, or just watching waves. The reef is home 🌊",
+    "places": [
+      "Maldives",
+      "Hawaii",
+      "Fiji",
+      "Azores",
+      "Great Barrier Reef"
+    ],
+    "activities": [
+      "Scuba Diving",
+      "Surfing",
+      "Snorkeling",
+      "Whale Watching",
+      "Beach Camping"
+    ],
+    "packingLists": [
+      {
+        "name": "Maldives Liveaboard",
+        "items": 48,
+        "status": "Completed"
+      },
+      {
+        "name": "Hawaii Big Island",
+        "items": 36,
+        "status": "Completed"
+      },
+      {
+        "name": "Azores Whale Watch",
+        "items": 29,
+        "status": "Completed"
+      }
+    ],
+    "recentTrips": [
+      {
+        "name": "Maldives Liveaboard Dive",
+        "date": "Mar 2025",
+        "status": "Completed"
+      },
+      {
+        "name": "Hawaii Big Island",
+        "date": "Dec 2024",
+        "status": "Completed"
+      },
+      {
+        "name": "Azores Whale Watching",
+        "date": "Aug 2024",
+        "status": "Completed"
+      }
+    ]
+  },
+  {
+    "name": "Priya Sharma",
+    "city": "Mumbai, India",
+    "trips": 11,
+    "countries": 8,
+    "followers": 1670,
+    "avatar": "PS",
+    "gender": "Female",
+    "color": "linear-gradient(135deg,#fa709a,#fee140)",
+    "coverDest": "Bhutan monastery mountains landscape",
+    "memberSince": "Sep 2023",
+    "level": "Wanderer ⭐⭐",
+    "travelStyles": [
+      "Solo",
+      "Heritage",
+      "Wellness",
+      "Budget"
+    ],
+    "bio": "UX designer & solo traveler. I find joy in planning detailed itineraries and ditching half of them. Chai > coffee ☕",
+    "places": [
+      "Rajasthan",
+      "Bhutan",
+      "Vietnam",
+      "Jordan",
+      "Portugal"
+    ],
+    "activities": [
+      "Solo Travel",
+      "Heritage Sites",
+      "Spice Market Tours",
+      "Yoga Retreats",
+      "Photography"
+    ],
+    "packingLists": [
+      {
+        "name": "Bhutan Spiritual",
+        "items": 35,
+        "status": "Completed"
+      },
+      {
+        "name": "Jordan Desert Trek",
+        "items": 42,
+        "status": "Completed"
+      },
+      {
+        "name": "Hoi An Old Town",
+        "items": 24,
+        "status": "Completed"
+      }
+    ],
+    "recentTrips": [
+      {
+        "name": "Bhutan Spiritual Journey",
+        "date": "Apr 2025",
+        "status": "Completed"
+      },
+      {
+        "name": "Jordan Petra & Wadi Rum",
+        "date": "Feb 2025",
+        "status": "Completed"
+      },
+      {
+        "name": "Hoi An Old Town",
+        "date": "Oct 2024",
+        "status": "Completed"
+      }
+    ]
+  },
+  {
+    "name": "Liam Brooks",
+    "city": "Toronto, Canada",
+    "trips": 19,
+    "countries": 15,
+    "followers": 2930,
+    "avatar": "LB",
+    "gender": "Male",
+    "color": "linear-gradient(135deg,#0c7a7a,#7cc63e)",
+    "coverDest": "Norwegian fjords mountains water scenic",
+    "memberSince": "Feb 2022",
+    "level": "Explorer ⭐⭐⭐",
+    "travelStyles": [
+      "Eco",
+      "Hiking",
+      "National Parks",
+      "Zero-waste"
+    ],
+    "bio": "Environmental consultant who offsets every flight. Obsessed with national parks, mountain lodges, and zero-waste travel 🏔️",
+    "places": [
+      "Banff",
+      "Patagonia",
+      "Norwegian Fjords",
+      "New Zealand",
+      "Yellowstone"
+    ],
+    "activities": [
+      "National Park Hiking",
+      "Wildlife Photography",
+      "Backcountry Camping",
+      "Kayaking",
+      "Ski Touring"
+    ],
+    "packingLists": [
+      {
+        "name": "Norwegian Fjords",
+        "items": 50,
+        "status": "Upcoming"
+      },
+      {
+        "name": "NZ South Island",
+        "items": 46,
+        "status": "Completed"
+      },
+      {
+        "name": "Banff Winter",
+        "items": 58,
+        "status": "Completed"
+      }
+    ],
+    "recentTrips": [
+      {
+        "name": "Norwegian Fjords Hike",
+        "date": "Jun 2025",
+        "status": "Upcoming"
+      },
+      {
+        "name": "New Zealand South Island",
+        "date": "Jan 2025",
+        "status": "Completed"
+      },
+      {
+        "name": "Banff Winter Backcountry",
+        "date": "Mar 2025",
+        "status": "Completed"
+      }
+    ]
+  }
+]

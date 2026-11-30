@@ -1,0 +1,35 @@
+{
+  "Amalfi Coast Road Trip": {
+    "visa": "Visa-free for US & EU passport holders for up to 90 days under the Schengen Agreement.",
+    "currency": "Euro (€). Widely accepted; use ATMs for best rates and avoid airport exchange.",
+    "weather": "Late May: 22–26°C, mostly sunny with low humidity — perfect coastal weather.",
+    "safety": "Very safe destination; keep an eye on belongings in crowded tourist areas.",
+    "packingTips": [
+      "Light breathable shirt for ferry rides",
+      "UV-protection sunglasses",
+      "Comfortable sandals with ankle strap for cobblestones"
+    ]
+  },
+  "Kyoto in Autumn": {
+    "visa": "Visa-free for US & EU passport holders for up to 90 days.",
+    "currency": "Japanese Yen (¥). Japan is largely cash-based; withdraw from 7-Eleven or Japan Post ATMs.",
+    "weather": "November: 10–18°C, crisp and mostly dry with peak autumn foliage colours.",
+    "safety": "One of the safest countries in the world; very low crime in tourist and residential areas.",
+    "packingTips": [
+      "Packable down jacket for cool evenings",
+      "Compact umbrella (brief rain showers)",
+      "Slip-on shoes for frequent temple visits"
+    ]
+  },
+  "Swiss Alps Adventure": {
+    "visa": "Switzerland is not in the EU but part of Schengen — 90-day visa-free for US & EU.",
+    "currency": "Swiss Franc (CHF). Cards widely accepted; still useful to carry some cash for mountain huts.",
+    "weather": "July: 18–26°C in valleys, 5–12°C at altitude — dress in layers for mountain conditions.",
+    "safety": "Extremely safe country; main risk is altitude and fast-changing mountain weather.",
+    "packingTips": [
+      "Moisture-wicking base layer for hikes",
+      "Lightweight windproof shell",
+      "High-SPF sunscreen (UV is stronger at altitude)"
+    ]
+  }
+}

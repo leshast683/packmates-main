@@ -20,6 +20,8 @@ private struct MainTabView: View {
         TabView {
             HomeView()
                 .tabItem { Label("Trips", systemImage: "suitcase.fill") }
+            DiscoverView()
+                .tabItem { Label("Discover", systemImage: "safari.fill") }
             NotificationsView()
                 .tabItem { Label("Notifications", systemImage: "bell.fill") }
             ProfileView()
