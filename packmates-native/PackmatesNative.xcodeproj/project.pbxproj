@@ -11,7 +11,10 @@
 		03CD4F0AE5B185B211A74724 /* PackingListViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F299E22892C962EA5B7C3E27 /* PackingListViewModelTests.swift */; };
 		072B73B17E7F0752F6BD1BD8 /* I18nTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 633ACE852A9B9B7712DE5466 /* I18nTests.swift */; };
 		0A16DE603CDD0BBD02A8CAF0 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A2DBB341AB2231BB2BC42E2 /* AppState.swift */; };
+		0DBF63A8E8754F2621F5A2EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40F13B7E139DB21805038A6B /* AppDelegate.swift */; };
 		15668C691E672864DD13C5ED /* PackmatesNativeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FEEF72BEBBF6B210083FDDE /* PackmatesNativeTests.swift */; };
+		17822E7CF1ADCE892620EF53 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = FBF5B44566F6A1B02756DCF0 /* GoogleService-Info.plist */; };
+		185974C75DCBCF1A9DDEBAB3 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 5DD3AA3929DBD3A682B8CC37 /* FirebaseMessaging */; };
 		18F9D0040B4A5C507EC81BA2 /* LanguageManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 882EB270E76E220D0D7B3711 /* LanguageManager.swift */; };
 		1BC1AD6A302D91EFC0D2402A /* PackmatesNativeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F4FAC70074B5D1A23ECBE8F /* PackmatesNativeApp.swift */; };
 		1EE1EA82A9CBE916877257EC /* BadgeLevelsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00CF609C836B55D0E1D4DC4C /* BadgeLevelsService.swift */; };
@@ -37,6 +40,7 @@
 		5A0975B20D566D78AF3DAE4B /* ProfileRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06B67E19271275F04D8326AA /* ProfileRepository.swift */; };
 		5BDE9CA660F82A6486BC9712 /* real_member_dests.json in Resources */ = {isa = PBXBuildFile; fileRef = B7803BC87F326F5F786BF6E9 /* real_member_dests.json */; };
 		5C0F47A010DF7BA248A51B79 /* AuthService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C229617B5A6546E8CEAAA2B8 /* AuthService.swift */; };
+		5D5FF59242EF57BBAC518A16 /* DeviceTokenRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52BDBFA1D9D041453CB503A1 /* DeviceTokenRepository.swift */; };
 		5DEA365B21C60956F6EC9200 /* NewTripView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8EEA36339B3A21FFD3AD62A /* NewTripView.swift */; };
 		5EBA82568B890C0C719130A9 /* OpenMeteoClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4F4B10CE42B5A14718EE1BF /* OpenMeteoClient.swift */; };
 		60360D18059E73AAE28B631A /* NotificationCenterService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0DC727C545A1CA83CBB4C43 /* NotificationCenterService.swift */; };
@@ -56,6 +60,7 @@
 		7ED95F7381B8D2BAB0B72856 /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42769831D0757BF98DA2C88D /* ProfileView.swift */; };
 		7F93135D10399BAEC771C595 /* DiscoverRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A29A8A4E0CF3FBC9C0DB21CE /* DiscoverRepositoryTests.swift */; };
 		801C6BBBC820EF801BB4C654 /* tokyo.jpg in Resources */ = {isa = PBXBuildFile; fileRef = F9C71BE60220E8FF1243623A /* tokyo.jpg */; };
+		802ACDFB54E43E92709117F2 /* PushNotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9F43CD6D87C1904B78B0021 /* PushNotificationService.swift */; };
 		8107780776ADE2CDD7DED7E3 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CC662DF79BA8F9AED4243526 /* Assets.xcassets */; };
 		823F6B8F464D9CF8A510EEE4 /* PackingListEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B67DA7742AD65F00BF97B0F /* PackingListEngineTests.swift */; };
 		857BD5CA3D97588FAF55BC47 /* PackingListEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67B1196749823C5AF0C988FD /* PackingListEngine.swift */; };
@@ -148,12 +153,15 @@
 		3F6CFE99BB118C2A307F9168 /* BadgeLevels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BadgeLevels.swift; sourceTree = "<group>"; };
 		405DE677CDA2EEEB8D97C888 /* destinations.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = destinations.json; sourceTree = "<group>"; };
 		406F2C784134A0D966BFEBCD /* Trip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Trip.swift; sourceTree = "<group>"; };
+		40F13B7E139DB21805038A6B /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		42769831D0757BF98DA2C88D /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
 		4669051068792FBFD7BEE06C /* Translations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Translations.swift; sourceTree = "<group>"; };
 		478AC6BAB4D4C42867984F58 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
+		49D3034D07390C25ACD7CD2E /* PackmatesNative.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PackmatesNative.entitlements; sourceTree = "<group>"; };
 		4EEE1389B38CCBD680AD001C /* WeatherChangeNotificationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherChangeNotificationTests.swift; sourceTree = "<group>"; };
 		4FB5FF6B56B7D4BEE38590AB /* Profile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Profile.swift; sourceTree = "<group>"; };
 		503007C63FE59E4A80D77907 /* PasswordResetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordResetTests.swift; sourceTree = "<group>"; };
+		52BDBFA1D9D041453CB503A1 /* DeviceTokenRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceTokenRepository.swift; sourceTree = "<group>"; };
 		53ABB9A4ADA9A83F48D0A4C3 /* TravelerDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TravelerDetailView.swift; sourceTree = "<group>"; };
 		540E98650DB835A54617C112 /* HomeViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeViewModel.swift; sourceTree = "<group>"; };
 		5652D1914B62AF49B7FB8C76 /* sydney.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = sydney.jpg; sourceTree = "<group>"; };
@@ -200,6 +208,7 @@
 		CFA07D91F5726B3DF1C03497 /* DataLayerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataLayerTests.swift; sourceTree = "<group>"; };
 		D0B5E42E00C92B8159160426 /* DeleteAccountTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeleteAccountTests.swift; sourceTree = "<group>"; };
 		D8EEA36339B3A21FFD3AD62A /* NewTripView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewTripView.swift; sourceTree = "<group>"; };
+		D9F43CD6D87C1904B78B0021 /* PushNotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushNotificationService.swift; sourceTree = "<group>"; };
 		DA136A8E66768407ED3A2A06 /* ItemDatabase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemDatabase.swift; sourceTree = "<group>"; };
 		DCD62FAB4BD3099881FF468C /* SyncGuard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncGuard.swift; sourceTree = "<group>"; };
 		DDED246DE4E7DB8723616B09 /* DiscoverRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoverRepository.swift; sourceTree = "<group>"; };
@@ -224,6 +233,7 @@
 		F8854DBDB2D1134F0ED569F0 /* ItemDatabaseReachabilityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemDatabaseReachabilityTests.swift; sourceTree = "<group>"; };
 		F88F78912D2C3A1365BBE2CD /* ProfileViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileViewModel.swift; sourceTree = "<group>"; };
 		F9C71BE60220E8FF1243623A /* tokyo.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = tokyo.jpg; sourceTree = "<group>"; };
+		FBF5B44566F6A1B02756DCF0 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		FE7F67890124011F87A471F8 /* NotificationEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationEntry.swift; sourceTree = "<group>"; };
 		FF0E04682CC2A17A11AEF07D /* santorini.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = santorini.jpg; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -235,6 +245,7 @@
 			files = (
 				EB14E6F356DBEF5574738715 /* Supabase in Frameworks */,
 				E586E9E5E8C79A6B7E7D99E8 /* GoogleSignIn in Frameworks */,
+				185974C75DCBCF1A9DDEBAB3 /* FirebaseMessaging in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -363,6 +374,8 @@
 		79E42F3CE411D2BE4100BB20 /* PackmatesNative */ = {
 			isa = PBXGroup;
 			children = (
+				FBF5B44566F6A1B02756DCF0 /* GoogleService-Info.plist */,
+				49D3034D07390C25ACD7CD2E /* PackmatesNative.entitlements */,
 				E820FC0147A73C93031F501C /* App */,
 				313739C05A1DFF130086E4D5 /* Core */,
 				70CEC1D1AEDAE3515003DF2E /* Features */,
@@ -398,6 +411,7 @@
 				00CF609C836B55D0E1D4DC4C /* BadgeLevelsService.swift */,
 				85E4BA102FFB932AEE4E7125 /* Config.swift */,
 				E1E8BC52E3F725BE50B79FC2 /* DestinationBriefService.swift */,
+				52BDBFA1D9D041453CB503A1 /* DeviceTokenRepository.swift */,
 				5BD2E6565A7C021DD4EB2CF1 /* DiscoverContentLoader.swift */,
 				DDED246DE4E7DB8723616B09 /* DiscoverRepository.swift */,
 				E0DC727C545A1CA83CBB4C43 /* NotificationCenterService.swift */,
@@ -406,6 +420,7 @@
 				00029B5A12311D298EDFA42D /* PackingStateRepository.swift */,
 				EB0E14A8BF98A26FFA959C93 /* PexelsService.swift */,
 				06B67E19271275F04D8326AA /* ProfileRepository.swift */,
+				D9F43CD6D87C1904B78B0021 /* PushNotificationService.swift */,
 				F33A521FA19C018D3375240F /* SupabaseClient.swift */,
 				3627D9C15041210676520BAF /* TripRepository.swift */,
 			);
@@ -472,6 +487,7 @@
 		E820FC0147A73C93031F501C /* App */ = {
 			isa = PBXGroup;
 			children = (
+				40F13B7E139DB21805038A6B /* AppDelegate.swift */,
 				7A2DBB341AB2231BB2BC42E2 /* AppState.swift */,
 				3F4FAC70074B5D1A23ECBE8F /* PackmatesNativeApp.swift */,
 				3EC87A9D15CAE8D00C605FF0 /* RootView.swift */,
@@ -563,6 +579,7 @@
 			packageProductDependencies = (
 				83401D86A6AAE4DC0B0175F9 /* Supabase */,
 				F5C0C0FBFF29017367CA8B30 /* GoogleSignIn */,
+				5DD3AA3929DBD3A682B8CC37 /* FirebaseMessaging */,
 			);
 			productName = PackmatesNative;
 			productReference = B313661B526A516E93B0EBAC /* PackmatesNative.app */;
@@ -589,6 +606,7 @@
 			mainGroup = C175F3FE746E7E0B10E062C7;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				7A8C58A789332405B88A29CE /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 				BFCB9C8670D50EAD346B05D2 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
 				19374616C5ED323A959C793A /* XCRemoteSwiftPackageReference "supabase-swift" */,
 			);
@@ -609,6 +627,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				8107780776ADE2CDD7DED7E3 /* Assets.xcassets in Resources */,
+				17822E7CF1ADCE892620EF53 /* GoogleService-Info.plist in Resources */,
 				3F27DE600F94D6958E34EC0C /* bali.jpg in Resources */,
 				9E9E884DFCE95A646E3F5613 /* banff.jpg in Resources */,
 				9D3949266B6897411B505001 /* barcelona.jpg in Resources */,
@@ -637,6 +656,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0DBF63A8E8754F2621F5A2EE /* AppDelegate.swift in Sources */,
 				0A16DE603CDD0BBD02A8CAF0 /* AppState.swift in Sources */,
 				5C0F47A010DF7BA248A51B79 /* AuthService.swift in Sources */,
 				B72478119E403F2BE573480B /* BadgeLevels.swift in Sources */,
@@ -644,6 +664,7 @@
 				605F1139460F37F94F763565 /* Config.swift in Sources */,
 				B302D4EC1B294AA2799C6A25 /* Debouncer.swift in Sources */,
 				A5E2227EAE1F078EB9948F77 /* DestinationBriefService.swift in Sources */,
+				5D5FF59242EF57BBAC518A16 /* DeviceTokenRepository.swift in Sources */,
 				F6E2FC1B1AEC35E054FD36D1 /* DiscoverContentLoader.swift in Sources */,
 				BD430F339A516977223A9837 /* DiscoverModels.swift in Sources */,
 				AA96BACD3CCF28D1D8B16A6B /* DiscoverRepository.swift in Sources */,
@@ -677,6 +698,7 @@
 				5A0975B20D566D78AF3DAE4B /* ProfileRepository.swift in Sources */,
 				7ED95F7381B8D2BAB0B72856 /* ProfileView.swift in Sources */,
 				DC50D1A35DFCAC82413AA0A6 /* ProfileViewModel.swift in Sources */,
+				802ACDFB54E43E92709117F2 /* PushNotificationService.swift in Sources */,
 				35F3A60F3F504C18E133C012 /* RealtimeCollabManager.swift in Sources */,
 				2E86E7428E434EF70A030D63 /* ResetPasswordView.swift in Sources */,
 				73847B9887AF8128215D0EDC /* RootView.swift in Sources */,
@@ -745,8 +767,10 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = PackmatesNative/PackmatesNative.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Generated-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Packmates;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -806,8 +830,10 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = PackmatesNative/PackmatesNative.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Generated-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Packmates;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -984,6 +1010,14 @@
 				minimumVersion = 2.0.0;
 			};
 		};
+		7A8C58A789332405B88A29CE /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 11.0.0;
+			};
+		};
 		BFCB9C8670D50EAD346B05D2 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/google/GoogleSignIn-iOS";
@@ -995,6 +1029,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		5DD3AA3929DBD3A682B8CC37 /* FirebaseMessaging */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7A8C58A789332405B88A29CE /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseMessaging;
+		};
 		83401D86A6AAE4DC0B0175F9 /* Supabase */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 19374616C5ED323A959C793A /* XCRemoteSwiftPackageReference "supabase-swift" */;

@@ -46,10 +46,14 @@ final class AppState {
         switch event {
         case .initialSession:
             route = session != nil ? .loggedIn : .loggedOut
-            if let userId = session?.user.id { await loadLanguage(userId: userId) }
+            if let userId = session?.user.id {
+                await loadLanguage(userId: userId)
+                await PushNotificationService.shared.requestAuthorizationAndRegister()
+            }
         case .signedIn:
             route = .loggedIn
             if let userId = session?.user.id { await loadLanguage(userId: userId) }
+            await PushNotificationService.shared.requestAuthorizationAndRegister()
         case .signedOut:
             route = .loggedOut
             intentionalSignOut = false
