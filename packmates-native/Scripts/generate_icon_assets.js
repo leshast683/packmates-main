@@ -1,0 +1,132 @@
+#!/usr/bin/env node
+// Regenerates PackingIconNames.swift and the icon_* imagesets in
+// Assets.xcassets from the CURRENT lib/packing-items.js + packing-icons.js
+// in the website repo. Run this again whenever either file changes.
+//
+//   node packmates-native/Scripts/generate_icon_assets.js
+//
+// It queries the real getItemIcon() for every (category, name, gender)
+// combination in ITEM_DB, so the native app's icons always match the web
+// app's exactly — including every collision-avoidance quirk in that
+// ~280-rule chain — without hand-porting that logic.
+const fs = require('fs');
+const path = require('path');
+
+const SCRIPTS_DIR = __dirname;
+const NATIVE_DIR = path.join(SCRIPTS_DIR, '..');
+const REPO = path.join(NATIVE_DIR, '..');
+const ASSETS_DIR = path.join(NATIVE_DIR, 'PackmatesNative/Resources/Assets.xcassets');
+const OUT_SWIFT = path.join(NATIVE_DIR, 'PackmatesNative/Core/PackingEngine/PackingIconNames.swift');
+const REMOTE_SOURCES_DIR = path.join(SCRIPTS_DIR, 'remote_icon_sources');
+
+const itemsSrc = fs.readFileSync(path.join(REPO, 'lib/packing-items.js'), 'utf8');
+const { ITEM_DB } = new Function(itemsSrc + '; return { ITEM_DB };')();
+const iconsSrc = fs.readFileSync(path.join(REPO, 'packing-icons.js'), 'utf8');
+const { getItemIcon } = new Function(iconsSrc + '; return { getItemIcon };')();
+
+// A handful of item icons are hosted on Vercel Blob instead of bundled as
+// local img/*.png files. Re-hosted locally here (pre-downsized from their
+// original 1024x1024 source to ~180x180 — plenty for a 60pt@3x icon,
+// instead of needlessly shipping six ~1.5MB files) rather than fetched
+// over the network at runtime, since it's a small, fixed, already-known
+// set with no reason to take on a network dependency for it.
+const REMOTE_NAME_MAP = {
+  'image-xylXWxjRoBYdaH9IPOx1080olvl5Ur.png': 'credit_card',
+  'image-KuYCB2ggXWqJ9fLErN8ArVlWCqFtTU.png': 'charger',
+  'image-UaDOopPLRhMS296mFjwtpnyb41NCad.png': 'crocs',
+  'image-wzmb2LUWgt0zxCRp3ZqEvNf1qduRuR.png': 'tennis_shoes',
+  'image-AmqZZr6gQE3C9i2NzN6ZywoONrlwQD.png': 'action_camera',
+  'image-IggFBTZj6FLZJOSOZIjFlIU8ntmuyv.png': 'hiking_boots',
+};
+
+const genders = ['male', 'female', 'nonbinary', ''];
+const lookup = {}; // "Category::Name::Gender" -> assetName (or null = inline fallback, no asset)
+const assetSources = new Map(); // assetName -> source file path
+
+function assetNameFor(svg) {
+  const localMatch = svg.match(/href="img\/([^"]+)\.png"/);
+  if (localMatch) {
+    const assetName = localMatch[1];
+    if (!assetSources.has(assetName)) {
+      assetSources.set(assetName, path.join(REPO, 'img', localMatch[1] + '.png'));
+    }
+    return assetName;
+  }
+  const remoteMatch = svg.match(/href="(https:[^"]+)"/);
+  if (remoteMatch) {
+    const filename = remoteMatch[1].split('/').pop();
+    const assetName = REMOTE_NAME_MAP[filename];
+    if (!assetName) throw new Error('Unmapped remote icon — add it to REMOTE_NAME_MAP: ' + filename);
+    if (!assetSources.has(assetName)) {
+      assetSources.set(assetName, path.join(REMOTE_SOURCES_DIR, filename));
+    }
+    return assetName;
+  }
+  return null; // inline hand-drawn fallback (e.g. Robe, never actually suggested)
+}
+
+for (const [cat, items] of Object.entries(ITEM_DB)) {
+  for (const item of items) {
+    for (const g of genders) {
+      const svg = getItemIcon(item.name.toLowerCase(), cat, g);
+      lookup[`${cat}::${item.name}::${g}`] = assetNameFor(svg);
+    }
+  }
+}
+
+// ── Write asset catalog imagesets ──────────────────────────────────────
+for (const entry of fs.readdirSync(ASSETS_DIR)) {
+  if (entry.startsWith('icon_')) fs.rmSync(path.join(ASSETS_DIR, entry), { recursive: true, force: true });
+}
+let copiedCount = 0;
+for (const [assetName, sourcePath] of assetSources) {
+  const imagesetDir = path.join(ASSETS_DIR, `icon_${assetName}.imageset`);
+  fs.mkdirSync(imagesetDir, { recursive: true });
+  const destFile = `${assetName}.png`;
+  fs.copyFileSync(sourcePath, path.join(imagesetDir, destFile));
+  const contents = {
+    images: [
+      { filename: destFile, idiom: 'universal', scale: '1x' },
+      { idiom: 'universal', scale: '2x' },
+      { idiom: 'universal', scale: '3x' },
+    ],
+    info: { author: 'xcode', version: 1 },
+  };
+  fs.writeFileSync(path.join(imagesetDir, 'Contents.json'), JSON.stringify(contents, null, 2));
+  copiedCount++;
+}
+
+// ── Write Swift lookup table ────────────────────────────────────────────
+const entries = Object.entries(lookup)
+  .filter(([, v]) => v !== null)
+  .map(([k, v]) => `        "${k.replace(/"/g, '\\"')}": "icon_${v}",`)
+  .sort();
+
+const swift = `// GENERATED FILE — do not hand-edit.
+// Regenerate with packmates-native/Scripts/generate_icon_assets.js whenever
+// lib/packing-items.js or packing-icons.js change. This is a direct,
+// verbatim snapshot of what the real getItemIcon() resolves for every
+// (category, item name, gender) combination in ITEM_DB — guaranteeing
+// pixel-for-pixel parity with the web app's icon choices, including every
+// collision-avoidance quirk in its ~280 ordered substring rules, without
+// hand-porting that rule chain.
+import Foundation
+
+enum PackingIconNames {
+    /// Keyed by "Category::Name::Gender" (gender is "male"/"female"/
+    /// "nonbinary"/"" for unset) — value is the Assets.xcassets imageset
+    /// name. A key with no entry here means getItemIcon() resolved to the
+    /// generic inline fallback (only "Clothing::Robe::*" today, which is
+    /// never actually suggested — see ItemDatabaseReachabilityTests).
+    static let lookup: [String: String] = [
+${entries.join('\n')}
+    ]
+}
+`;
+
+fs.mkdirSync(path.dirname(OUT_SWIFT), { recursive: true });
+fs.writeFileSync(OUT_SWIFT, swift);
+
+console.log('Unique assets copied:', copiedCount);
+console.log('Lookup entries written:', entries.length);
+console.log('Entries with no asset (fallback):', Object.values(lookup).filter(v => v === null).length);
