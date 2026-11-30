@@ -413,6 +413,7 @@ function getItemIcon(name, cat, gender) {
   if (n.includes('coat'))                                 return PACKING_ICONS.coat;
   if (n.includes('leather jacket'))                      return PACKING_ICONS.leather_jacket;
   if (n.includes('bomber'))                              return PACKING_ICONS.bomber_jacket;
+  if (n.includes('denim jacket') || n.includes('denim trucker')) return PACKING_ICONS.denim_jacket;
   if (n.includes('jacket'))                              return PACKING_ICONS.jacket;
   if (n.includes('jumpsuit'))                            return PACKING_ICONS.jumpsuit;
   if (n.includes('suit') && !n.includes('swimsuit') && !n.includes('tracksuit') && !n.includes('jumpsuit')) return PACKING_ICONS.suit;
@@ -438,7 +439,6 @@ function getItemIcon(name, cat, gender) {
   if (n.includes('legging'))                             return PACKING_ICONS.leggings;
   if (n.includes('sweatpant'))                           return PACKING_ICONS.sweatpants;
   if (n.includes('high-waisted jeans') || n.includes('high waisted jeans')) return PACKING_ICONS.high_waisted_jeans;
-  if (n.includes('denim jacket') || n.includes('denim trucker')) return PACKING_ICONS.denim_jacket;
   if (n.includes('jeans') || n.includes('denim'))        return PACKING_ICONS.jeans;
   if (n.includes('dress pant') || n.includes('trouser')) return PACKING_ICONS.dress_pants;
   if (n.includes('chino')) return PACKING_ICONS.chinos;
