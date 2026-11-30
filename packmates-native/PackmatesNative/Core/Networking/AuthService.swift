@@ -125,4 +125,55 @@ actor AuthService {
             redirectTo: URL(string: "https://packmatesai.com/reset.html")
         )
     }
+
+    // MARK: - Change password
+
+    /// Port of Auth.changePassword(): re-authenticates with the current
+    /// password first (the only way to verify it, since Supabase has no
+    /// separate "verify current password" call), then updates to the new
+    /// one. 8-char minimum is enforced at the UI layer in the web app
+    /// (profile.html), replicated here for the same UX.
+    func changePassword(currentPassword: String, newPassword: String, email: String) async -> AuthOutcome {
+        guard newPassword.count >= 8 else {
+            return .failure("New password must be at least 8 characters.")
+        }
+        do {
+            _ = try await supabase.auth.signIn(email: email, password: currentPassword)
+        } catch {
+            return .failure("Current password is incorrect.")
+        }
+        do {
+            try await supabase.auth.update(user: UserAttributes(password: newPassword))
+            return .success
+        } catch let error as AuthError {
+            return .failure(error.errorDescription ?? "Couldn't update your password. Please try again.")
+        } catch {
+            return .failure("Connection error. Please check your internet and try again.")
+        }
+    }
+
+    // MARK: - Delete account
+
+    /// Calls the existing `/api/delete-account` endpoint unchanged — it
+    /// already handles ownership transfer for shared trips, cascading
+    /// deletes, and the Supabase Admin-API auth-user deletion server-side.
+    /// This just makes the authenticated HTTP call; local cleanup (sign-out,
+    /// clearing any cached state) is the caller's responsibility afterward.
+    func deleteAccount() async -> AuthOutcome {
+        guard let session = try? await supabase.auth.session else {
+            return .failure("Not logged in.")
+        }
+        var request = URLRequest(url: URL(string: "https://packmatesai.com/api/delete-account")!)
+        request.httpMethod = "DELETE"
+        request.setValue("Bearer \(session.accessToken)", forHTTPHeaderField: "Authorization")
+        do {
+            let (_, response) = try await URLSession.shared.data(for: request)
+            guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
+                return .failure("Couldn't delete your account. Please try again.")
+            }
+            return .success
+        } catch {
+            return .failure("Connection error. Please check your internet and try again.")
+        }
+    }
 }
