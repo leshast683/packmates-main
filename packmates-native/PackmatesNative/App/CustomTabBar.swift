@@ -15,13 +15,20 @@ struct CustomTabBar: View {
             tabButton(.home, systemImage: "house", label: "Home")
             tabButton(.discover, systemImage: "safari", label: "Discover")
             fabButton
-            tabButton(.packing, systemImage: "backpack", label: "Packing")
+            tabButton(.packing, systemImage: "checklist", label: "Packing")
             tabButton(.profile, systemImage: "person", label: "Profile")
         }
         .padding(.horizontal, 4)
         .padding(.top, 6)
         .padding(.bottom, 6)
-        .background(Brand.navyDeep)
+        .background {
+            ZStack {
+                Rectangle().fill(.ultraThinMaterial)
+                Rectangle().fill(Brand.navyDeep.opacity(0.65))
+            }
+            .ignoresSafeArea(edges: .bottom)
+        }
+        .environment(\.colorScheme, .dark)
     }
 
     private func tabButton(_ tab: TabRouter.Tab, systemImage: String, label: String) -> some View {

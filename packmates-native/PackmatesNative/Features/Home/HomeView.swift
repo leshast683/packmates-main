@@ -178,11 +178,10 @@ struct HomeView: View {
     private var popularSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             sectionHeader("Others Also Packed")
-            let topPct = viewModel.popularItems.map(\.pct).max() ?? 0
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 10) {
                     ForEach(viewModel.popularItems, id: \.name) { item in
-                        PopularChipView(item: item, isTopPick: item.pct == topPct)
+                        PopularChipView(item: item)
                     }
                 }
             }

@@ -30,7 +30,9 @@ struct PackingListView: View {
         List {
             if viewModel.totalCount > 0 {
                 Section {
-                    PackingProgressBar(packed: viewModel.packedCount, total: viewModel.totalCount)
+                    PackingStatsBar(packed: viewModel.packedCount, total: viewModel.totalCount)
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
                 }
             }
 

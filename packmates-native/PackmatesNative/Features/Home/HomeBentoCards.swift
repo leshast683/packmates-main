@@ -312,7 +312,6 @@ struct VideoCardView: View {
 
 struct PopularChipView: View {
     let item: PopularItem
-    let isTopPick: Bool
 
     var body: some View {
         VStack(spacing: 7) {
@@ -326,17 +325,6 @@ struct PopularChipView: View {
                         Image(systemName: "bag.fill").foregroundStyle(item.barColor).font(.system(size: 18))
                     }
                 }
-            Group {
-                if isTopPick {
-                    Text("TOP PICK")
-                        .font(.montserrat(.bold, size: 8))
-                        .foregroundStyle(Color(hex: "c98b00"))
-                        .padding(.horizontal, 6).padding(.vertical, 2)
-                        .background(Color(hex: "dca800").opacity(0.12), in: RoundedRectangle(cornerRadius: 5))
-                }
-            }
-            .frame(height: 16)
-
             Text(item.name)
                 .font(.montserrat(.bold, size: 10))
                 .foregroundStyle(Brand.textPrimary)
@@ -352,7 +340,7 @@ struct PopularChipView: View {
                     }
                 }
         }
-        .frame(width: 90, height: 140)
+        .frame(width: 90, height: 120)
         .padding(.top, 14).padding(.horizontal, 8).padding(.bottom, 10)
         .overlay(alignment: .topTrailing) {
             Text("\(item.pct)%")
