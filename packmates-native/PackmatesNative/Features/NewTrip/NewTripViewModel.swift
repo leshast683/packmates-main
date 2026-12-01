@@ -5,12 +5,20 @@ enum TravelMode: String {
     case flying, car, train
 }
 
+/// CLLocationCoordinate2D isn't Equatable, so it can't drive a SwiftUI
+/// `.onChange` directly — this tiny wrapper is.
+struct TripCoordinate: Equatable {
+    let latitude: Double
+    let longitude: Double
+}
+
 @MainActor
 @Observable
 final class NewTripViewModel {
     var tripName = ""
     var destination = ""
     var selectedDestinationCountry: String?
+    var destinationCoordinate: TripCoordinate?
     var travelMode: TravelMode?
     var fromDate = Date()
     var toDate = Date().addingTimeInterval(86400 * 7)
@@ -73,6 +81,7 @@ final class NewTripViewModel {
     func selectSuggestion(_ suggestion: OpenMeteoClient.GeocodingResult) {
         destination = suggestion.name
         selectedDestinationCountry = suggestion.country
+        destinationCoordinate = TripCoordinate(latitude: suggestion.latitude, longitude: suggestion.longitude)
         suggestions = []
         scheduleWeatherFetch()
     }

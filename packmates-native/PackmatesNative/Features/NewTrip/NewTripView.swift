@@ -1,45 +1,82 @@
 import SwiftUI
+import MapKit
 
 /// Port of newTrip.html's mobile layout (`.nt-*` rules under the
 /// `max-width:640px` media query) — the desktop two-panel form+map layout
-/// doesn't apply here. The live Leaflet map preview isn't ported; it's a
-/// decorative/secondary element on mobile (shown collapsed above the
-/// form), and MapKit parity for it is out of scope for this pass.
+/// doesn't apply here. The map preview (Leaflet on web) is ported with
+/// native MapKit instead: a world view that flies to the chosen
+/// destination, matching flyToDestination()'s behavior.
 struct NewTripView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(TabRouter.self) private var tabRouter
     @State private var viewModel = NewTripViewModel()
+    @State private var cameraPosition: MapCameraPosition = .region(
+        MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 20, longitude: 10),
+                           span: MKCoordinateSpan(latitudeDelta: 130, longitudeDelta: 130))
+    )
     @FocusState private var destinationFocused: Bool
     @FocusState private var airlineFocused: Bool
     let onTripCreated: () -> Void
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
-                header
-                tripNameSection
-                destinationSection
-                travelModeSection
-                if viewModel.travelMode == .flying {
-                    airlineSection
-                }
-                datesSection
-                travelersSection
-                activitiesSection
-                notesSection
+            VStack(alignment: .leading, spacing: 0) {
+                mapPreview
+                VStack(alignment: .leading, spacing: 16) {
+                    header
+                    tripNameSection
+                    destinationSection
+                    travelModeSection
+                    if viewModel.travelMode == .flying {
+                        airlineSection
+                    }
+                    datesSection
+                    travelersSection
+                    activitiesSection
+                    notesSection
 
-                if let message = viewModel.errorMessage {
-                    Text(message).font(.montserrat(size: 13)).foregroundStyle(.red)
-                }
+                    if let message = viewModel.errorMessage {
+                        Text(message).font(.montserrat(size: 13)).foregroundStyle(.red)
+                    }
 
-                actionsSection
+                    actionsSection
+                }
+                .padding(.horizontal, 40)
+                .padding(.top, 20)
+                .padding(.bottom, 110)
             }
-            .padding(.horizontal, 40)
-            .padding(.top, 20)
-            .padding(.bottom, 110)
         }
         .background(Brand.bg)
         .scrollDismissesKeyboard(.interactively)
+        .ignoresSafeArea(edges: .top)
+    }
+
+    // MARK: Map preview
+
+    private var mapPreview: some View {
+        Map(position: $cameraPosition) {
+            if let coordinate = viewModel.destinationCoordinate {
+                Marker(viewModel.destination, coordinate: CLLocationCoordinate2D(latitude: coordinate.latitude, longitude: coordinate.longitude))
+                    .tint(Brand.tealA)
+            }
+        }
+        .mapControls {
+            MapCompass()
+            MapScaleView()
+        }
+        .frame(height: 200)
+        .clipped()
+        .onChange(of: viewModel.destinationCoordinate) { _, newValue in
+            guard let newValue else { return }
+            withAnimation(.easeInOut(duration: 1.2)) {
+                cameraPosition = .region(
+                    MKCoordinateRegion(
+                        center: CLLocationCoordinate2D(latitude: newValue.latitude, longitude: newValue.longitude),
+                        span: MKCoordinateSpan(latitudeDelta: 6, longitudeDelta: 6)
+                    )
+                )
+            }
+        }
     }
 
     // MARK: Header
@@ -56,12 +93,14 @@ struct NewTripView: View {
                 tabRouter.selected = .home
                 dismiss()
             } label: {
-                Text("Cancel")
-                    .font(.montserrat(.medium, size: 12.5))
-                    .foregroundStyle(Brand.textSecondary)
-                    .padding(.horizontal, 14).padding(.vertical, 8)
-                    .background(Brand.surface, in: RoundedRectangle(cornerRadius: 10))
-                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(Brand.border, lineWidth: 1.5))
+                HStack(spacing: 5) {
+                    Image(systemName: "chevron.left").font(.system(size: 11, weight: .bold))
+                    Text("Back").font(.montserrat(.bold, size: 12.5))
+                }
+                .foregroundStyle(Brand.textSecondary)
+                .padding(.horizontal, 14).padding(.vertical, 8)
+                .background(Brand.surface, in: RoundedRectangle(cornerRadius: 10))
+                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Brand.border, lineWidth: 1.5))
             }
         }
     }
@@ -149,12 +188,11 @@ struct NewTripView: View {
                 .frame(width: 30, height: 30)
                 .clipShape(Circle())
                 .overlay(Circle().stroke(isSelected ? Brand.green : .clear, lineWidth: 2))
-                Text(title).font(.montserrat(.medium, size: 12.5)).foregroundStyle(isSelected ? Brand.greenDark : Brand.textSecondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                Text(title).font(.montserrat(.bold, size: 11.5)).foregroundStyle(isSelected ? Brand.greenDark : Brand.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 10).padding(.horizontal, 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 12).padding(.horizontal, 7)
             .background(isSelected ? Brand.green.opacity(0.12) : Brand.surface, in: RoundedRectangle(cornerRadius: 12))
             .overlay(RoundedRectangle(cornerRadius: 12).stroke(isSelected ? Brand.green : Brand.border, lineWidth: 1.5))
         }
@@ -329,7 +367,7 @@ struct NewTripView: View {
             if viewModel.isLoadingWeather || !viewModel.weatherTags.isEmpty {
                 weatherTagsRow
             }
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 5), spacing: 6) {
                 ForEach(NewTripViewModel.activityChipCategories, id: \.self) { category in
                     activityChip(category)
                 }
@@ -358,12 +396,12 @@ struct NewTripView: View {
         return Button {
             viewModel.toggleActivity(category)
         } label: {
-            VStack(spacing: 6) {
+            VStack(spacing: 5) {
                 if let uiImage = Self.bundledImage(Self.activityIconName(category)) {
-                    Image(uiImage: uiImage).resizable().scaledToFit().frame(width: 30, height: 30)
+                    Image(uiImage: uiImage).resizable().scaledToFit().frame(width: 26, height: 26)
                 }
                 Text(Self.activityLabel(category).uppercased())
-                    .font(.montserrat(.bold, size: 8.5)).tracking(0.3)
+                    .font(.montserrat(.bold, size: 7.5)).tracking(0.2)
                     .foregroundStyle(isSelected ? Brand.greenDark : Brand.textSecondary)
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
