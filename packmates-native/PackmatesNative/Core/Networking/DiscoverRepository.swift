@@ -125,7 +125,7 @@ actor DiscoverRepository {
             let activities = row.favoriteActivities ?? []
             return CommunityTraveler(
                 name: name,
-                city: row.location ?? row.handle.map { "@\($0)" } ?? "Somewhere",
+                city: row.location ?? row.handle.map { "@\($0)" } ?? "World",
                 trips: row.tripCount ?? 0,
                 countries: row.countries ?? 0,
                 followers: 0,

@@ -63,7 +63,7 @@ struct TravelerDetailView: View {
                                 Label(traveler.gender.capitalized, systemImage: "person.fill")
                             }
                             if !traveler.level.isEmpty {
-                                Label(traveler.level, systemImage: "star.fill")
+                                Text(traveler.level)
                             }
                         }
                         .font(.montserrat(size: 10)).foregroundStyle(Brand.textTertiary)
@@ -114,7 +114,7 @@ struct TravelerDetailView: View {
     }
 
     private var header: some View {
-        ZStack(alignment: .topTrailing) {
+        ZStack {
             if let coverPhotoURL, let url = URL(string: coverPhotoURL) {
                 AsyncImage(url: url) { image in
                     image.resizable().scaledToFill()
@@ -125,7 +125,16 @@ struct TravelerDetailView: View {
                 gradient(traveler.color)
             }
             LinearGradient(colors: [.black.opacity(0.1), .black.opacity(0.4)], startPoint: .top, endPoint: .bottom)
-
+        }
+        .frame(height: 190)
+        .frame(maxWidth: .infinity)
+        .clipped()
+        // An overlay, not a ZStack child — a button placed as a ZStack
+        // child here rendered clipped off (overflowing past the header's
+        // own top/trailing edge), cut off by the card's rounded-corner
+        // clipShape in DiscoverView. .overlay keeps it reliably anchored
+        // to this view's own bounds instead.
+        .overlay(alignment: .topTrailing) {
             Button {
                 if let onClose { onClose() } else { dismiss() }
             } label: {
@@ -137,9 +146,6 @@ struct TravelerDetailView: View {
             }
             .padding(14)
         }
-        .frame(height: 190)
-        .frame(maxWidth: .infinity)
-        .clipped()
     }
 
     private var avatarRow: some View {

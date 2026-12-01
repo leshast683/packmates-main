@@ -42,6 +42,7 @@ struct DiscoverView: View {
                         TravelerDetailView(traveler: selectedTraveler, viewModel: viewModel) {
                             self.selectedTraveler = nil
                         }
+                        .toolbar(.hidden, for: .navigationBar)
                     }
                     .background(Brand.surface)
                     .clipShape(RoundedRectangle(cornerRadius: 24))
@@ -101,7 +102,7 @@ struct DiscoverView: View {
                 )
             Text(title).font(.blauerNue(.heavy, size: 17)).foregroundStyle(Brand.textPrimary)
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 40)
     }
 
     // MARK: Trending Destinations
@@ -115,7 +116,7 @@ struct DiscoverView: View {
                         DestinationCardView(destination: dest)
                     }
                 }
-                .padding(.horizontal, 16)
+                .padding(.horizontal, 40)
             }
         }
     }
@@ -131,7 +132,7 @@ struct DiscoverView: View {
                         TravelerCardView(traveler: traveler, viewModel: viewModel, selectedTraveler: $selectedTraveler)
                     }
                 }
-                .padding(.horizontal, 16)
+                .padding(.horizontal, 40)
             }
         }
     }
@@ -151,7 +152,7 @@ struct DiscoverView: View {
                     .buttonStyle(.plain)
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 40)
         }
     }
 }
