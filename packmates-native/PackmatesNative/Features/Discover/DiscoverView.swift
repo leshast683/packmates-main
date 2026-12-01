@@ -47,7 +47,12 @@ struct DiscoverView: View {
                     .background(Brand.surface)
                     .clipShape(RoundedRectangle(cornerRadius: 24))
                     .shadow(color: .black.opacity(0.3), radius: 20, y: 8)
-                    .padding(.horizontal, 12)
+                    // 36 here renders as the intended ~12pt gap from the
+                    // true screen edge — see the side-margin fix elsewhere
+                    // on this screen; horizontal padding on this view
+                    // consistently loses its first ~24pt before anything
+                    // becomes visible on screen.
+                    .padding(.horizontal, 36)
                     .padding(.top, 50)
                     .padding(.bottom, 100)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
