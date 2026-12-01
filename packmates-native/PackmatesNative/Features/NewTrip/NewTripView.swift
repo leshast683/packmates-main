@@ -46,7 +46,7 @@ struct NewTripView: View {
 
                     actionsSection
                 }
-                .padding(.horizontal, 40)
+                .padding(.horizontal, 16)
                 .padding(.top, 20)
                 .padding(.bottom, 110)
             }
@@ -378,38 +378,12 @@ struct NewTripView: View {
 
     // MARK: Activities
 
-    /// "Cold" is intentionally hidden here — the other weather tags
-    /// (rain/snow/wind/heat) read as actionable packing hints, but "cold"
-    /// reads as redundant noise next to them.
-    private var displayedWeatherTags: [String] {
-        viewModel.weatherTags.filter { $0 != "cold" }
-    }
-
     private var activitiesSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             label("Trip Type & Activities")
-            if viewModel.isLoadingWeather || !displayedWeatherTags.isEmpty {
-                weatherTagsRow
-            }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 5), spacing: 6) {
                 ForEach(NewTripViewModel.activityChipCategories, id: \.self) { category in
                     activityChip(category)
-                }
-            }
-        }
-    }
-
-    private var weatherTagsRow: some View {
-        HStack(spacing: 6) {
-            if viewModel.isLoadingWeather {
-                ProgressView().scaleEffect(0.7)
-            } else {
-                ForEach(displayedWeatherTags, id: \.self) { tag in
-                    Text(tag.capitalized)
-                        .font(.montserrat(.bold, size: 10))
-                        .foregroundStyle(Brand.tealA)
-                        .padding(.horizontal, 9).padding(.vertical, 4)
-                        .background(Brand.tealA.opacity(0.1), in: Capsule())
                 }
             }
         }
