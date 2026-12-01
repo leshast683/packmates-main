@@ -1,123 +1,513 @@
 import SwiftUI
 
+/// Port of newTrip.html's mobile layout (`.nt-*` rules under the
+/// `max-width:640px` media query) — the desktop two-panel form+map layout
+/// doesn't apply here. The live Leaflet map preview isn't ported; it's a
+/// decorative/secondary element on mobile (shown collapsed above the
+/// form), and MapKit parity for it is out of scope for this pass.
 struct NewTripView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(TabRouter.self) private var tabRouter
     @State private var viewModel = NewTripViewModel()
+    @FocusState private var destinationFocused: Bool
+    @FocusState private var airlineFocused: Bool
     let onTripCreated: () -> Void
 
     var body: some View {
-        Form {
-            Section("Trip") {
-                TextField("Trip name (optional)", text: $viewModel.tripName)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 22) {
+                header
+                tripNameSection
+                destinationSection
+                travelModeSection
+                if viewModel.travelMode == .flying {
+                    airlineSection
+                }
+                datesSection
+                travelersSection
+                activitiesSection
+                notesSection
 
-                VStack(alignment: .leading, spacing: 4) {
-                    TextField("Destination", text: $viewModel.destination)
-                        .onChange(of: viewModel.destination) {
-                            viewModel.destinationChanged()
-                        }
-                    ForEach(viewModel.suggestions) { suggestion in
-                        Button {
-                            viewModel.selectSuggestion(suggestion)
-                        } label: {
-                            VStack(alignment: .leading) {
-                                Text(suggestion.name)
-                                if let admin1 = suggestion.admin1 ?? suggestion.country {
-                                    Text(admin1).font(.caption).foregroundStyle(.secondary)
-                                }
-                            }
-                        }
-                        .buttonStyle(.plain)
-                    }
+                if let message = viewModel.errorMessage {
+                    Text(message).font(.montserrat(size: 13)).foregroundStyle(.red)
                 }
 
-                DatePicker("From", selection: $viewModel.fromDate, displayedComponents: .date)
-                    .onChange(of: viewModel.fromDate) { viewModel.datesChanged() }
-                DatePicker("To", selection: $viewModel.toDate, displayedComponents: .date)
-                    .onChange(of: viewModel.toDate) { viewModel.datesChanged() }
-
-                Stepper("Travelers: \(viewModel.travelers)", value: $viewModel.travelers, in: 1...20)
-
-                if viewModel.isLoadingWeather {
-                    ProgressView()
-                } else if !viewModel.weatherTags.isEmpty {
-                    HStack {
-                        ForEach(viewModel.weatherTags, id: \.self) { tag in
-                            Text(tag.capitalized)
-                                .font(.caption.bold())
-                                .padding(.horizontal, 8).padding(.vertical, 4)
-                                .background(.quaternary, in: Capsule())
-                        }
-                    }
-                }
+                actionsSection
             }
+            .padding(.horizontal, 40)
+            .padding(.top, 20)
+            .padding(.bottom, 110)
+        }
+        .background(Brand.bg)
+        .scrollDismissesKeyboard(.interactively)
+    }
 
-            Section("Activities") {
-                FlowChips(
-                    categories: NewTripViewModel.activityChipCategories,
-                    selected: viewModel.selectedActivities,
-                    onToggle: viewModel.toggleActivity
-                )
+    // MARK: Header
+
+    private var header: some View {
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text("Plan a New Trip").font(.blauerNue(.heavy, size: 20)).foregroundStyle(Brand.textPrimary)
+                Text("Fill in the details and get a smart packing list")
+                    .font(.montserrat(size: 12)).foregroundStyle(Brand.textTertiary)
             }
-
-            Section("More") {
-                TextField("Notes", text: $viewModel.notes, axis: .vertical)
-                TextField("Airline (optional)", text: $viewModel.airline)
-            }
-
-            if let message = viewModel.errorMessage {
-                Section {
-                    Text(message).foregroundStyle(.red)
-                }
-            }
-
-            Section {
-                Button {
-                    Task {
-                        if await viewModel.save() {
-                            onTripCreated()
-                            dismiss()
-                        }
-                    }
-                } label: {
-                    if viewModel.isSaving {
-                        ProgressView()
-                    } else {
-                        Text("Save Trip")
-                    }
-                }
-                .disabled(viewModel.isSaving || viewModel.destination.trimmingCharacters(in: .whitespaces).isEmpty)
+            Spacer()
+            Button {
+                tabRouter.selected = .home
+                dismiss()
+            } label: {
+                Text("Cancel")
+                    .font(.montserrat(.medium, size: 12.5))
+                    .foregroundStyle(Brand.textSecondary)
+                    .padding(.horizontal, 14).padding(.vertical, 8)
+                    .background(Brand.surface, in: RoundedRectangle(cornerRadius: 10))
+                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(Brand.border, lineWidth: 1.5))
             }
         }
-        .navigationTitle("New Trip")
-        .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 90) }
+    }
+
+    // MARK: Trip Name
+
+    private var tripNameSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            label("Trip Name", suffix: "(optional)")
+            fieldRow(icon: "briefcase") {
+                TextField("e.g. Sarah's Bachelorette Trip", text: $viewModel.tripName)
+                    .font(.montserrat(size: 14))
+            }
+        }
+    }
+
+    // MARK: Destination
+
+    private var destinationSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            label("Destination")
+            fieldRow(icon: "mappin.and.ellipse") {
+                TextField("Where are you going?", text: $viewModel.destination)
+                    .font(.montserrat(size: 14))
+                    .focused($destinationFocused)
+                    .onChange(of: viewModel.destination) { viewModel.destinationChanged() }
+            }
+            if destinationFocused, !viewModel.suggestions.isEmpty {
+                VStack(spacing: 0) {
+                    ForEach(Array(viewModel.suggestions.enumerated()), id: \.element.id) { index, suggestion in
+                        Button {
+                            viewModel.selectSuggestion(suggestion)
+                            destinationFocused = false
+                        } label: {
+                            HStack(spacing: 10) {
+                                ZStack {
+                                    RoundedRectangle(cornerRadius: 8).fill(Brand.tealA.opacity(0.1))
+                                    Image(systemName: "mappin.and.ellipse").font(.system(size: 12)).foregroundStyle(Brand.tealA)
+                                }
+                                .frame(width: 28, height: 28)
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Text(suggestion.name).font(.montserrat(.medium, size: 13.5)).foregroundStyle(Brand.textPrimary)
+                                    if let sub = [suggestion.admin1, suggestion.country].compactMap({ $0 }).joined(separator: ", ").nilIfEmpty {
+                                        Text(sub).font(.montserrat(size: 11)).foregroundStyle(Brand.textTertiary)
+                                    }
+                                }
+                                Spacer()
+                            }
+                            .padding(.horizontal, 14).padding(.vertical, 10)
+                        }
+                        .buttonStyle(.plain)
+                        if index < viewModel.suggestions.count - 1 {
+                            Rectangle().fill(Brand.border).frame(height: 1)
+                        }
+                    }
+                }
+                .background(Brand.surface, in: RoundedRectangle(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Brand.border, lineWidth: 1.5))
+            }
+        }
+    }
+
+    // MARK: Travel mode
+
+    private var travelModeSection: some View {
+        HStack(spacing: 10) {
+            modeButton(.flying, title: "Flying", iconName: "mode-flying")
+            modeButton(.car, title: "By Car", iconName: "mode-car")
+            modeButton(.train, title: "By Train", iconName: "mode-train")
+        }
+    }
+
+    private func modeButton(_ mode: TravelMode, title: String, iconName: String) -> some View {
+        let isSelected = viewModel.travelMode == mode
+        return Button {
+            viewModel.travelMode = isSelected ? nil : mode
+        } label: {
+            HStack(spacing: 8) {
+                ZStack {
+                    Circle().fill(Brand.surface)
+                    if let uiImage = Self.bundledImage(iconName) {
+                        Image(uiImage: uiImage).resizable().scaledToFill()
+                    }
+                }
+                .frame(width: 30, height: 30)
+                .clipShape(Circle())
+                .overlay(Circle().stroke(isSelected ? Brand.green : .clear, lineWidth: 2))
+                Text(title).font(.montserrat(.medium, size: 12.5)).foregroundStyle(isSelected ? Brand.greenDark : Brand.textSecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 10).padding(.horizontal, 8)
+            .background(isSelected ? Brand.green.opacity(0.12) : Brand.surface, in: RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(isSelected ? Brand.green : Brand.border, lineWidth: 1.5))
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: Airline
+
+    private var airlineSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            label("Airline")
+            fieldRow(icon: "airplane") {
+                TextField("Search airline…", text: $viewModel.airlineQuery)
+                    .font(.montserrat(size: 14))
+                    .focused($airlineFocused)
+                    .onChange(of: viewModel.airlineQuery) {
+                        if viewModel.selectedAirline?.name != viewModel.airlineQuery { viewModel.selectedAirline = nil }
+                    }
+            }
+
+            if airlineFocused, !viewModel.airlineMatches.isEmpty {
+                VStack(spacing: 0) {
+                    ForEach(Array(viewModel.airlineMatches.enumerated()), id: \.element.id) { index, airline in
+                        Button {
+                            viewModel.selectAirline(airline)
+                            airlineFocused = false
+                        } label: {
+                            HStack(alignment: .top, spacing: 10) {
+                                airlineLogo(airline, width: 40, height: 30)
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(airline.name).font(.montserrat(.medium, size: 13.5)).foregroundStyle(Brand.textPrimary)
+                                    HStack(spacing: 5) {
+                                        rulePill("Carry-on \(airline.carry.dims)")
+                                        rulePill("Checked \(airline.checked.weight)")
+                                        rulePill(airline.checked.fee)
+                                    }
+                                }
+                                Spacer()
+                            }
+                            .padding(.horizontal, 14).padding(.vertical, 10)
+                        }
+                        .buttonStyle(.plain)
+                        if index < viewModel.airlineMatches.count - 1 {
+                            Rectangle().fill(Brand.border).frame(height: 1)
+                        }
+                    }
+                }
+                .background(Brand.surface, in: RoundedRectangle(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Brand.border, lineWidth: 1.5))
+            }
+
+            if let selected = viewModel.selectedAirline {
+                HStack(spacing: 10) {
+                    airlineLogo(selected, width: 52, height: 36)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(selected.name).font(.montserrat(.bold, size: 13.5)).foregroundStyle(Brand.tealA)
+                        Text(selected.rulesText).font(.montserrat(size: 11)).foregroundStyle(Brand.textTertiary)
+                    }
+                    Spacer()
+                    Button { viewModel.clearAirline() } label: {
+                        Image(systemName: "xmark").font(.system(size: 13, weight: .semibold)).foregroundStyle(Brand.textTertiary)
+                    }
+                }
+                .padding(.horizontal, 14).padding(.vertical, 11)
+                .background(Brand.tealA.opacity(0.07), in: RoundedRectangle(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Brand.tealA, lineWidth: 1.5))
+            }
+        }
+    }
+
+    @ViewBuilder private func airlineLogo(_ airline: AirlineInfo, width: CGFloat, height: CGFloat) -> some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: width > 44 ? 8 : 6).fill(Color.white)
+            if let url = airline.logoURL {
+                AsyncImage(url: url) { phase in
+                    if let image = phase.image {
+                        image.resizable().scaledToFit().padding(4)
+                    } else {
+                        Text(airline.iata).font(.montserrat(.bold, size: 9)).foregroundStyle(Brand.tealA)
+                    }
+                }
+            }
+        }
+        .frame(width: width, height: height)
+        .overlay(RoundedRectangle(cornerRadius: width > 44 ? 8 : 6).stroke(Brand.border, lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: width > 44 ? 8 : 6))
+    }
+
+    private func rulePill(_ text: String) -> some View {
+        Text(text)
+            .font(.montserrat(.medium, size: 9.5))
+            .foregroundStyle(Brand.textTertiary)
+            .padding(.horizontal, 6).padding(.vertical, 1.5)
+            .background(Brand.bg, in: RoundedRectangle(cornerRadius: 4))
+            .overlay(RoundedRectangle(cornerRadius: 4).stroke(Brand.border, lineWidth: 1))
+    }
+
+    // MARK: Dates
+
+    private var datesSection: some View {
+        HStack(spacing: 12) {
+            dateField(title: "Departure", date: $viewModel.fromDate)
+            dateField(title: "Return", date: $viewModel.toDate)
+        }
+        .onChange(of: viewModel.fromDate) { viewModel.datesChanged() }
+        .onChange(of: viewModel.toDate) { viewModel.datesChanged() }
+    }
+
+    private static let dateFieldFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateFormat = "MMM d, yyyy"
+        return f
+    }()
+
+    private func dateField(title: String, date: Binding<Date>) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title.uppercased())
+                .font(.montserrat(.bold, size: 9)).tracking(1.4).foregroundStyle(Brand.textTertiary)
+            ZStack {
+                Text(Self.dateFieldFormatter.string(from: date.wrappedValue))
+                    .font(.montserrat(size: 13))
+                    .foregroundStyle(Brand.textPrimary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 14).padding(.vertical, 12)
+                    .background(Brand.surface, in: RoundedRectangle(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Brand.border, lineWidth: 1.5))
+                DatePicker("", selection: date, displayedComponents: .date)
+                    .labelsHidden()
+                    .datePickerStyle(.compact)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .blendMode(.destinationOver)
+                    .opacity(0.02)
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    // MARK: Travelers
+
+    private var travelersSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            label("Travelers")
+            HStack(spacing: 0) {
+                counterButton("−") { if viewModel.travelers > 1 { viewModel.travelers -= 1 } }
+                Text("\(viewModel.travelers)")
+                    .font(.montserrat(.bold, size: 15)).foregroundStyle(Brand.textPrimary)
+                    .frame(minWidth: 52)
+                    .padding(.vertical, 11)
+                    .overlay(alignment: .leading) { Rectangle().fill(Brand.border).frame(width: 1) }
+                    .overlay(alignment: .trailing) { Rectangle().fill(Brand.border).frame(width: 1) }
+                counterButton("+") { if viewModel.travelers < 20 { viewModel.travelers += 1 } }
+            }
+            .background(Brand.surface, in: RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Brand.border, lineWidth: 1.5))
+            .fixedSize()
+        }
+    }
+
+    private func counterButton(_ symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(symbol).font(.system(size: 17, weight: .light)).foregroundStyle(Brand.textSecondary)
+                .frame(width: 44, height: 44)
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: Activities
+
+    private var activitiesSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            label("Trip Type & Activities")
+            if viewModel.isLoadingWeather || !viewModel.weatherTags.isEmpty {
+                weatherTagsRow
+            }
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
+                ForEach(NewTripViewModel.activityChipCategories, id: \.self) { category in
+                    activityChip(category)
+                }
+            }
+        }
+    }
+
+    private var weatherTagsRow: some View {
+        HStack(spacing: 6) {
+            if viewModel.isLoadingWeather {
+                ProgressView().scaleEffect(0.7)
+            } else {
+                ForEach(viewModel.weatherTags, id: \.self) { tag in
+                    Text(tag.capitalized)
+                        .font(.montserrat(.bold, size: 10))
+                        .foregroundStyle(Brand.tealA)
+                        .padding(.horizontal, 9).padding(.vertical, 4)
+                        .background(Brand.tealA.opacity(0.1), in: Capsule())
+                }
+            }
+        }
+    }
+
+    private func activityChip(_ category: PackingCategory) -> some View {
+        let isSelected = viewModel.selectedActivities.contains(category)
+        return Button {
+            viewModel.toggleActivity(category)
+        } label: {
+            VStack(spacing: 6) {
+                if let uiImage = Self.bundledImage(Self.activityIconName(category)) {
+                    Image(uiImage: uiImage).resizable().scaledToFit().frame(width: 30, height: 30)
+                }
+                Text(Self.activityLabel(category).uppercased())
+                    .font(.montserrat(.bold, size: 8.5)).tracking(0.3)
+                    .foregroundStyle(isSelected ? Brand.greenDark : Brand.textSecondary)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.85)
+            }
+            .frame(maxWidth: .infinity, minHeight: 74)
+            .padding(.vertical, 10).padding(.horizontal, 4)
+            .background(isSelected ? Brand.green.opacity(0.12) : Brand.surface, in: RoundedRectangle(cornerRadius: 13))
+            .overlay(RoundedRectangle(cornerRadius: 13).stroke(isSelected ? Brand.green : Brand.border, lineWidth: 1.5))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private static func activityIconName(_ category: PackingCategory) -> String {
+        switch category {
+        case .beach: "activity_beach"
+        case .hiking: "activity_hiking"
+        case .camping: "activity_camping"
+        case .swimming: "activity_swimming"
+        case .snowSports: "activity_snowsports"
+        case .gym: "activity_gym"
+        case .businessTrip: "activity_business"
+        case .nightOut: "activity_nightout"
+        case .baby: "activity_baby"
+        case .themePark: "activity_themepark"
+        case .festival: "activity_festival"
+        case .roadTrip: "activity_roadtrip"
+        case .citySightseeing: "activity_sightseeing"
+        case .dining: "activity_dining"
+        case .cruise: "activity_cruise"
+        default: "activity_beach"
+        }
+    }
+
+    /// Short display labels differing from the raw category name (matches
+    /// newTrip.html's chip text, e.g. "Business Trip" chip just says
+    /// "Business").
+    private static func activityLabel(_ category: PackingCategory) -> String {
+        switch category {
+        case .businessTrip: "Business"
+        case .citySightseeing: "Sightseeing"
+        default: category.rawValue
+        }
+    }
+
+    // MARK: Notes
+
+    private var notesSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            label("Notes")
+            TextField("Anything else to remember…", text: $viewModel.notes, axis: .vertical)
+                .font(.montserrat(size: 13.5))
+                .lineLimit(4...6)
+                .padding(.horizontal, 16).padding(.vertical, 12)
+                .background(Brand.surface, in: RoundedRectangle(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Brand.border, lineWidth: 1.5))
+        }
+    }
+
+    // MARK: Actions
+
+    private var actionsSection: some View {
+        HStack(spacing: 12) {
+            Button {
+                tabRouter.selected = .home
+                dismiss()
+            } label: {
+                Text("Cancel")
+                    .font(.montserrat(.medium, size: 13))
+                    .foregroundStyle(Brand.textSecondary)
+                    .frame(height: 44)
+                    .padding(.horizontal, 22)
+                    .background(Brand.surface, in: RoundedRectangle(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Brand.border, lineWidth: 1.5))
+            }
+            .buttonStyle(.plain)
+
+            Button {
+                Task {
+                    if await viewModel.save() {
+                        onTripCreated()
+                        dismiss()
+                    }
+                }
+            } label: {
+                HStack(spacing: 7) {
+                    if viewModel.isSaving {
+                        ProgressView().tint(.white)
+                    } else {
+                        Image(systemName: "checkmark").font(.system(size: 12, weight: .bold))
+                        Text("Create Trip").font(.montserrat(.bold, size: 13))
+                    }
+                }
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .frame(height: 44)
+                .background(isDisabled ? Brand.border : Brand.green, in: RoundedRectangle(cornerRadius: 12))
+            }
+            .buttonStyle(.plain)
+            .disabled(isDisabled)
+        }
+        .padding(.top, 10)
+        .overlay(alignment: .top) { Rectangle().fill(Brand.border).frame(height: 1) }
+    }
+
+    private var isDisabled: Bool {
+        viewModel.isSaving || viewModel.destination.trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
+    // MARK: Shared field chrome
+
+    private func label(_ text: String, suffix: String? = nil) -> some View {
+        HStack(spacing: 5) {
+            Text(text.uppercased()).font(.montserrat(.bold, size: 9.5)).tracking(1.6).foregroundStyle(Brand.textTertiary)
+            if let suffix {
+                Text(suffix).font(.montserrat(size: 9.5)).foregroundStyle(Brand.textTertiary)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func fieldRow<Content: View>(icon: String, @ViewBuilder content: () -> Content) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: icon).font(.system(size: 14)).foregroundStyle(Brand.textTertiary).frame(width: 16)
+            content()
+        }
+        .padding(.horizontal, 14).padding(.vertical, 12)
+        .background(Brand.surface, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Brand.border, lineWidth: 1.5))
+    }
+
+    private static var imageCache: [String: UIImage] = [:]
+
+    private static func bundledImage(_ name: String) -> UIImage? {
+        if let cached = imageCache[name] { return cached }
+        guard let url = Bundle.main.url(forResource: name, withExtension: "png"),
+              let data = try? Data(contentsOf: url), let image = UIImage(data: data) else { return nil }
+        imageCache[name] = image
+        return image
     }
 }
 
-/// Simple wrapping chip layout for the 15 activity categories.
-private struct FlowChips: View {
-    let categories: [PackingCategory]
-    let selected: Set<PackingCategory>
-    let onToggle: (PackingCategory) -> Void
-
-    private let columns = [GridItem(.adaptive(minimum: 100), spacing: 8)]
-
-    var body: some View {
-        LazyVGrid(columns: columns, alignment: .leading, spacing: 8) {
-            ForEach(categories, id: \.self) { category in
-                let isSelected = selected.contains(category)
-                Button {
-                    onToggle(category)
-                } label: {
-                    Text(category.rawValue)
-                        .font(.caption)
-                        .padding(.horizontal, 10).padding(.vertical, 6)
-                        .background(isSelected ? Color.accentColor : Color(.secondarySystemBackground), in: Capsule())
-                        .foregroundStyle(isSelected ? .white : .primary)
-                }
-                .buttonStyle(.plain)
-            }
-        }
-    }
+private extension String {
+    var nilIfEmpty: String? { isEmpty ? nil : self }
 }
 
 #Preview {

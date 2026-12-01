@@ -1,18 +1,24 @@
 import Foundation
 import Supabase
 
+enum TravelMode: String {
+    case flying, car, train
+}
+
 @MainActor
 @Observable
 final class NewTripViewModel {
     var tripName = ""
     var destination = ""
     var selectedDestinationCountry: String?
+    var travelMode: TravelMode?
     var fromDate = Date()
     var toDate = Date().addingTimeInterval(86400 * 7)
     var travelers = 1
     var selectedActivities: Set<PackingCategory> = []
     var notes = ""
-    var airline = ""
+    var airlineQuery = ""
+    var selectedAirline: AirlineInfo?
 
     var suggestions: [OpenMeteoClient.GeocodingResult] = []
     var weatherTags: [String] = []
@@ -20,12 +26,16 @@ final class NewTripViewModel {
     var isSaving = false
     var errorMessage: String?
 
+    var airlineMatches: [AirlineInfo] {
+        AirlineData.search(airlineQuery)
+    }
+
     /// Only the activity categories that are meaningful as trip-creation
     /// chips (matches newTrip.html's 15 activity-chip data-category
-    /// values) — not every ITEM_DB category (Essentials/Clothing/etc.
-    /// aren't "activities" you pick).
+    /// values, same order) — not every ITEM_DB category (Essentials/
+    /// Clothing/etc. aren't "activities" you pick).
     static let activityChipCategories: [PackingCategory] = [
-        .beach, .snowSports, .hiking, .camping, .swimming, .gym,
+        .beach, .hiking, .camping, .swimming, .snowSports, .gym,
         .businessTrip, .nightOut, .baby, .themePark, .festival,
         .roadTrip, .citySightseeing, .dining, .cruise,
     ]
@@ -94,6 +104,16 @@ final class NewTripViewModel {
         }
     }
 
+    func selectAirline(_ airline: AirlineInfo) {
+        selectedAirline = airline
+        airlineQuery = airline.name
+    }
+
+    func clearAirline() {
+        selectedAirline = nil
+        airlineQuery = ""
+    }
+
     func toggleActivity(_ category: PackingCategory) {
         if selectedActivities.contains(category) {
             selectedActivities.remove(category)
@@ -140,7 +160,7 @@ final class NewTripViewModel {
                 activityCategories: Self.activityChipCategories.filter { selectedActivities.contains($0) }.map(\.rawValue),
                 activities: [],
                 notes: notes.isEmpty ? nil : notes,
-                airline: airline.isEmpty ? nil : airline,
+                airline: selectedAirline?.name ?? (airlineQuery.trimmingCharacters(in: .whitespaces).isEmpty ? nil : airlineQuery),
                 inviteCode: inviteCode,
                 weatherTags: weatherTags,
                 createdAt: ISO8601DateFormatter().string(from: Date()),
