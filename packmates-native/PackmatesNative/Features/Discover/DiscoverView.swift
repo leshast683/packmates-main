@@ -3,29 +3,61 @@ import UIKit
 
 struct DiscoverView: View {
     @State private var viewModel = DiscoverViewModel()
+    @State private var selectedTraveler: CommunityTraveler?
 
     var body: some View {
         NavigationStack {
-            Group {
-                if viewModel.isLoading {
-                    ProgressView()
-                } else {
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 28) {
-                            heroBanner
-                            trendingSection
-                            travelersSection
-                            inspirationSection
+            ZStack {
+                Group {
+                    if viewModel.isLoading {
+                        ProgressView()
+                    } else {
+                        ScrollView {
+                            VStack(alignment: .leading, spacing: 28) {
+                                heroBanner
+                                trendingSection
+                                travelersSection
+                                inspirationSection
+                            }
+                            .padding(.bottom)
                         }
-                        .padding(.bottom)
+                        .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 90) }
+                        .ignoresSafeArea(edges: .top)
                     }
-                    .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 90) }
-                    .ignoresSafeArea(edges: .top)
+                }
+
+                // A system `.sheet` covers the whole window, including the
+                // custom tab bar (which lives in a sibling layer at the
+                // RootView level, outside this screen's own hierarchy) — a
+                // same-layer overlay instead keeps the tab bar visible
+                // around/behind the card, like the real app's floating
+                // modal, rather than hiding it under a full-screen cover.
+                if let selectedTraveler {
+                    Color.black.opacity(0.55)
+                        .ignoresSafeArea()
+                        .transition(.opacity)
+                        .onTapGesture { self.selectedTraveler = nil }
+
+                    NavigationStack {
+                        TravelerDetailView(traveler: selectedTraveler, viewModel: viewModel) {
+                            self.selectedTraveler = nil
+                        }
+                    }
+                    .background(Brand.surface)
+                    .clipShape(RoundedRectangle(cornerRadius: 24))
+                    .shadow(color: .black.opacity(0.3), radius: 20, y: 8)
+                    .padding(.horizontal, 12)
+                    .padding(.top, 50)
+                    .padding(.bottom, 100)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
+            .animation(.spring(duration: 0.3), value: selectedTraveler?.id)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar(.hidden, for: .navigationBar)
-            .task { await viewModel.load() }
+            .task {
+                await viewModel.load()
+            }
         }
     }
 
@@ -96,7 +128,7 @@ struct DiscoverView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 12) {
                     ForEach(viewModel.travelers) { traveler in
-                        TravelerCardView(traveler: traveler, viewModel: viewModel)
+                        TravelerCardView(traveler: traveler, viewModel: viewModel, selectedTraveler: $selectedTraveler)
                     }
                 }
                 .padding(.horizontal, 16)
@@ -208,7 +240,7 @@ private struct DestinationCardView: View {
 private struct TravelerCardView: View {
     let traveler: CommunityTraveler
     @Bindable var viewModel: DiscoverViewModel
-    @State private var showingDetail = false
+    @Binding var selectedTraveler: CommunityTraveler?
 
     /// Port of renderTravelerCard's `${name.split(' ')[0]} ${(name.split(' ')[1]||'').charAt(0)}.`
     private var displayName: String {
@@ -221,7 +253,7 @@ private struct TravelerCardView: View {
     var body: some View {
         VStack(spacing: 0) {
             Button {
-                showingDetail = true
+                selectedTraveler = traveler
             } label: {
                 VStack(spacing: 2) {
                     Text(traveler.avatar)
@@ -265,11 +297,6 @@ private struct TravelerCardView: View {
         .background(Brand.surface)
         .overlay(RoundedRectangle(cornerRadius: 18).stroke(Brand.border, lineWidth: 1.5))
         .clipShape(RoundedRectangle(cornerRadius: 18))
-        .sheet(isPresented: $showingDetail) {
-            NavigationStack {
-                TravelerDetailView(traveler: traveler, viewModel: viewModel)
-            }
-        }
     }
 
     private func cardStat(value: String, label: String) -> some View {

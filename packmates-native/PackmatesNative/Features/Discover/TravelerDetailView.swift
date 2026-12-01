@@ -6,6 +6,10 @@ import SwiftUI
 struct TravelerDetailView: View {
     let traveler: CommunityTraveler
     @Bindable var viewModel: DiscoverViewModel
+    /// Optional: set when presented via DiscoverView's custom card overlay
+    /// (so the tab bar stays visible around it) instead of a real push/
+    /// sheet — falls back to the environment's dismiss otherwise.
+    var onClose: (() -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
 
     @State private var coverPhotoURL: String?
@@ -123,7 +127,7 @@ struct TravelerDetailView: View {
             LinearGradient(colors: [.black.opacity(0.1), .black.opacity(0.4)], startPoint: .top, endPoint: .bottom)
 
             Button {
-                dismiss()
+                if let onClose { onClose() } else { dismiss() }
             } label: {
                 Image(systemName: "xmark")
                     .font(.system(size: 14, weight: .bold))
