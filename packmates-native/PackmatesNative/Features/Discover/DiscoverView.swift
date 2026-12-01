@@ -69,7 +69,7 @@ struct DiscoverView: View {
                 )
             Text(title).font(.blauerNue(.heavy, size: 17)).foregroundStyle(Brand.textPrimary)
         }
-        .padding(.horizontal)
+        .padding(.horizontal, 16)
     }
 
     // MARK: Trending Destinations
@@ -83,7 +83,7 @@ struct DiscoverView: View {
                         DestinationCardView(destination: dest)
                     }
                 }
-                .padding(.horizontal)
+                .padding(.horizontal, 16)
             }
         }
     }
@@ -96,40 +96,12 @@ struct DiscoverView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 12) {
                     ForEach(viewModel.travelers) { traveler in
-                        NavigationLink {
-                            TravelerDetailView(traveler: traveler, viewModel: viewModel)
-                        } label: {
-                            travelerCard(traveler)
-                        }
-                        .buttonStyle(.plain)
+                        TravelerCardView(traveler: traveler, viewModel: viewModel)
                     }
                 }
-                .padding(.horizontal)
+                .padding(.horizontal, 16)
             }
         }
-    }
-
-    private func travelerCard(_ traveler: CommunityTraveler) -> some View {
-        VStack(spacing: 8) {
-            Text(traveler.avatar)
-                .font(.blauerNue(.heavy, size: 18))
-                .frame(width: 52, height: 52)
-                .background(LinearGradient(colors: CSSGradientParser.hexColors(from: traveler.color), startPoint: .topLeading, endPoint: .bottomTrailing))
-                .foregroundStyle(.white)
-                .clipShape(Circle())
-            VStack(spacing: 2) {
-                Text(traveler.name).font(.montserrat(.bold, size: 13)).foregroundStyle(Brand.textPrimary).lineLimit(1)
-                Text(traveler.city).font(.montserrat(size: 10)).foregroundStyle(Brand.textTertiary).lineLimit(1)
-            }
-            if traveler.isReal {
-                Text("Verified").font(.montserrat(.bold, size: 9)).foregroundStyle(Brand.green)
-            }
-        }
-        .padding(.horizontal, 14).padding(.vertical, 18)
-        .frame(width: 160)
-        .background(Brand.surface)
-        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Brand.border, lineWidth: 1.5))
-        .clipShape(RoundedRectangle(cornerRadius: 18))
     }
 
     // MARK: Inspiration
@@ -147,7 +119,7 @@ struct DiscoverView: View {
                     .buttonStyle(.plain)
                 }
             }
-            .padding(.horizontal)
+            .padding(.horizontal, 16)
         }
     }
 }
@@ -225,6 +197,86 @@ private struct DestinationCardView: View {
         let name = (filename as NSString).lastPathComponent.replacingOccurrences(of: ".jpg", with: "")
         guard let url = Bundle.main.url(forResource: name, withExtension: "jpg"), let data = try? Data(contentsOf: url) else { return nil }
         return UIImage(data: data)
+    }
+}
+
+/// Port of discover.html's `.traveler-card` — tapping the avatar/name/
+/// city area opens the full profile (as a sheet, matching the real
+/// app's floating modal rather than a push); the Trips/Countries stats
+/// and the follow button live directly on the card too, per the real
+/// markup (`renderTravelerCard`), not just in the detail modal.
+private struct TravelerCardView: View {
+    let traveler: CommunityTraveler
+    @Bindable var viewModel: DiscoverViewModel
+    @State private var showingDetail = false
+
+    /// Port of renderTravelerCard's `${name.split(' ')[0]} ${(name.split(' ')[1]||'').charAt(0)}.`
+    private var displayName: String {
+        let parts = traveler.name.split(separator: " ")
+        let first = parts.first.map(String.init) ?? traveler.name
+        let lastInitial = parts.count > 1 ? String(parts[1].prefix(1)) : ""
+        return "\(first) \(lastInitial)."
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Button {
+                showingDetail = true
+            } label: {
+                VStack(spacing: 2) {
+                    Text(traveler.avatar)
+                        .font(.blauerNue(.heavy, size: 18))
+                        .frame(width: 52, height: 52)
+                        .background(LinearGradient(colors: CSSGradientParser.hexColors(from: traveler.color), startPoint: .topLeading, endPoint: .bottomTrailing))
+                        .foregroundStyle(.white)
+                        .clipShape(Circle())
+                        .padding(.bottom, 6)
+                    Text(displayName).font(.montserrat(.bold, size: 13)).foregroundStyle(Brand.textPrimary).lineLimit(1)
+                    Text(traveler.city).font(.montserrat(size: 10)).foregroundStyle(Brand.textTertiary).lineLimit(1)
+                }
+            }
+            .buttonStyle(.plain)
+            .padding(.bottom, 10)
+
+            HStack(spacing: 14) {
+                cardStat(value: "\(traveler.trips)", label: "TRIPS")
+                cardStat(value: "\(traveler.countries)", label: "COUNTRIES")
+            }
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity)
+            .overlay(alignment: .top) { Rectangle().fill(Brand.border).frame(height: 1) }
+            .overlay(alignment: .bottom) { Rectangle().fill(Brand.border).frame(height: 1) }
+            .padding(.bottom, 10)
+
+            Button {
+                viewModel.toggleFollow(traveler)
+            } label: {
+                Text(viewModel.isFollowing(traveler) ? "Following" : "Packmate")
+                    .font(.montserrat(.bold, size: 11))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 7)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(viewModel.isFollowing(traveler) ? .white : Brand.green)
+            .background(viewModel.isFollowing(traveler) ? Brand.green : Brand.green.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
+        }
+        .padding(.horizontal, 14).padding(.top, 18).padding(.bottom, 14)
+        .frame(width: 160)
+        .background(Brand.surface)
+        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Brand.border, lineWidth: 1.5))
+        .clipShape(RoundedRectangle(cornerRadius: 18))
+        .sheet(isPresented: $showingDetail) {
+            NavigationStack {
+                TravelerDetailView(traveler: traveler, viewModel: viewModel)
+            }
+        }
+    }
+
+    private func cardStat(value: String, label: String) -> some View {
+        VStack(spacing: 1) {
+            Text(value).font(.montserrat(.bold, size: 14)).foregroundStyle(Brand.textPrimary)
+            Text(label).font(.montserrat(.bold, size: 8)).tracking(0.8).foregroundStyle(Brand.textTertiary)
+        }
     }
 }
 

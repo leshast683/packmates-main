@@ -65,6 +65,20 @@ actor DiscoverRepository {
         return "\(tier.name) \(String(repeating: "⭐", count: tier.stars))"
     }
 
+    /// Ported from _fmtMemberSince — `member_since` comes back from the
+    /// RPC as a raw ISO 8601 timestamp, formatted client-side to "Mon
+    /// YYYY" (never shown raw).
+    static func formatMemberSince(_ iso: String?) -> String {
+        guard let iso else { return "" }
+        let withFractional = ISO8601DateFormatter()
+        withFractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let date = withFractional.date(from: iso) ?? ISO8601DateFormatter().date(from: iso)
+        guard let date else { return "" }
+        let formatter = DateFormatter()
+        formatter.dateFormat = "MMM yyyy"
+        return formatter.string(from: date)
+    }
+
     /// Ported from _capName — real users can type their display name
     /// however they like; Community Traveler cards always show it
     /// capitalized the same consistent way.
@@ -119,7 +133,7 @@ actor DiscoverRepository {
                 gender: row.gender ?? "",
                 color: Self.colorForUser(row.userId),
                 coverDest: Self.coverDestForUser(row.userId),
-                memberSince: row.memberSince ?? "",
+                memberSince: Self.formatMemberSince(row.memberSince),
                 level: Self.levelForTrips(row.tripCount ?? 0),
                 travelStyles: Self.stylesFromActivities(activities),
                 bio: row.bio ?? "",

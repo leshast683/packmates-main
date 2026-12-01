@@ -6,6 +6,7 @@ import SwiftUI
 struct TravelerDetailView: View {
     let traveler: CommunityTraveler
     @Bindable var viewModel: DiscoverViewModel
+    @Environment(\.dismiss) private var dismiss
 
     @State private var coverPhotoURL: String?
     private let pexels = PexelsService()
@@ -24,6 +25,11 @@ struct TravelerDetailView: View {
         return total >= 1000 ? String(format: "%.1fk", Double(total) / 1000) : "\(total)"
     }
 
+    private var bioText: String {
+        if !traveler.bio.isEmpty { return traveler.bio }
+        return traveler.isReal ? "This traveler hasn't added a bio yet." : ""
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
@@ -35,30 +41,32 @@ struct TravelerDetailView: View {
                     HStack(spacing: 6) {
                         Text(displayName).font(.montserrat(.bold, size: 19)).foregroundStyle(Brand.textPrimary)
                         if traveler.isReal {
-                            Text("Verified").font(.montserrat(.bold, size: 10)).foregroundStyle(Brand.green)
+                            Text("✓ Verified Packmates Member").font(.montserrat(.bold, size: 11)).foregroundStyle(Brand.green)
                         }
                     }
 
                     HStack(spacing: 5) {
-                        Image(systemName: "mappin.circle.fill").font(.system(size: 12))
-                        Text(traveler.city).font(.montserrat(size: 12))
+                        Image(systemName: "mappin.circle.fill").font(.system(size: 12)).foregroundStyle(Color(hex: "e74c3c"))
+                        Text(traveler.city).font(.montserrat(size: 12)).foregroundStyle(Brand.textTertiary)
                     }
-                    .foregroundStyle(Brand.textTertiary)
 
-                    if !traveler.memberSince.isEmpty || !traveler.level.isEmpty {
+                    if !traveler.memberSince.isEmpty || !traveler.gender.isEmpty || !traveler.level.isEmpty {
                         HStack(spacing: 14) {
                             if !traveler.memberSince.isEmpty {
-                                Text("Member since \(traveler.memberSince)")
+                                Label("Joined \(traveler.memberSince)", systemImage: "calendar")
+                            }
+                            if !traveler.gender.isEmpty {
+                                Label(traveler.gender.capitalized, systemImage: "person.fill")
                             }
                             if !traveler.level.isEmpty {
-                                Text(traveler.level)
+                                Label(traveler.level, systemImage: "star.fill")
                             }
                         }
                         .font(.montserrat(size: 10)).foregroundStyle(Brand.textTertiary)
                     }
 
-                    if !traveler.bio.isEmpty {
-                        Text(traveler.bio).font(.montserrat(size: 13)).foregroundStyle(Brand.textSecondary)
+                    if !bioText.isEmpty {
+                        Text(bioText).font(.montserrat(size: 13)).foregroundStyle(Brand.textSecondary)
                     }
 
                     statsRow
@@ -92,19 +100,6 @@ struct TravelerDetailView: View {
                         }
                         .padding(.top, 6)
                     }
-
-                    Button {
-                        viewModel.toggleFollow(traveler)
-                    } label: {
-                        Text(viewModel.isFollowing(traveler) ? "Following" : "Packmate")
-                            .font(.montserrat(.bold, size: 14))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 12)
-                    }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(viewModel.isFollowing(traveler) ? Brand.textSecondary : .white)
-                    .background(viewModel.isFollowing(traveler) ? Brand.border : Brand.green, in: RoundedRectangle(cornerRadius: 12))
-                    .padding(.top, 10)
                 }
                 .padding(.horizontal, 22)
                 .padding(.top, 12)
@@ -115,7 +110,7 @@ struct TravelerDetailView: View {
     }
 
     private var header: some View {
-        ZStack {
+        ZStack(alignment: .topTrailing) {
             if let coverPhotoURL, let url = URL(string: coverPhotoURL) {
                 AsyncImage(url: url) { image in
                     image.resizable().scaledToFill()
@@ -126,6 +121,17 @@ struct TravelerDetailView: View {
                 gradient(traveler.color)
             }
             LinearGradient(colors: [.black.opacity(0.1), .black.opacity(0.4)], startPoint: .top, endPoint: .bottom)
+
+            Button {
+                dismiss()
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 32, height: 32)
+                    .background(.black.opacity(0.4), in: Circle())
+            }
+            .padding(14)
         }
         .frame(height: 190)
         .frame(maxWidth: .infinity)
@@ -154,7 +160,28 @@ struct TravelerDetailView: View {
                     .offset(x: -2, y: -2)
             }
             .shadow(color: .black.opacity(0.18), radius: 10, y: 4)
+
             Spacer()
+
+            Button {
+                viewModel.toggleFollow(traveler)
+            } label: {
+                HStack(spacing: 5) {
+                    if !viewModel.isFollowing(traveler) {
+                        Image(systemName: "plus").font(.system(size: 11, weight: .bold))
+                    }
+                    Text(viewModel.isFollowing(traveler) ? "Following" : "Packmate")
+                        .font(.montserrat(.bold, size: 13))
+                }
+                .foregroundStyle(.white)
+                .padding(.horizontal, 18).padding(.vertical, 10)
+                .background(
+                    LinearGradient(colors: [Color(hex: "7cc63e"), Brand.greenDark], startPoint: .leading, endPoint: .trailing),
+                    in: Capsule()
+                )
+            }
+            .buttonStyle(.plain)
+            .padding(.bottom, 6)
         }
         .padding(.horizontal, 22)
         .offset(y: -56)
@@ -163,12 +190,14 @@ struct TravelerDetailView: View {
 
     private var statsRow: some View {
         HStack(spacing: 0) {
-            stat(icon: "circle.grid.cross", label: "TRIPS", value: "\(traveler.trips)")
+            stat(icon: "globe", label: "TRIPS", value: "\(traveler.trips)")
             Divider().frame(height: 36)
-            stat(icon: "globe", label: "COUNTRIES", value: "\(traveler.countries)")
+            stat(icon: "mappin.circle", label: "COUNTRIES", value: "\(traveler.countries)")
             Divider().frame(height: 36)
-            stat(icon: "checkmark.circle", label: "ITEMS PACKED", value: itemsPackedDisplay)
+            stat(icon: "checklist", label: "ITEMS PACKED", value: itemsPackedDisplay)
         }
+        .padding(.vertical, 10)
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Brand.border, lineWidth: 1.5))
     }
 
     private func stat(icon: String, label: String, value: String) -> some View {
