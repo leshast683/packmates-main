@@ -1,6 +1,11 @@
 import SwiftUI
 import MapKit
 
+enum EditingDateField: String, Identifiable {
+    case from, to
+    var id: String { rawValue }
+}
+
 /// Port of newTrip.html's mobile layout (`.nt-*` rules under the
 /// `max-width:640px` media query) — the desktop two-panel form+map layout
 /// doesn't apply here. The map preview (Leaflet on web) is ported with
@@ -8,7 +13,6 @@ import MapKit
 /// destination, matching flyToDestination()'s behavior.
 struct NewTripView: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(TabRouter.self) private var tabRouter
     @State private var viewModel = NewTripViewModel()
     @State private var cameraPosition: MapCameraPosition = .region(
         MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 20, longitude: 10),
@@ -16,6 +20,7 @@ struct NewTripView: View {
     )
     @FocusState private var destinationFocused: Bool
     @FocusState private var airlineFocused: Bool
+    @State private var editingDateField: EditingDateField?
     let onTripCreated: () -> Void
 
     var body: some View {
@@ -82,27 +87,13 @@ struct NewTripView: View {
     // MARK: Header
 
     private var header: some View {
-        HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text("Plan a New Trip").font(.blauerNue(.heavy, size: 20)).foregroundStyle(Brand.textPrimary)
-                Text("Fill in the details and get a smart packing list")
-                    .font(.montserrat(size: 12)).foregroundStyle(Brand.textTertiary)
-            }
-            Spacer()
-            Button {
-                tabRouter.selected = .home
-                dismiss()
-            } label: {
-                HStack(spacing: 5) {
-                    Image(systemName: "chevron.left").font(.system(size: 11, weight: .bold))
-                    Text("Back").font(.montserrat(.bold, size: 12.5))
-                }
-                .foregroundStyle(Brand.textSecondary)
-                .padding(.horizontal, 14).padding(.vertical, 8)
-                .background(Brand.surface, in: RoundedRectangle(cornerRadius: 10))
-                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Brand.border, lineWidth: 1.5))
-            }
+        VStack(alignment: .center, spacing: 3) {
+            Text("Plan a New Trip").font(.blauerNue(.heavy, size: 20)).foregroundStyle(Brand.textPrimary)
+            Text("Fill in the details and get a smart packing list")
+                .font(.montserrat(size: 12)).foregroundStyle(Brand.textTertiary)
+                .multilineTextAlignment(.center)
         }
+        .frame(maxWidth: .infinity)
     }
 
     // MARK: Trip Name
@@ -294,11 +285,35 @@ struct NewTripView: View {
 
     private var datesSection: some View {
         HStack(spacing: 12) {
-            dateField(title: "Departure", date: $viewModel.fromDate)
-            dateField(title: "Return", date: $viewModel.toDate)
+            dateField(title: "Departure", date: $viewModel.fromDate, field: .from)
+            dateField(title: "Return", date: $viewModel.toDate, field: .to)
         }
         .onChange(of: viewModel.fromDate) { viewModel.datesChanged() }
         .onChange(of: viewModel.toDate) { viewModel.datesChanged() }
+        .sheet(item: $editingDateField) { field in
+            dateEditorSheet(for: field)
+        }
+    }
+
+    private func dateEditorSheet(for field: EditingDateField) -> some View {
+        NavigationStack {
+            DatePicker(
+                "",
+                selection: field == .from ? $viewModel.fromDate : $viewModel.toDate,
+                displayedComponents: .date
+            )
+            .datePickerStyle(.graphical)
+            .labelsHidden()
+            .padding()
+            .navigationTitle(field == .from ? "Departure" : "Return")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { editingDateField = nil }
+                }
+            }
+        }
+        .presentationDetents([.medium])
     }
 
     private static let dateFieldFormatter: DateFormatter = {
@@ -307,11 +322,18 @@ struct NewTripView: View {
         return f
     }()
 
-    private func dateField(title: String, date: Binding<Date>) -> some View {
+    /// A nearly-invisible DatePicker overlaid on a custom-styled field (an
+    /// earlier approach here) doesn't reliably forward taps — iOS only
+    /// treats the compact DatePicker's own small rendered label as its hit
+    /// area, not the full frame given to it. A Button opening a sheet with
+    /// a real graphical DatePicker is unambiguous instead.
+    private func dateField(title: String, date: Binding<Date>, field: EditingDateField) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title.uppercased())
                 .font(.montserrat(.bold, size: 9)).tracking(1.4).foregroundStyle(Brand.textTertiary)
-            ZStack {
+            Button {
+                editingDateField = field
+            } label: {
                 Text(Self.dateFieldFormatter.string(from: date.wrappedValue))
                     .font(.montserrat(size: 13))
                     .foregroundStyle(Brand.textPrimary)
@@ -319,13 +341,8 @@ struct NewTripView: View {
                     .padding(.horizontal, 14).padding(.vertical, 12)
                     .background(Brand.surface, in: RoundedRectangle(cornerRadius: 12))
                     .overlay(RoundedRectangle(cornerRadius: 12).stroke(Brand.border, lineWidth: 1.5))
-                DatePicker("", selection: date, displayedComponents: .date)
-                    .labelsHidden()
-                    .datePickerStyle(.compact)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .blendMode(.destinationOver)
-                    .opacity(0.02)
             }
+            .buttonStyle(.plain)
         }
         .frame(maxWidth: .infinity)
     }
@@ -361,10 +378,17 @@ struct NewTripView: View {
 
     // MARK: Activities
 
+    /// "Cold" is intentionally hidden here — the other weather tags
+    /// (rain/snow/wind/heat) read as actionable packing hints, but "cold"
+    /// reads as redundant noise next to them.
+    private var displayedWeatherTags: [String] {
+        viewModel.weatherTags.filter { $0 != "cold" }
+    }
+
     private var activitiesSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             label("Trip Type & Activities")
-            if viewModel.isLoadingWeather || !viewModel.weatherTags.isEmpty {
+            if viewModel.isLoadingWeather || !displayedWeatherTags.isEmpty {
                 weatherTagsRow
             }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 5), spacing: 6) {
@@ -380,7 +404,7 @@ struct NewTripView: View {
             if viewModel.isLoadingWeather {
                 ProgressView().scaleEffect(0.7)
             } else {
-                ForEach(viewModel.weatherTags, id: \.self) { tag in
+                ForEach(displayedWeatherTags, id: \.self) { tag in
                     Text(tag.capitalized)
                         .font(.montserrat(.bold, size: 10))
                         .foregroundStyle(Brand.tealA)
@@ -464,45 +488,29 @@ struct NewTripView: View {
     // MARK: Actions
 
     private var actionsSection: some View {
-        HStack(spacing: 12) {
-            Button {
-                tabRouter.selected = .home
-                dismiss()
-            } label: {
-                Text("Cancel")
-                    .font(.montserrat(.medium, size: 13))
-                    .foregroundStyle(Brand.textSecondary)
-                    .frame(height: 44)
-                    .padding(.horizontal, 22)
-                    .background(Brand.surface, in: RoundedRectangle(cornerRadius: 12))
-                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Brand.border, lineWidth: 1.5))
-            }
-            .buttonStyle(.plain)
-
-            Button {
-                Task {
-                    if await viewModel.save() {
-                        onTripCreated()
-                        dismiss()
-                    }
+        Button {
+            Task {
+                if await viewModel.save() {
+                    onTripCreated()
+                    dismiss()
                 }
-            } label: {
-                HStack(spacing: 7) {
-                    if viewModel.isSaving {
-                        ProgressView().tint(.white)
-                    } else {
-                        Image(systemName: "checkmark").font(.system(size: 12, weight: .bold))
-                        Text("Create Trip").font(.montserrat(.bold, size: 13))
-                    }
-                }
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity)
-                .frame(height: 44)
-                .background(isDisabled ? Brand.border : Brand.green, in: RoundedRectangle(cornerRadius: 12))
             }
-            .buttonStyle(.plain)
-            .disabled(isDisabled)
+        } label: {
+            HStack(spacing: 7) {
+                if viewModel.isSaving {
+                    ProgressView().tint(.white)
+                } else {
+                    Image(systemName: "checkmark").font(.system(size: 12, weight: .bold))
+                    Text("Create Trip").font(.montserrat(.bold, size: 13))
+                }
+            }
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity)
+            .frame(height: 44)
+            .background(isDisabled ? Brand.border : Brand.green, in: RoundedRectangle(cornerRadius: 12))
         }
+        .buttonStyle(.plain)
+        .disabled(isDisabled)
         .padding(.top, 10)
         .overlay(alignment: .top) { Rectangle().fill(Brand.border).frame(height: 1) }
     }
