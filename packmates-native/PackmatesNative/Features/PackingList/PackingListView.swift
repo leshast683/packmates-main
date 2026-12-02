@@ -1,8 +1,29 @@
 import SwiftUI
 import UIKit
 
+/// Port of packing-list.html's mobile layout (`.pl-*` rules under the
+/// `max-width:640px`/`768px` media queries) — the desktop progress bar
+/// (`.pl-progress-wrap`) is `display:none` below 768px, replaced by
+/// PackingStatsBar's Packed/Total/Remaining row, which is what this
+/// screen uses too.
 struct PackingListView: View {
+    @Environment(\.dismiss) private var dismiss
     @State private var viewModel: PackingListViewModel
+    @State private var searchText = ""
+    @State private var filter: Filter = .all
+    @State private var showingAddItem = false
+    @State private var showingShare = false
+
+    enum Filter: String, CaseIterable {
+        case all, notPacked, packed
+        var title: String {
+            switch self {
+            case .all: "All"
+            case .notPacked: "To Pack"
+            case .packed: "Packed ✓"
+            }
+        }
+    }
 
     init(trip: Trip) {
         _viewModel = State(initialValue: PackingListViewModel(trip: trip))
@@ -13,11 +34,11 @@ struct PackingListView: View {
             if viewModel.isLoading {
                 ProgressView()
             } else {
-                list
+                content
             }
         }
-        .navigationTitle(viewModel.trip.destination)
-        .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 90) }
+        .background(Brand.bg)
+        .toolbar(.hidden, for: .navigationBar)
         .task { await viewModel.load() }
         .task {
             if let userId = try? await supabase.auth.session.user.id {
@@ -25,87 +46,255 @@ struct PackingListView: View {
             }
         }
         .onDisappear { viewModel.stopCollaboration() }
+        .sheet(isPresented: $showingAddItem) { addItemSheet }
+        .sheet(isPresented: $showingShare) { shareSheet }
     }
 
-    private var list: some View {
-        List {
-            if viewModel.totalCount > 0 {
-                Section {
-                    PackingStatsBar(packed: viewModel.packedCount, total: viewModel.totalCount)
-                        .listRowInsets(EdgeInsets())
-                        .listRowBackground(Color.clear)
-                }
-            }
+    // MARK: Content
 
-            if !viewModel.collab.othersPresent.isEmpty {
-                Section {
-                    Label(collabLabel, systemImage: "person.2.fill")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+    private var content: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                header
+                PackingStatsBar(packed: viewModel.packedCount, total: viewModel.totalCount)
+                if !viewModel.collab.othersPresent.isEmpty {
+                    collabRow
                 }
+                filtersAndSearch
+                categorySections
+                emptyStateIfNeeded
+                finishBar
             }
+            .padding(.horizontal, 16)
+            .padding(.top, 16)
+            .padding(.bottom, 110)
+        }
+    }
 
-            ForEach(viewModel.itemsByCategory, id: \.category) { group in
-                Section(group.category.rawValue) {
-                    ForEach(group.items) { item in
-                        itemRow(item)
+    // MARK: Header
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                Text("Packing List").font(.blauerNue(.heavy, size: 19)).foregroundStyle(Brand.textPrimary)
+                Button { showingShare = true } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: "person.2.fill").font(.system(size: 9))
+                        Text("Share").font(.montserrat(.bold, size: 11))
                     }
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 11).padding(.vertical, 6)
+                    .background(
+                        LinearGradient(colors: [Color(hex: "7cc63e"), Brand.green], startPoint: .leading, endPoint: .trailing),
+                        in: Capsule()
+                    )
                 }
+                Spacer()
             }
+            Text(headerSubtitle)
+                .font(.montserrat(size: 11)).foregroundStyle(Brand.textTertiary)
 
-            Section("Add Item") {
-                Picker("Category", selection: $viewModel.newCustomItemCategory) {
-                    ForEach(PackingCategory.allCases, id: \.self) { category in
-                        Text(category.rawValue).tag(category)
+            HStack(spacing: 10) {
+                Button { dismiss() } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "chevron.left").font(.system(size: 10, weight: .bold))
+                        Text("Back to Trip").font(.montserrat(.bold, size: 12))
                     }
+                    .foregroundStyle(Brand.textSecondary)
+                    .padding(.horizontal, 14).padding(.vertical, 9)
+                    .background(Brand.surface, in: RoundedRectangle(cornerRadius: 10))
+                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(Brand.border, lineWidth: 1.5))
                 }
-                HStack {
-                    TextField("Item name", text: $viewModel.newCustomItemName)
-                    Button("Add") { viewModel.addCustomItem() }
-                        .disabled(viewModel.newCustomItemName.trimmingCharacters(in: .whitespaces).isEmpty)
+                .buttonStyle(.plain)
+
+                Spacer()
+
+                Button {
+                    showingAddItem = true
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "plus").font(.system(size: 11, weight: .bold))
+                        Text("Add Item").font(.montserrat(.bold, size: 12))
+                    }
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 16).padding(.vertical, 9)
+                    .background(Brand.green, in: RoundedRectangle(cornerRadius: 10))
                 }
+                .buttonStyle(.plain)
             }
         }
+    }
+
+    private var headerSubtitle: String {
+        guard viewModel.totalCount > 0 else { return "Loading…" }
+        let pct = Int((Double(viewModel.packedCount) / Double(viewModel.totalCount) * 100).rounded())
+        return "\(viewModel.packedCount) of \(viewModel.totalCount) packed · \(pct)%"
+    }
+
+    private var collabRow: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "person.2.fill").font(.system(size: 11)).foregroundStyle(Brand.tealA)
+            Text(collabLabel).font(.montserrat(size: 12)).foregroundStyle(Brand.tealA)
+            Spacer()
+            Circle().fill(Brand.tealA).frame(width: 7, height: 7)
+        }
+        .padding(.horizontal, 14).padding(.vertical, 8)
+        .background(Brand.tealA.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
+        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Brand.tealA.opacity(0.3), lineWidth: 1))
     }
 
     private var collabLabel: String {
         let others = viewModel.collab.othersPresent
-        if others.count == 1 {
-            return "\(others[0].name) is also packing"
-        }
+        if others.count == 1 { return "\(others[0].name) is also packing" }
         return "\(others.count) others are also packing"
     }
 
+    // MARK: Filters + search
+
+    private var filtersAndSearch: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 2) {
+                ForEach(Filter.allCases, id: \.self) { f in
+                    Button {
+                        filter = f
+                    } label: {
+                        Text(f.title)
+                            .font(.montserrat(.bold, size: 12))
+                            .foregroundStyle(filter == f ? .white : Brand.textTertiary)
+                            .padding(.horizontal, 14).padding(.vertical, 7)
+                            .background(filter == f ? Brand.tealA : .clear, in: RoundedRectangle(cornerRadius: 8))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(3)
+            .background(Brand.surface, in: RoundedRectangle(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Brand.border, lineWidth: 1.5))
+
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass").font(.system(size: 13)).foregroundStyle(Brand.textTertiary)
+                TextField("Search items…", text: $searchText).font(.montserrat(size: 13))
+            }
+            .padding(.horizontal, 12).padding(.vertical, 10)
+            .background(Brand.surface, in: RoundedRectangle(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Brand.border, lineWidth: 1.5))
+        }
+    }
+
+    // MARK: Category sections
+
+    private func filteredItems(_ items: [PackingListViewModel.DisplayItem]) -> [PackingListViewModel.DisplayItem] {
+        items.filter { item in
+            switch filter {
+            case .all: break
+            case .notPacked: if item.packed { return false }
+            case .packed: if !item.packed { return false }
+            }
+            guard !searchText.trimmingCharacters(in: .whitespaces).isEmpty else { return true }
+            return item.name.localizedCaseInsensitiveContains(searchText)
+        }
+    }
+
+    private var categorySections: some View {
+        VStack(spacing: 10) {
+            ForEach(viewModel.itemsByCategory, id: \.category) { group in
+                let items = filteredItems(group.items)
+                if !items.isEmpty {
+                    categoryCard(category: group.category, items: items)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func categoryCard(category: PackingCategory, items: [PackingListViewModel.DisplayItem]) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 8) {
+                Text(category.rawValue.uppercased())
+                    .font(.montserrat(.bold, size: 10.5)).tracking(1.2).foregroundStyle(Brand.textSecondary)
+                Spacer()
+                Text("\(items.count)")
+                    .font(.montserrat(.bold, size: 9.5)).foregroundStyle(Brand.textTertiary)
+                    .padding(.horizontal, 7).padding(.vertical, 1.5)
+                    .background(Brand.surface, in: RoundedRectangle(cornerRadius: 5))
+                    .overlay(RoundedRectangle(cornerRadius: 5).stroke(Brand.border, lineWidth: 1))
+            }
+            .padding(.horizontal, 14).padding(.vertical, 11)
+            .background(Brand.bg)
+            .overlay(alignment: .bottom) { Rectangle().fill(Brand.border).frame(height: 1) }
+
+            VStack(spacing: 2) {
+                ForEach(items) { item in
+                    itemRow(item)
+                }
+            }
+            .padding(6)
+        }
+        .background(Brand.surface, in: RoundedRectangle(cornerRadius: 14))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Brand.border, lineWidth: 1.5))
+        .clipShape(RoundedRectangle(cornerRadius: 14))
+    }
+
     private func itemRow(_ item: PackingListViewModel.DisplayItem) -> some View {
-        HStack {
-            Button {
-                viewModel.togglePacked(item)
-            } label: {
-                Image(systemName: item.packed ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(item.packed ? Color.accentColor : .secondary)
+        HStack(spacing: 12) {
+            Button { viewModel.togglePacked(item) } label: {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 6)
+                        .fill(item.packed ? Brand.green : Brand.surface)
+                        .frame(width: 20, height: 20)
+                        .overlay(RoundedRectangle(cornerRadius: 6).stroke(item.packed ? Brand.green : Brand.border, lineWidth: 2))
+                    if item.packed {
+                        Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)).foregroundStyle(.white)
+                    }
+                }
             }
             .buttonStyle(.plain)
 
-            iconView(for: item)
-                .frame(width: 28, height: 28)
+            Button { viewModel.togglePacked(item) } label: {
+                iconView(for: item)
+                    .frame(width: 34, height: 34)
+                    .padding(8)
+                    .background(Brand.bg, in: RoundedRectangle(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Brand.border, lineWidth: 1))
+            }
+            .buttonStyle(.plain)
 
-            Text(item.name)
-                .strikethrough(item.packed)
-                .foregroundStyle(item.packed ? .secondary : .primary)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(item.name)
+                    .font(.montserrat(.medium, size: 13.5))
+                    .foregroundStyle(item.packed ? Brand.textTertiary : Brand.textPrimary)
+                    .strikethrough(item.packed)
+                    .lineLimit(1)
+                HStack(spacing: 6) {
+                    Text("Qty \(item.qty)").font(.montserrat(size: 10.5)).foregroundStyle(Brand.textTertiary)
+                    Text(item.packed ? "PACKED" : "TO PACK")
+                        .font(.montserrat(.bold, size: 8.5)).tracking(0.3)
+                        .foregroundStyle(item.packed ? Brand.greenDark : Color(hex: "b45309"))
+                        .padding(.horizontal, 6).padding(.vertical, 1.5)
+                        .background(
+                            (item.packed ? Brand.green : Color(hex: "f59e0b")).opacity(0.12),
+                            in: RoundedRectangle(cornerRadius: 5)
+                        )
+                }
+            }
 
             Spacer()
 
-            Stepper("\(item.qty)", onIncrement: { viewModel.incrementQty(item) }, onDecrement: { viewModel.decrementQty(item) })
-                .labelsHidden()
-                .fixedSize()
-            Text("\(item.qty)")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            HStack(spacing: 10) {
+                Button { viewModel.decrementQty(item) } label: {
+                    Image(systemName: "minus").font(.system(size: 10, weight: .bold)).foregroundStyle(Brand.textSecondary)
+                }
+                Button { viewModel.incrementQty(item) } label: {
+                    Image(systemName: "plus").font(.system(size: 10, weight: .bold)).foregroundStyle(Brand.textSecondary)
+                }
+            }
+            .buttonStyle(.plain)
         }
+        .padding(.horizontal, 8).padding(.vertical, 8)
+        .opacity(item.packed ? 0.6 : 1)
+        .contentShape(Rectangle())
         .swipeActions {
-            Button(role: .destructive) {
-                viewModel.dismiss(item)
-            } label: {
+            Button(role: .destructive) { viewModel.dismiss(item) } label: {
                 Label("Remove", systemImage: "trash")
             }
         }
@@ -119,7 +308,134 @@ struct PackingListView: View {
         if let assetName, let uiImage = UIImage(named: assetName) {
             Image(uiImage: uiImage).resizable().scaledToFit()
         } else {
-            Image(systemName: "bag.fill").foregroundStyle(.secondary)
+            Image(systemName: "bag.fill").foregroundStyle(Brand.textTertiary)
         }
+    }
+
+    @ViewBuilder private var emptyStateIfNeeded: some View {
+        if viewModel.totalCount == 0 {
+            VStack(spacing: 10) {
+                Text("🧳").font(.system(size: 40))
+                Text("Nothing to pack yet").font(.montserrat(.bold, size: 15)).foregroundStyle(Brand.textPrimary)
+                Text("Add an item or pick some activities for this trip to get suggestions.")
+                    .font(.montserrat(size: 12)).foregroundStyle(Brand.textTertiary)
+                    .multilineTextAlignment(.center)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 50)
+            .background(
+                RoundedRectangle(cornerRadius: 18)
+                    .strokeBorder(Brand.border, style: StrokeStyle(lineWidth: 2, dash: [6, 6]))
+            )
+        }
+    }
+
+    // MARK: Finish bar
+
+    private var finishBar: some View {
+        HStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(viewModel.isFinished ? "Packing finished" : "Ready to finish?")
+                    .font(.blauerNue(.heavy, size: 13.5)).foregroundStyle(Brand.textPrimary)
+                Text(viewModel.isFinished ? "Tap to reopen and keep editing" : "Lock in your progress — you can edit again anytime")
+                    .font(.montserrat(size: 10.5)).foregroundStyle(Brand.textTertiary)
+                    .lineLimit(2)
+            }
+            Spacer()
+            Button { viewModel.toggleFinished() } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "checkmark").font(.system(size: 12, weight: .bold))
+                    Text(viewModel.isFinished ? "Reopen" : "Finish Packing").font(.montserrat(.bold, size: 12))
+                }
+                .foregroundStyle(viewModel.isFinished ? Brand.textSecondary : .white)
+                .padding(.horizontal, 16).padding(.vertical, 11)
+                .background(
+                    viewModel.isFinished ? AnyShapeStyle(Brand.surface) : AnyShapeStyle(LinearGradient(colors: [Color(hex: "7cc63e"), Brand.green], startPoint: .leading, endPoint: .trailing)),
+                    in: RoundedRectangle(cornerRadius: 12)
+                )
+                .overlay {
+                    if viewModel.isFinished {
+                        RoundedRectangle(cornerRadius: 12).stroke(Brand.border, lineWidth: 1.5)
+                    }
+                }
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 16).padding(.vertical, 14)
+        .background(Brand.surface, in: RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Brand.border, lineWidth: 1.5))
+    }
+
+    // MARK: Add Item sheet
+
+    private var addItemSheet: some View {
+        NavigationStack {
+            Form {
+                Section("Item") {
+                    TextField("e.g. Sneakers", text: $viewModel.newCustomItemName)
+                    Picker("Category", selection: $viewModel.newCustomItemCategory) {
+                        ForEach(PackingCategory.allCases, id: \.self) { category in
+                            Text(category.rawValue).tag(category)
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Add Item")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { showingAddItem = false }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Add") {
+                        viewModel.addCustomItem()
+                        showingAddItem = false
+                    }
+                    .disabled(viewModel.newCustomItemName.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+            }
+        }
+        .presentationDetents([.medium])
+    }
+
+    // MARK: Share sheet
+
+    private var inviteCode: String {
+        viewModel.trip.inviteCode ?? "—"
+    }
+
+    private var shareSheet: some View {
+        NavigationStack {
+            VStack(spacing: 18) {
+                Image(systemName: "person.2.fill").font(.system(size: 30)).foregroundStyle(Brand.green)
+                Text("Share this code with your travel companions. Anyone with it can join and pack together in real time.")
+                    .font(.montserrat(size: 13)).foregroundStyle(Brand.textSecondary)
+                    .multilineTextAlignment(.center)
+                Text(inviteCode)
+                    .font(.montserrat(.bold, size: 22)).tracking(2)
+                    .foregroundStyle(Brand.textPrimary)
+                    .padding(.vertical, 14).frame(maxWidth: .infinity)
+                    .background(Brand.bg, in: RoundedRectangle(cornerRadius: 12))
+                ShareLink(item: "Join my packing list on Packmates AI — invite code: \(inviteCode)") {
+                    HStack(spacing: 7) {
+                        Image(systemName: "square.and.arrow.up")
+                        Text("Share via…").font(.montserrat(.bold, size: 13))
+                    }
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity).padding(.vertical, 13)
+                    .background(Brand.green, in: RoundedRectangle(cornerRadius: 12))
+                }
+                Spacer()
+            }
+            .padding(24)
+            .navigationTitle("Share Packing List")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Close") { showingShare = false }
+                }
+            }
+        }
+        .presentationDetents([.medium])
     }
 }

@@ -22,6 +22,7 @@ final class PackingListViewModel {
     var errorMessage: String?
     var newCustomItemName = ""
     var newCustomItemCategory: PackingCategory = .clothing
+    private(set) var isFinished = false
 
     private var itemState: [String: ItemState] = [:]
     private var dismissed: Set<String> = []
@@ -52,6 +53,7 @@ final class PackingListViewModel {
             itemState = state.itemState
             dismissed = state.dismissed
             customItems = state.customItems
+            isFinished = state.finished
             let profile = await profileRow
             userGender = profile?.gender ?? ""
 
@@ -176,9 +178,14 @@ final class PackingListViewModel {
         save()
     }
 
+    func toggleFinished() {
+        isFinished.toggle()
+        save()
+    }
+
     private func save() {
         guard let userId else { return }
-        let state = PackingState(itemState: itemState, dismissed: dismissed, customItems: customItems, finished: false)
+        let state = PackingState(itemState: itemState, dismissed: dismissed, customItems: customItems, finished: isFinished)
         Task { await packingStateRepository.save(tripId: trip.id, userId: userId, state: state) }
     }
 }
