@@ -336,7 +336,21 @@
     .faq-q svg { width:13px; height:13px; stroke:var(--text-3); fill:none; stroke-width:2.2; stroke-linecap:round; flex-shrink:0; transition:transform .2s; }
     .faq-item.open .faq-q svg { transform:rotate(180deg); }
     .faq-a { font-size:.78rem; color:var(--text-2); line-height:1.65; max-height:0; overflow:hidden; transition:max-height .3s ease,padding .3s; }
-    .faq-item.open .faq-a { max-height:200px; padding-bottom:12px; }
+    .faq-item.open .faq-a { max-height:240px; padding-bottom:12px; }
+    .cs-open-btn { display:block; margin-top:10px; padding:8px 16px; background:var(--green); color:#fff; border:none; border-radius:9px; font-family:'Montserrat',sans-serif; font-size:.76rem; font-weight:700; cursor:pointer; transition:background .18s,transform .18s; }
+    .cs-open-btn:hover { background:var(--green-dark,#4c7d26); transform:translateY(-1px); }
+
+    /* Contact Support modal */
+    .cs-modal { max-width:400px; text-align:left; }
+    .cs-modal h2, .cs-modal > p { text-align:center; }
+    .cs-label { display:block; font-size:.74rem; font-weight:700; color:var(--text-2); margin:14px 0 6px; }
+    .cs-input { width:100%; box-sizing:border-box; background:var(--bg); border:1.5px solid var(--border); border-radius:9px; padding:10px 12px; font-family:inherit; font-size:.82rem; color:var(--text-1); outline:none; transition:border-color .15s; }
+    .cs-input:focus { border-color:var(--teal-a,#0c7a7a); }
+    .cs-textarea { resize:vertical; min-height:84px; }
+    .cs-error { margin-top:10px; font-size:.76rem; color:#c0392b; text-align:center; }
+    .btn-confirm-send { flex:1; background:var(--green); color:#fff; border:none; border-radius:10px; padding:11px; font-family:'Montserrat',sans-serif; font-size:.78rem; font-weight:700; cursor:pointer; transition:background .18s; }
+    .btn-confirm-send:hover { background:var(--green-dark,#4c7d26); }
+    .btn-confirm-send:disabled { opacity:.6; cursor:default; }
 
     /* Recent trips */
     .recent-list-item { display:flex; align-items:center; gap:12px; padding:12px 18px; border-bottom:1px solid var(--border); transition:background .15s; cursor:pointer; }
@@ -860,7 +874,7 @@
               <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)"><span data-i18n="profile.faq.q1">How do I create a packing list?</span><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button><div class="faq-a" data-i18n="profile.faq.a1">Head to the Dashboard and tap "New Trip". Give it a destination, set your travel dates and activities, then your smart packing list is generated automatically.</div></div>
               <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)"><span data-i18n="profile.faq.q2">Can I share lists with others?</span><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button><div class="faq-a" data-i18n="profile.faq.a2">Yes! Open any trip, tap the share icon, and send an invite link. Collaborators can view and check off items in real time.</div></div>
               <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)"><span data-i18n="profile.faq.q3">I forgot my password. What do I do?</span><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button><div class="faq-a" data-i18n="profile.faq.a3">On the login screen tap "Forgot password?" and enter your email. We'll send a reset link. Check your spam folder if it doesn't arrive.</div></div>
-              <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)"><span data-i18n="profile.faq.q4">How do I contact support?</span><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button><div class="faq-a" data-i18n="profile.faq.a4">Email us at support@packmates.app. We typically respond within 24 hours on business days.</div></div>
+              <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)"><span data-i18n="profile.faq.q4">How do I contact support?</span><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button><div class="faq-a"><span data-i18n="profile.faq.a4">Send us a message and we'll get back to you, typically within 24 hours on business days.</span><button type="button" class="cs-open-btn" onclick="openContactSupportModal()" data-i18n="profile.support.openBtn">Contact Support</button></div></div>
             </div>
           </div>
 
@@ -992,6 +1006,27 @@
         <button class="btn-cancel" onclick="closeLogoutModal()" data-i18n="profile.logoutModal.stay">Stay</button>
         <button class="btn-confirm-logout" onclick="confirmLogout()" data-i18n="profile.logoutModal.confirm">Sign Out</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Contact Support modal -->
+  <div class="modal-overlay" id="contact-support-modal">
+    <div class="modal cs-modal">
+      <h2 data-i18n="profile.support.modalTitle">Contact Support</h2>
+      <p data-i18n="profile.support.modalDesc">Tell us what's going on and we'll get back to you, typically within 24 hours.</p>
+      <form id="contactSupportForm" onsubmit="submitContactSupport(event)">
+        <label class="cs-label" for="csName" data-i18n="profile.support.nameLabel">Name</label>
+        <input type="text" id="csName" class="cs-input" required maxlength="120" data-i18n-attr="placeholder:profile.support.namePlaceholder" placeholder="Your name">
+        <label class="cs-label" for="csEmail" data-i18n="profile.support.emailLabel">Email</label>
+        <input type="email" id="csEmail" class="cs-input" required maxlength="254" data-i18n-attr="placeholder:profile.support.emailPlaceholder" placeholder="you@example.com">
+        <label class="cs-label" for="csMessage" data-i18n="profile.support.messageLabel">Describe the issue</label>
+        <textarea id="csMessage" class="cs-input cs-textarea" required maxlength="4000" rows="4" data-i18n-attr="placeholder:profile.support.messagePlaceholder" placeholder="What's happening?"></textarea>
+        <div class="cs-error" id="csError" style="display:none"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" onclick="closeContactSupportModal()" data-i18n="profile.support.cancel">Cancel</button>
+          <button type="submit" class="btn-confirm-send" id="csSendBtn" data-i18n="profile.support.send">Send</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1176,6 +1211,13 @@
         img.src = iconSrc;
       }
     }
+    /* Exposed so the native-app tab shell (lib/app-shell.js) can refresh
+       this the instant a badge tier changes on another tab (packing-
+       list.js, after checkBadgeLevelUp()) without reloading this page -
+       see app-shell.js's broadcast() for why a plain page visit alone
+       isn't enough there: the shell keeps every tab's iframe alive and
+       never re-runs its script just from switching back to it. */
+    window.loadStreakAndLevel = loadStreakAndLevel;
 
     function loadTravelStyle() {
       const trips = getAllTrips();
@@ -1584,6 +1626,53 @@
 
     function openLogoutModal()  { document.getElementById('logout-modal').classList.add('active'); }
     function closeLogoutModal() { document.getElementById('logout-modal').classList.remove('active'); }
+
+    function openContactSupportModal() {
+      const session = Auth.getSession();
+      document.getElementById('csName').value = session?.name || '';
+      document.getElementById('csEmail').value = session?.email || '';
+      document.getElementById('csMessage').value = '';
+      document.getElementById('csError').style.display = 'none';
+      document.getElementById('contact-support-modal').classList.add('active');
+    }
+    function closeContactSupportModal() { document.getElementById('contact-support-modal').classList.remove('active'); }
+
+    async function submitContactSupport(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('csError');
+      const btn   = document.getElementById('csSendBtn');
+      errEl.style.display = 'none';
+      const name    = document.getElementById('csName').value.trim();
+      const email   = document.getElementById('csEmail').value.trim();
+      const message = document.getElementById('csMessage').value.trim();
+      if (!name || !email || !message) {
+        errEl.textContent = tr('profile.support.missingFields');
+        errEl.style.display = 'block';
+        return;
+      }
+
+      btn.disabled = true;
+      const originalLabel = btn.textContent;
+      btn.textContent = tr('profile.support.sending');
+      try {
+        const token = await Auth.getTokenAsync();
+        const res = await fetch('/api/contact-support', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ name, email, message }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data?.error || tr('profile.support.sendError'));
+        closeContactSupportModal();
+        showToast(tr('profile.support.sent'));
+      } catch (err) {
+        errEl.textContent = (err && err.message) || tr('profile.support.sendError');
+        errEl.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalLabel;
+      }
+    }
 
     /* Packmates shown here are two different things stitched together:
        (1) real people you've actually shared a trip with (see
