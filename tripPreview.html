@@ -1211,7 +1211,12 @@
         const fromDate    = tripData.fromDate    || '';
         const toDate      = tripData.toDate      || '';
         const travelers   = tripData.travelers   || 2;
-        const userGender  = (() => { try { return (Auth?.getSession?.()?.gender) || JSON.parse(localStorage.getItem('pm_session') || 'null')?.gender || 'nonbinary'; } catch { return 'nonbinary'; } })();
+        /* Which items are suggested (and so the total item count) must be
+           the same for every member of a shared trip, not vary by whoever
+           happens to be looking - see the matching LIST_GENDER comment in
+           packing-list.js. 'nonbinary' is lib/packing-items.js's existing
+           widest default. */
+        const LIST_GENDER = 'nonbinary';
 
         /* Same per-trip pack state packing-list.html reads/writes — this
            used to read from global (not trip-scoped!) 'packingDismissed'/
@@ -1229,7 +1234,7 @@
             /* totalSuggested lets other pages (dashboard widget,
                notifications) show accurate packing progress without
                needing the full suggestion engine loaded themselves. */
-            const totalSuggested = getSuggestedItemKeys({ profile, userGender, dismissed, customItems }).length;
+            const totalSuggested = getSuggestedItemKeys({ profile, userGender: LIST_GENDER, dismissed, customItems }).length;
             const state = { itemState, dismissed: [...dismissed], customItems, totalSuggested };
             localStorage.setItem(_PACK_KEY, JSON.stringify(state));
             if (typeof DB !== 'undefined') DB.savePackState(tripData.id, state);
@@ -1630,7 +1635,7 @@
         // — this is what was missing before, causing this panel to show a
         // different item set than the real packing list for the same trip.
         function getSuggestedItems() {
-            return getSuggestedItemKeys({ profile, userGender, dismissed, customItems }).map(key => {
+            return getSuggestedItemKeys({ profile, userGender: LIST_GENDER, dismissed, customItems }).map(key => {
                 const [cat, name] = key.split('::');
                 return { cat, name, key };
             });
@@ -1660,7 +1665,7 @@
                 body.appendChild(b);
             }
 
-            const suggestedKeys = new Set(getSuggestedItemKeys({ profile, userGender, dismissed, customItems }));
+            const suggestedKeys = new Set(getSuggestedItemKeys({ profile, userGender: LIST_GENDER, dismissed, customItems }));
 
             // Render each category — only suggested + not dismissed items
             Object.entries(ITEM_DB).forEach(([cat, dbItems]) => {

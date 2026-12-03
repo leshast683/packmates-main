@@ -13,6 +13,21 @@ function defaultQty() {
     return Math.max(1, Math.min(100, parseInt(tripData.travelers) || 1));
 }
 const userGender  = (() => { try { return (Auth?.getSession?.()?.gender) || JSON.parse(localStorage.getItem('pm_session') || 'null')?.gender || 'nonbinary'; } catch { return 'nonbinary'; } })();
+/* Which items are SUGGESTED (and so the total item count) must be the
+   same for every member looking at a shared trip's packing list - a
+   trip shared between a traveler whose profile gender is set to male
+   and one left on the nonbinary/unset default were seeing a different
+   total count (one missing an entire category of gendered items:
+   makeup, dresses, feminine hygiene products, etc.) for what's supposed
+   to be "the same list, together". userGender above still personalizes
+   which ICON/gender badge an individual item shows (buildItemRow below)
+   - only the SUGGESTED SET must stop depending on whoever's currently
+   viewing it. 'nonbinary' is lib/packing-items.js's existing widest
+   default (every suggest() rule only ever excludes on g === 'male' or
+   g !== <the other gender>, never on g === 'nonbinary'), so fixing it as
+   a constant here - instead of each viewer's own profile gender - makes
+   the suggested set identical for every viewer of this trip. */
+const LIST_GENDER = 'nonbinary';
 /* "Could this item EVER be suggested" check (renderList()'s pre-filter
    below, and getItemGender() further down) - a single "every flag true"
    synthetic profile (_ALL_P) seemed like a reasonable stand-in for "any
@@ -167,7 +182,7 @@ if (profile.cruise)          profileBadges.push(_act('activity_cruise.png',     
 // ALWAYS_SUGGEST_CATS provided by lib/packing-items.js
 
 function getSuggestedKeys() {
-    return getSuggestedItemKeys({ profile, userGender, dismissed, customItems });
+    return getSuggestedItemKeys({ profile, userGender: LIST_GENDER, dismissed, customItems });
 }
 
 function updateCounts() {
@@ -180,7 +195,7 @@ function updateCounts() {
         let n = 0;
         Object.entries(ITEM_DB).forEach(([cat, items]) => {
             items.forEach(item => {
-                if (item.suggest(profile, userGender) && dismissed.has(getItemKey(cat, item.name))) n++;
+                if (item.suggest(profile, LIST_GENDER) && dismissed.has(getItemKey(cat, item.name))) n++;
             });
         });
         return n;
@@ -444,11 +459,11 @@ function renderList() {
     Object.entries(ITEM_DB).forEach(([cat, dbItems]) => {
         const entries = dbItems
             .filter(item => {
-                if (!_couldEverSuggest(item, userGender)) return false;
+                if (!_couldEverSuggest(item, LIST_GENDER)) return false;
                 const key = getItemKey(cat, item.name);
                 // Essentials & Electronics always count as suggested even if dismissed
                 const alwaysCat = ALWAYS_SUGGEST_CATS.has(cat);
-                const isSugg = item.suggest(profile, userGender) && (!dismissed.has(key) || alwaysCat);
+                const isSugg = item.suggest(profile, LIST_GENDER) && (!dismissed.has(key) || alwaysCat);
                 if (!isSugg) return showAllItems || !!currentSearch;
                 // Deduplicate suggested items by name across categories
                 const normName = item.name.toLowerCase().trim();
@@ -458,7 +473,7 @@ function renderList() {
             })
             .map(item => ({
                 name: item.name,
-                isSuggested: item.suggest(profile, userGender) && (!dismissed.has(getItemKey(cat, item.name)) || ALWAYS_SUGGEST_CATS.has(cat))
+                isSuggested: item.suggest(profile, LIST_GENDER) && (!dismissed.has(getItemKey(cat, item.name)) || ALWAYS_SUGGEST_CATS.has(cat))
             }));
 
         if (!entries.length) return;
