@@ -543,7 +543,19 @@
 
       <!-- COUNTDOWN / BOARDING PASS -->
       <div class="bc bc-countdown">${(() => {
-        const airline = trip?.airline || null;
+        /* trip.airline is the full PACKMATES_AIRLINES entry
+           ({name,iata,carry,checked}) when saved by this web app's own
+           newTrip.html - but the iOS app only ever saves the airline's
+           *name* as a plain string (NewTripViewModel.save()'s
+           `airline: selectedAirline?.name`), and trips are shared across
+           both platforms via the same Supabase row. A string here doesn't
+           have .carry/.checked, which previously threw synchronously and
+           silently killed every later section of this script (stats,
+           Others Also Packed, Explore Destinations, Your Trips) for any
+           account whose current trip had an airline picked on iOS - this
+           looks up the real entry by name either way. */
+        const airlineName = typeof trip?.airline === 'string' ? trip.airline : (trip?.airline?.name || null);
+        const airline = airlineName ? (PACKMATES_AIRLINES.find(a => a.name === airlineName) || null) : null;
         const baggageRows = airline ? `
           <div class="bc-board-bag-row">
             <span class="bc-board-bag-label">${tr('newTrip.carryOn')}</span>
