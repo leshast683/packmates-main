@@ -1157,30 +1157,23 @@
       });
     }
 
+    /* Rotating static cover photos for every traveler's profile header
+       (img/traveler-covers/) - replaces the old per-traveler live Pexels
+       fetch (fetchDestPhoto/getDestCache), which depended on a network
+       call succeeding and only ever showed the gradient fallback until
+       it did. idx % length keeps the same traveler always landing on the
+       same photo across opens, while different travelers land on
+       different ones as idx increases - exactly "rotate between users". */
+    const TRAVELER_COVER_PHOTOS = Array.from({ length: 13 }, (_, i) => `img/traveler-covers/traveler_cover_${i + 1}.jpg`);
+
     /* ── Traveler Modal ── */
     async function openTravelerModal(idx) {
       const t = TRAVELERS[idx];
       const m = document.getElementById('travelerModal');
       const headerBg = document.getElementById('tpHeaderBg');
-      // Set gradient fallback immediately, keep cover/center intact
-      headerBg.style.backgroundImage = t.color;
+      headerBg.style.backgroundImage = `url('${TRAVELER_COVER_PHOTOS[idx % TRAVELER_COVER_PHOTOS.length]}')`;
       headerBg.style.backgroundSize = 'cover';
       headerBg.style.backgroundPosition = 'center';
-      // Fetch destination-specific photo
-      const cacheKey = 'tp_cover_' + t.avatar;
-      const cached = getDestCache(cacheKey);
-      if (cached) {
-        headerBg.style.backgroundImage = `url('${cached}')`;
-      } else {
-        fetchDestPhoto(t.coverDest).then(url => {
-          if (url) {
-            setDestCache(cacheKey, url);
-            headerBg.style.backgroundImage = `url('${url}')`;
-            headerBg.style.backgroundSize = 'cover';
-            headerBg.style.backgroundPosition = 'center';
-          }
-        });
-      }
       m.querySelector('.tp-avatar').style.background = t.color;
       m.querySelector('.tp-avatar').textContent = t.avatar;
       // Real users: first name + last initial only ("Simon G."), same

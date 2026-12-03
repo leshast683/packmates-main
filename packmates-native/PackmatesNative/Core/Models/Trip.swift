@@ -17,9 +17,13 @@ struct Trip: Codable, Identifiable, Sendable, Equatable {
     var toDate: String?
     var travelers: Int
     var activityCategories: [String]
-    /// Always empty in the current app — vestigial field kept only for
-    /// round-trip fidelity with existing trips saved by the web app.
-    var activities: [String]
+    /// Itinerary activities (tripPreview.html's `{name, type}` shape) —
+    /// empty for a trip created here and never opened in its itinerary
+    /// view, but NOT always empty: the web app populates this with
+    /// default or user-added activities the first time a trip is opened
+    /// on tripPreview.html, so a trip shared with a web user can arrive
+    /// with real entries.
+    var activities: [TripActivity]
     var notes: String?
     var airline: String?
     var inviteCode: String?
@@ -27,6 +31,15 @@ struct Trip: Codable, Identifiable, Sendable, Equatable {
     var createdAt: String?
     var ownerEmail: String?
     var imageUrl: String?
+}
+
+/// Port of tripPreview.html's itinerary activity shape exactly
+/// (`{name, type}`) — `type` is one of newTrip.html's activity category
+/// names ("Sightseeing", "Dining", "Beach", ...), used to pick the
+/// matching activity_*.png icon.
+struct TripActivity: Codable, Sendable, Equatable {
+    var name: String
+    var type: String
 }
 
 /// A trip plus who actually owns the underlying row — needed to tell an

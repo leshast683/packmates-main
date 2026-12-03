@@ -107,6 +107,7 @@
 		A5E2227EAE1F078EB9948F77 /* DestinationBriefService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1E8BC52E3F725BE50B79FC2 /* DestinationBriefService.swift */; };
 		A62308DE1E8ACB43E7C82149 /* WeatherService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C2BF42A44961D14EC1CBCCF /* WeatherService.swift */; };
 		A720578047D230F140A8B4A1 /* PackingListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE9F735F451899454321F8A6 /* PackingListView.swift */; };
+		4F1011C8FA213302CBD12ED4 /* TripOverviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8B78BC240A5A3541BF2C35C /* TripOverviewView.swift */; };
 		A81118256510D242FC401D13 /* PackingIconNames.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30BAC8012AFC150647C2FCAE /* PackingIconNames.swift */; };
 		AA96BACD3CCF28D1D8B16A6B /* DiscoverRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDED246DE4E7DB8723616B09 /* DiscoverRepository.swift */; };
 		AE684E629C4E16C0DB383E68 /* PackingListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B0D12F4DE9DC6CE99D1A679 /* PackingListViewModel.swift */; };
@@ -162,6 +163,10 @@
 		BBAC74C97B5BE535A092D00D /* weather_snowy.png in Resources */ = {isa = PBXBuildFile; fileRef = 0B08829FA372E171205C9112 /* weather_snowy.png */; };
 		1E27F4B5180EC99E618BC413 /* weather_warm.png in Resources */ = {isa = PBXBuildFile; fileRef = 97F2E04AB545EF43F780B957 /* weather_warm.png */; };
 		610B71089F759C1DF652E10E /* weather_windy.png in Resources */ = {isa = PBXBuildFile; fileRef = F36979CDC73304FDAD22E8C1 /* weather_windy.png */; };
+		A48615F88592CBA58DAF8655 /* byg_visa.png in Resources */ = {isa = PBXBuildFile; fileRef = 84BCEB435066FBD4E4566965 /* byg_visa.png */; };
+		CEB0C49AF8B647783FEEDCAD /* byg_currency.png in Resources */ = {isa = PBXBuildFile; fileRef = 6933C2DB8B4A62B0EDDCD1DD /* byg_currency.png */; };
+		22DDA67707F5FDAB883FD047 /* byg_weather.png in Resources */ = {isa = PBXBuildFile; fileRef = 396023EA5BA7ED3E21E715F3 /* byg_weather.png */; };
+		865FC0993CAA7407BA95FE16 /* byg_safety.png in Resources */ = {isa = PBXBuildFile; fileRef = E9461062C57F5C56B2D41094 /* byg_safety.png */; };
 		FE7FB80CCF36A15AA989DD13 /* mode-train.png in Resources */ = {isa = PBXBuildFile; fileRef = 6C16069B93EFAC2B8E19C302 /* mode-train.png */; };
 		FF6A28133CBD4B7477092FC3 /* dubai.jpg in Resources */ = {isa = PBXBuildFile; fileRef = E9A622C2C00DBE05B935B6D8 /* dubai.jpg */; };
 /* End PBXBuildFile section */
@@ -284,6 +289,7 @@
 		B7803BC87F326F5F786BF6E9 /* real_member_dests.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = real_member_dests.json; sourceTree = "<group>"; };
 		BDA6F3311FBF49F43B028A46 /* BlauerNue-Medium.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "BlauerNue-Medium.otf"; sourceTree = "<group>"; };
 		BE9F735F451899454321F8A6 /* PackingListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackingListView.swift; sourceTree = "<group>"; };
+		A8B78BC240A5A3541BF2C35C /* TripOverviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripOverviewView.swift; sourceTree = "<group>"; };
 		C030CC5FC7581E983CB75E50 /* banff.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = banff.jpg; sourceTree = "<group>"; };
 		C229617B5A6546E8CEAAA2B8 /* AuthService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthService.swift; sourceTree = "<group>"; };
 		C2398F644361B593CD542E0A /* DiscoverViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoverViewModel.swift; sourceTree = "<group>"; };
@@ -330,6 +336,10 @@
 		0B08829FA372E171205C9112 /* weather_snowy.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = weather_snowy.png; sourceTree = "<group>"; };
 		97F2E04AB545EF43F780B957 /* weather_warm.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = weather_warm.png; sourceTree = "<group>"; };
 		F36979CDC73304FDAD22E8C1 /* weather_windy.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = weather_windy.png; sourceTree = "<group>"; };
+		84BCEB435066FBD4E4566965 /* byg_visa.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = byg_visa.png; sourceTree = "<group>"; };
+		6933C2DB8B4A62B0EDDCD1DD /* byg_currency.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = byg_currency.png; sourceTree = "<group>"; };
+		396023EA5BA7ED3E21E715F3 /* byg_weather.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = byg_weather.png; sourceTree = "<group>"; };
+		E9461062C57F5C56B2D41094 /* byg_safety.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = byg_safety.png; sourceTree = "<group>"; };
 		F9C71BE60220E8FF1243623A /* tokyo.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = tokyo.jpg; sourceTree = "<group>"; };
 		FBF5B44566F6A1B02756DCF0 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		FE7F67890124011F87A471F8 /* NotificationEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationEntry.swift; sourceTree = "<group>"; };
@@ -407,6 +417,10 @@
 				0B08829FA372E171205C9112 /* weather_snowy.png */,
 				97F2E04AB545EF43F780B957 /* weather_warm.png */,
 				F36979CDC73304FDAD22E8C1 /* weather_windy.png */,
+				84BCEB435066FBD4E4566965 /* byg_visa.png */,
+				6933C2DB8B4A62B0EDDCD1DD /* byg_currency.png */,
+				396023EA5BA7ED3E21E715F3 /* byg_weather.png */,
+				E9461062C57F5C56B2D41094 /* byg_safety.png */,
 			);
 			path = NewTripContent;
 			sourceTree = "<group>";
@@ -595,6 +609,7 @@
 			isa = PBXGroup;
 			children = (
 				BE9F735F451899454321F8A6 /* PackingListView.swift */,
+				A8B78BC240A5A3541BF2C35C /* TripOverviewView.swift */,
 				6B0D12F4DE9DC6CE99D1A679 /* PackingListViewModel.swift */,
 				EB237D6E8A7400EA83DC2171 /* PackingStatsBar.swift */,
 				F81E8C6787C34D12E36DEF12 /* RealtimeCollabManager.swift */,
@@ -828,6 +843,10 @@
 				BBAC74C97B5BE535A092D00D /* weather_snowy.png in Resources */,
 				1E27F4B5180EC99E618BC413 /* weather_warm.png in Resources */,
 				610B71089F759C1DF652E10E /* weather_windy.png in Resources */,
+				A48615F88592CBA58DAF8655 /* byg_visa.png in Resources */,
+				CEB0C49AF8B647783FEEDCAD /* byg_currency.png in Resources */,
+				22DDA67707F5FDAB883FD047 /* byg_weather.png in Resources */,
+				865FC0993CAA7407BA95FE16 /* byg_safety.png in Resources */,
 				976B5D40871783E67C236E3B /* activity_business.png in Resources */,
 				24AFA114FB13B01F071D839B /* activity_camping.png in Resources */,
 				6092972BFF96F927154B7236 /* activity_cruise.png in Resources */,
@@ -918,6 +937,7 @@
 				BD38DDC23359D624BF7DD7B4 /* PackingIcons.swift in Sources */,
 				857BD5CA3D97588FAF55BC47 /* PackingListEngine.swift in Sources */,
 				A720578047D230F140A8B4A1 /* PackingListView.swift in Sources */,
+				4F1011C8FA213302CBD12ED4 /* TripOverviewView.swift in Sources */,
 				AE684E629C4E16C0DB383E68 /* PackingListViewModel.swift in Sources */,
 				4F9AA148D1A43B9CFDC04321 /* PackingState.swift in Sources */,
 				2AF6C0A1CBDB8BAE068BA6F5 /* PackingStateRepository.swift in Sources */,

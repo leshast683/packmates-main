@@ -123,7 +123,7 @@ struct HomeView: View {
         VStack(spacing: 10) {
             NavigationLink {
                 if let trip = viewModel.currentTrip?.trip {
-                    PackingListView(trip: trip)
+                    TripOverviewView(trip: trip)
                 } else {
                     NewTripView(onTripCreated: { Task { await viewModel.load() } })
                 }
@@ -152,7 +152,7 @@ struct HomeView: View {
 
             NavigationLink {
                 if let trip = viewModel.currentTrip?.trip {
-                    PackingListView(trip: trip)
+                    TripOverviewView(trip: trip)
                 } else {
                     NewTripView(onTripCreated: { Task { await viewModel.load() } })
                 }

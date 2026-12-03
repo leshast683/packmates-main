@@ -19,8 +19,19 @@ struct HeroCardView: View {
     /// the original bleed bug even with that outer constraint in place.
     let width: CGFloat
 
+    /// Port of index.css's .bc-hero-chip — semi-transparent pill, bold
+    /// uppercase, not the plain-case softer chip this used to be.
+    private func activityChip(_ activity: String) -> some View {
+        Text(activity.uppercased())
+            .font(.montserrat(.bold, size: 9.5)).tracking(0.6)
+            .padding(.horizontal, 11).padding(.vertical, 5)
+            .background(.white.opacity(0.16), in: Capsule())
+            .overlay(Capsule().stroke(.white.opacity(0.28), lineWidth: 1))
+            .foregroundStyle(.white)
+    }
+
     var body: some View {
-        ZStack(alignment: .bottomLeading) {
+        ZStack {
             if let trip, let imageUrl = trip.imageUrl, let url = URL(string: imageUrl) {
                 AsyncImage(url: url) { phase in
                     if let image = phase.image {
@@ -39,33 +50,41 @@ struct HeroCardView: View {
             )
 
             if let trip {
-                VStack(alignment: .leading, spacing: 10) {
+                // Port of .bc-hero's justify-content:center - the name/
+                // destination/dates block sits vertically centered on the
+                // leading edge, not pinned to the bottom, with the
+                // activity chips anchored separately near the bottom
+                // edge (web's .bc-hero-chips--bottom) regardless of where
+                // this centered block lands.
+                VStack(alignment: .leading, spacing: 8) {
                     Text(trip.name?.isEmpty == false ? trip.name! : trip.destination)
                         .font(.blauerNue(.heavy, size: 28))
                         .foregroundStyle(.white)
                         .lineLimit(1)
+                        .shadow(color: .black.opacity(0.45), radius: 6, y: 2)
                     HStack(spacing: 5) {
                         Image(systemName: "mappin.circle.fill").font(.system(size: 13))
                         Text(trip.destination).font(.montserrat(.medium, size: 14))
                     }
-                    .foregroundStyle(.white.opacity(0.6))
+                    .foregroundStyle(.white.opacity(0.7))
+                    .shadow(color: .black.opacity(0.4), radius: 5, y: 2)
                     Text(dateRangeText(trip))
                         .font(.montserrat(size: 11))
-                        .foregroundStyle(.white.opacity(0.55))
+                        .foregroundStyle(.white.opacity(0.6))
+                        .shadow(color: .black.opacity(0.4), radius: 5, y: 2)
+                }
+                .padding(.horizontal, 20)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
 
-                    if !trip.activityCategories.isEmpty {
-                        HStack(spacing: 6) {
-                            ForEach(trip.activityCategories.prefix(5), id: \.self) { activity in
-                                Text(activity)
-                                    .font(.montserrat(.medium, size: 10))
-                                    .padding(.horizontal, 9).padding(.vertical, 4)
-                                    .background(.white.opacity(0.14), in: Capsule())
-                                    .foregroundStyle(.white)
-                            }
+                if !trip.activityCategories.isEmpty {
+                    HStack(spacing: 6) {
+                        ForEach(trip.activityCategories.prefix(5), id: \.self) { activity in
+                            activityChip(activity)
                         }
                     }
+                    .padding(.horizontal, 20).padding(.bottom, 16)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
                 }
-                .padding(20)
             } else {
                 VStack(spacing: 16) {
                     Image("LaunchIcon")
@@ -109,6 +128,16 @@ struct HeroCardView: View {
                 )
                 .padding(16)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+
+                // A corner Share button (web's .bc-hero-btn--corner) is
+                // deliberately not here yet: ANY content anchored with a
+                // `.trailing`-based alignment in this exact ZStack renders
+                // nowhere at all (confirmed with a plain, unconditional
+                // Circle - .topTrailing and .bottomTrailing both render
+                // nothing, while .topLeading/.bottomLeading/.center all
+                // work), while the whole card's width/margins look visibly
+                // correct otherwise. Root cause not yet found - revisit
+                // before re-adding anything trailing-anchored here.
             }
         }
         // Without an explicit width here (before clipShape), an
@@ -119,7 +148,7 @@ struct HeroCardView: View {
         // upstream (NavigationLink's own label measurement) was giving it
         // a firm one.
         .frame(width: width, alignment: .leading)
-        .frame(height: 295)
+        .frame(height: 260)
         .clipShape(RoundedRectangle(cornerRadius: 18))
         .shadow(color: .black.opacity(0.14), radius: 14, y: 8)
     }

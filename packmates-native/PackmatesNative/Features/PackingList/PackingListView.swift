@@ -287,16 +287,11 @@ struct PackingListView: View {
             .buttonStyle(.plain)
 
             VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 5) {
-                    Text(item.name)
-                        .font(.montserrat(.medium, size: 13.5))
-                        .foregroundStyle(item.packed ? Brand.textTertiary : Brand.textPrimary)
-                        .strikethrough(item.packed)
-                        .lineLimit(1)
-                    if let gender = itemGender(for: item) {
-                        genderBadge(gender)
-                    }
-                }
+                Text(item.name)
+                    .font(.montserrat(.medium, size: 13.5))
+                    .foregroundStyle(item.packed ? Brand.textTertiary : Brand.textPrimary)
+                    .strikethrough(item.packed)
+                    .lineLimit(1)
                 HStack(spacing: 6) {
                     Text("Qty \(item.qty)").font(.montserrat(size: 10.5)).foregroundStyle(Brand.textTertiary)
                     Text(item.packed ? "PACKED" : "TO PACK")
@@ -364,22 +359,6 @@ struct PackingListView: View {
         case "female": Color(hex: "ec4899").opacity(0.22)
         default: nil
         }
-    }
-
-    /// Port of packing-list.js's .pl-gender-badge chips (♂/♀).
-    private func genderBadge(_ gender: Gender) -> some View {
-        Text(gender == "male" ? "♂" : "♀")
-            .font(.montserrat(.bold, size: 9.5))
-            .foregroundStyle(gender == "male" ? Color(hex: "2563eb") : Color(hex: "db2777"))
-            .padding(.horizontal, 5).padding(.vertical, 1)
-            .background(
-                (gender == "male" ? Color(hex: "3b82f6").opacity(0.12) : Color(hex: "ec4899").opacity(0.1)),
-                in: RoundedRectangle(cornerRadius: 5)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 5)
-                    .stroke(gender == "male" ? Color(hex: "3b82f6").opacity(0.25) : Color(hex: "ec4899").opacity(0.22), lineWidth: 1)
-            )
     }
 
     @ViewBuilder
@@ -633,7 +612,7 @@ struct PackingListView: View {
     private func badgeChip(_ badge: Badge) -> some View {
         HStack(spacing: 6) {
             if let uiImage = Self.bundledImage(badge.bundledIconName) {
-                Image(uiImage: uiImage).resizable().scaledToFit().frame(width: 20, height: 20)
+                Image(uiImage: uiImage).resizable().scaledToFit().frame(width: 26, height: 26)
             }
             Text(badge.label).font(.montserrat(.semibold, size: 11)).foregroundStyle(Brand.textSecondary)
         }
