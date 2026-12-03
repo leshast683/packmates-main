@@ -259,6 +259,7 @@ function updateCounts() {
     }
     updateFinishBar(packed, all.length);
     _broadcastState();
+    _broadcastPackUpdate();
 }
 
 // ── Finish Packing ──
@@ -579,6 +580,12 @@ document.getElementById('addItemForm').addEventListener('submit', e => {
 let _collabChannel   = null;
 let _collabTripId    = null;
 let _syncInProgress  = false;
+/* Set once initRealtimeCollab's channel subscribes (below) - _broadcastPackUpdate
+   no-ops safely before that resolves, which covers the renderList()/
+   updateCounts() calls right below running before the async channel setup
+   has had a chance to finish. */
+let _realtimeChannel = null;
+let _realtimeUserId  = null;
 renderList();
 updateCounts();
 
@@ -759,6 +766,36 @@ function _broadcastState() {
         _renderCollabBar(others.length ? others : otherMembers, { live: !!others.length });
     }
 
+    /* Merges a remote item_state map into ours - shared by both the
+       postgres_changes and broadcast listeners below, which exist for
+       two different reasons: postgres_changes fires on packing_state's
+       actual row writes, but that table's RLS (migrations 0004/0006/
+       0009) only ever grants a SELECT on auth.uid() = user_id, and
+       Realtime enforces that same RLS for postgres_changes delivery -
+       so in practice this trip-mate was never receiving the other
+       person's row changes at all, even though both were correctly
+       members of the same trip_id. Broadcast messages aren't gated by
+       any table's RLS (they're just messages sent to whoever's
+       subscribed to this channel, not a row read), so it's the one
+       that's actually guaranteed to reach the other person - kept
+       postgres_changes alongside it as a harmless no-op fallback in
+       case a future project setting changes that. */
+    function _mergeRemoteItemState(remoteItemState) {
+        let changed = false;
+        Object.entries(remoteItemState || {}).forEach(([k, v]) => {
+            const cur = itemState[k] || {};
+            if (cur.packed !== !!v.packed) {
+                itemState[k] = { packed: !!v.packed, qty: v.qty || cur.qty || 1 };
+                changed = true;
+            }
+        });
+        if (changed) {
+            _syncInProgress = true;
+            saveState(); renderList(); updateCounts();
+            _syncInProgress = false;
+        }
+    }
+
     const channel = sbClient.channel(`packing-state-${tid}`, { config: { presence: { key: myUserId } } })
         .on('postgres_changes', {
             event: '*', schema: 'public', table: 'packing_state',
@@ -766,20 +803,11 @@ function _broadcastState() {
         }, payload => {
             const row = payload.new;
             if (!row || row.user_id === myUserId) return; // ignore our own write echoing back
-
-            let changed = false;
-            Object.entries(row.item_state || {}).forEach(([k, v]) => {
-                const cur = itemState[k] || {};
-                if (cur.packed !== !!v.packed) {
-                    itemState[k] = { packed: !!v.packed, qty: v.qty || cur.qty || 1 };
-                    changed = true;
-                }
-            });
-            if (changed) {
-                _syncInProgress = true;
-                saveState(); renderList(); updateCounts();
-                _syncInProgress = false;
-            }
+            _mergeRemoteItemState(row.item_state);
+        })
+        .on('broadcast', { event: 'pack_update' }, ({ payload }) => {
+            if (!payload || payload.userId === myUserId) return; // ignore our own write echoing back
+            _mergeRemoteItemState(payload.itemState);
         })
         .on('presence', { event: 'sync' },  () => _renderPresence(channel))
         .on('presence', { event: 'join' },  () => _renderPresence(channel))
@@ -787,9 +815,24 @@ function _broadcastState() {
         .subscribe(async status => {
             if (status === 'SUBSCRIBED') {
                 await channel.track({ user_id: myUserId, name: myName });
+                _realtimeChannel = channel;
+                _realtimeUserId  = myUserId;
             }
         });
 })();
+
+/* Called from updateCounts() alongside the same-device _broadcastState()
+   whenever itemState changes - see _mergeRemoteItemState's comment above
+   for why this (not postgres_changes) is what's actually relied on to
+   reach another trip member live. */
+function _broadcastPackUpdate() {
+    if (!_realtimeChannel || !_realtimeUserId || _syncInProgress) return;
+    _realtimeChannel.send({
+        type: 'broadcast',
+        event: 'pack_update',
+        payload: { userId: _realtimeUserId, itemState },
+    });
+}
 
 /* ── Supabase background sync: pull fresh pack state, re-render in place if changed ── */
 if (!sessionStorage.getItem('pm_pl_synced') && tripData.id) {
