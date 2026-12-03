@@ -11,6 +11,8 @@ final class ProfileViewModel {
     var totalItemsPacked = 0
     var isSaving = false
     var isDeletingAccount = false
+    var statTrips = 0
+    var statDestinations = 0
 
     var currentPassword = ""
     var newPassword = ""
@@ -42,6 +44,23 @@ final class ProfileViewModel {
         }
         totalItemsPacked = await badgeLevelsService.totalItemsPacked(userId: session.user.id)
         badgeTier = BadgeLevels.tier(for: totalItemsPacked)
+
+        let trips = (try? await TripRepository().fetchTrips()) ?? []
+        statTrips = trips.count
+        statDestinations = Set(trips.map(\.trip.destination).filter { !$0.isEmpty }).count
+    }
+
+    /// Next tier above the current one, or nil at the top tier — used by
+    /// the Explorer Level progress bar.
+    var nextTier: BadgeTier? {
+        BadgeLevels.tiers.first { $0.min > badgeTier.min }
+    }
+
+    var levelProgress: Double {
+        guard let nextTier else { return 1 }
+        let span = Double(nextTier.min - badgeTier.min)
+        guard span > 0 else { return 1 }
+        return min(1, max(0, Double(totalItemsPacked - badgeTier.min) / span))
     }
 
     func save() async {
