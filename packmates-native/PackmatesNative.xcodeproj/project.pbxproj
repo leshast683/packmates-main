@@ -98,6 +98,7 @@
 		9208B7EBB15F849D8EC51F5F /* I18n.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C37F99138E033895BC795DC /* I18n.swift */; };
 		92CEF66CE9DBDC61A678617D /* SyncGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCD62FAB4BD3099881FF468C /* SyncGuard.swift */; };
 		941B4E864D186EA6ADA01557 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 478AC6BAB4D4C42867984F58 /* LoginView.swift */; };
+		90EFC9E8FEC0B84734431FBD /* AuthChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8ECA1AEA224C868D4479F28 /* AuthChrome.swift */; };
 		94FE4E39D7DC6BA3D777BF5E /* Trip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 406F2C784134A0D966BFEBCD /* Trip.swift */; };
 		95806A4D3A9372BE6740980F /* NotificationsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEB4AF4887FC9E59EE0E0C68 /* NotificationsView.swift */; };
 		976B5D40871783E67C236E3B /* activity_business.png in Resources */ = {isa = PBXBuildFile; fileRef = 5BC118B9669751137E5028D4 /* activity_business.png */; };
@@ -231,6 +232,7 @@
 		42769831D0757BF98DA2C88D /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
 		4669051068792FBFD7BEE06C /* Translations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Translations.swift; sourceTree = "<group>"; };
 		478AC6BAB4D4C42867984F58 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
+		E8ECA1AEA224C868D4479F28 /* AuthChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthChrome.swift; sourceTree = "<group>"; };
 		49D3034D07390C25ACD7CD2E /* PackmatesNative.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PackmatesNative.entitlements; sourceTree = "<group>"; };
 		4EEE1389B38CCBD680AD001C /* WeatherChangeNotificationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherChangeNotificationTests.swift; sourceTree = "<group>"; };
 		4FB5FF6B56B7D4BEE38590AB /* Profile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Profile.swift; sourceTree = "<group>"; };
@@ -514,6 +516,7 @@
 			isa = PBXGroup;
 			children = (
 				478AC6BAB4D4C42867984F58 /* LoginView.swift */,
+				E8ECA1AEA224C868D4479F28 /* AuthChrome.swift */,
 				9ED3151E794BEAE59861FD6A /* ResetPasswordView.swift */,
 				86B3EF33AE376C1A98F28D6B /* SignupView.swift */,
 				B725CA07D78EAC583BADDA95 /* WelcomeView.swift */,
@@ -960,6 +963,7 @@
 				18F9D0040B4A5C507EC81BA2 /* LanguageManager.swift in Sources */,
 				5D5A3B54005B7496ECE5BAAA /* LastTripStore.swift in Sources */,
 				941B4E864D186EA6ADA01557 /* LoginView.swift in Sources */,
+				90EFC9E8FEC0B84734431FBD /* AuthChrome.swift in Sources */,
 				C2B3AEA1509B03B5537499FD /* LoopingVideoPlayer.swift in Sources */,
 				5DEA365B21C60956F6EC9200 /* NewTripView.swift in Sources */,
 				F4AFE226189EC6ABDC090288 /* NewTripViewModel.swift in Sources */,

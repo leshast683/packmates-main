@@ -24,55 +24,54 @@ final class ResetPasswordViewModel {
     }
 }
 
+/// Same dark gradient/frosted-card chrome as LoginView/SignupView,
+/// matching login.html's own in-page reset panel (#resetForm).
 struct ResetPasswordView: View {
     @State private var viewModel = ResetPasswordViewModel()
 
     var body: some View {
-        Group {
+        AuthBackground {
             if viewModel.didSend {
-                VStack(spacing: 16) {
+                VStack(spacing: 14) {
                     Image(systemName: "envelope.badge")
-                        .font(.system(size: 48))
-                        .foregroundStyle(Color.accentColor)
-                    Text("Check your email")
-                        .font(.montserrat(.bold, size: 20))
+                        .font(.system(size: 40)).foregroundStyle(Brand.green)
+                    Text("Check your email").font(.blauerNue(.bold, size: 19)).foregroundStyle(.white)
                     Text("If an account exists for \(viewModel.email), a reset link is on its way.")
+                        .font(.montserrat(size: 12.5))
                         .multilineTextAlignment(.center)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.white.opacity(0.6))
                 }
-                .padding()
+                .padding(.vertical, 20)
             } else {
-                Form {
-                    Section {
-                        TextField("Email", text: $viewModel.email)
+                VStack(spacing: 0) {
+                    AuthLogo()
+
+                    Text("Reset Password").font(.blauerNue(.bold, size: 22)).foregroundStyle(.white)
+                    Text("We'll email you a link to get back in")
+                        .font(.montserrat(size: 12)).foregroundStyle(.white.opacity(0.4))
+                        .padding(.bottom, 22)
+
+                    if let message = viewModel.errorMessage {
+                        AuthMessage(text: message).padding(.bottom, 14)
+                    }
+
+                    VStack(alignment: .leading, spacing: 6) {
+                        AuthFieldLabel(text: "Email")
+                        TextField("you@example.com", text: $viewModel.email)
+                            .authFieldStyle()
                             .textContentType(.emailAddress)
                             .keyboardType(.emailAddress)
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.never)
                     }
+                    .padding(.bottom, 20)
 
-                    if let message = viewModel.errorMessage {
-                        Section {
-                            Text(message).foregroundStyle(.red)
-                        }
-                    }
-
-                    Section {
-                        Button {
-                            Task { await viewModel.submit() }
-                        } label: {
-                            if viewModel.isLoading {
-                                ProgressView()
-                            } else {
-                                Text("Send Reset Link")
-                            }
-                        }
-                        .disabled(viewModel.isLoading || viewModel.email.isEmpty)
+                    AuthSubmitButton(title: "Send Reset Link", isLoading: viewModel.isLoading, isDisabled: viewModel.email.isEmpty) {
+                        Task { await viewModel.submit() }
                     }
                 }
             }
         }
-        .navigationTitle("Reset Password")
     }
 }
 
