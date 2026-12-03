@@ -1,42 +1,255 @@
 import SwiftUI
+import UIKit
 
+/// Port of notifications.html — branded header, a 4-card stats row, type
+/// filter tabs, and frosted-glass grouped rows, replacing the earlier
+/// bare-system-List placeholder. Presented as a sheet from Home's bell
+/// icon (web has no equivalent "close" affordance since it's a full nav
+/// page there, not a modal - this adds its own close button since a
+/// sheet needs one).
 struct NotificationsView: View {
+    @Environment(\.dismiss) private var dismiss
     @State private var viewModel = NotificationsViewModel()
+    @State private var filter: FilterCategory = .all
 
-    var body: some View {
-        NavigationStack {
-            Group {
-                if viewModel.isLoading {
-                    ProgressView()
-                } else if viewModel.notifications.isEmpty {
-                    ContentUnavailableView("No notifications yet", systemImage: "bell")
-                } else {
-                    list
-                }
+    enum FilterCategory: String, CaseIterable {
+        case all, trip, packing, alert, social
+
+        var label: String {
+            switch self {
+            case .all: "All"
+            case .trip: "Trips"
+            case .packing: "Packing List"
+            case .alert: "System"
+            case .social: "Community"
             }
-            .navigationTitle("Notifications")
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        Button("Mark All Read") { Task { await viewModel.markAllRead() } }
-                        Button("Clear All", role: .destructive) { Task { await viewModel.clearAll() } }
-                    } label: {
-                        Image(systemName: "ellipsis.circle")
-                    }
-                }
-            }
-            .task { await viewModel.runChecksAndLoad() }
-            .onDisappear { viewModel.stop() }
         }
     }
 
-    private var list: some View {
-        let groups = Self.grouped(viewModel.notifications)
-        return List {
-            ForEach(groups, id: \.label) { group in
-                Section(group.label) {
-                    ForEach(group.items) { entry in
-                        row(entry)
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                header
+                statsRow
+                filterBar
+                if viewModel.isLoading {
+                    ProgressView().frame(maxWidth: .infinity).padding(.top, 40)
+                } else if filteredGroups.isEmpty {
+                    emptyState
+                } else {
+                    listContent
+                }
+            }
+            .padding(16)
+            .padding(.bottom, 40)
+        }
+        .background(Brand.bg)
+        .task { await viewModel.runChecksAndLoad() }
+        .onDisappear { viewModel.stop() }
+    }
+
+    // MARK: Header
+
+    private var header: some View {
+        HStack(spacing: 16) {
+            HStack(spacing: 14) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 18)
+                        .fill(Brand.green.opacity(0.1))
+                        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Brand.green.opacity(0.18), lineWidth: 1.5))
+                        .frame(width: 52, height: 52)
+                    Image(systemName: "bell").font(.system(size: 20)).foregroundStyle(Brand.green)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Notifications").font(.blauerNue(.heavy, size: 19)).foregroundStyle(Brand.textPrimary)
+                    Text("Stay updated with your travel and packing activity")
+                        .font(.montserrat(size: 10.5)).foregroundStyle(Brand.textTertiary)
+                }
+            }
+            Spacer()
+            Button { dismiss() } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(Brand.textSecondary)
+                    .frame(width: 32, height: 32)
+                    .background(Brand.surface, in: Circle())
+                    .overlay(Circle().stroke(Brand.border, lineWidth: 1.5))
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    // MARK: Stats row
+
+    private var unreadCount: Int { viewModel.notifications.filter { !$0.read }.count }
+    private var todayCount: Int { viewModel.notifications.filter { Self.group(for: $0.time) == .today }.count }
+    private var weekCount: Int { viewModel.notifications.filter { Self.group(for: $0.time) == .week }.count }
+
+    private var statsRow: some View {
+        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
+            unreadStatCard
+            statCard(label: "Today", meta: "New", sub: "Latest updates", count: todayCount, iconTint: Brand.green)
+            statCard(label: "This Week", meta: "This Week", sub: "Recent activity", count: weekCount, iconTint: Brand.green)
+            allClearCard
+        }
+    }
+
+    private var unreadStatCard: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 10) {
+                Image(systemName: "bell.fill")
+                    .font(.system(size: 14)).foregroundStyle(.white)
+                    .frame(width: 34, height: 34)
+                    .background(.white.opacity(0.22), in: RoundedRectangle(cornerRadius: 10))
+                Text("\(unreadCount)").font(.blauerNue(.heavy, size: 22)).foregroundStyle(.white)
+            }
+            Text("Unread").font(.montserrat(.semibold, size: 12)).foregroundStyle(.white.opacity(0.95))
+            Text(unreadCount > 0 ? "You have new updates" : "All caught up")
+                .font(.montserrat(size: 10)).foregroundStyle(.white.opacity(0.7))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(
+            LinearGradient(colors: [Color(hex: "3d7018"), Brand.green, Brand.green2], startPoint: .topLeading, endPoint: .bottomTrailing),
+            in: RoundedRectangle(cornerRadius: 16)
+        )
+        .shadow(color: Brand.green.opacity(0.35), radius: 10, y: 4)
+    }
+
+    private func statCard(label: String, meta: String, sub: String, count: Int, iconTint: Color) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(meta.uppercased()).font(.montserrat(.heavy, size: 9)).tracking(0.8).foregroundStyle(Brand.textTertiary)
+            HStack(spacing: 8) {
+                Image(systemName: "calendar")
+                    .font(.system(size: 13)).foregroundStyle(iconTint)
+                    .frame(width: 30, height: 30)
+                    .background(iconTint.opacity(0.12), in: RoundedRectangle(cornerRadius: 9))
+                Text("\(count)").font(.blauerNue(.heavy, size: 20)).foregroundStyle(Brand.textPrimary)
+            }
+            Text(label).font(.montserrat(.semibold, size: 11)).foregroundStyle(Brand.textSecondary)
+            Text(sub).font(.montserrat(size: 9.5)).foregroundStyle(Brand.textTertiary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(Brand.surface, in: RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Brand.border, lineWidth: 1))
+    }
+
+    private var allClearCard: some View {
+        ZStack(alignment: .bottomLeading) {
+            if let uiImage = Self.bundledImage("notif_empty_bg") {
+                Image(uiImage: uiImage).resizable().scaledToFill()
+            } else {
+                Color(hex: "b8dcc8")
+            }
+            LinearGradient(colors: [.black.opacity(0.72), .black.opacity(0.25), .clear], startPoint: .leading, endPoint: .trailing)
+            VStack(alignment: .leading, spacing: 2) {
+                Image(systemName: "checkmark.circle.fill").font(.system(size: 15)).foregroundStyle(.white)
+                Text("All Clear").font(.montserrat(.bold, size: 13)).foregroundStyle(.white)
+                Text("You're all caught up").font(.montserrat(size: 9.5)).foregroundStyle(.white.opacity(0.75))
+            }
+            .padding(12)
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: 96)
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+    }
+
+    // MARK: Filter bar
+
+    private var filterBar: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    ForEach(FilterCategory.allCases, id: \.self) { category in
+                        Button { filter = category } label: {
+                            Text(category.label)
+                                .font(.montserrat(.semibold, size: 11.5))
+                                .foregroundStyle(filter == category ? .white : Brand.textSecondary)
+                                .padding(.horizontal, 13).padding(.vertical, 7)
+                                .background(filter == category ? Brand.textPrimary : Brand.surface, in: Capsule())
+                                .overlay(Capsule().stroke(filter == category ? Color.clear : Brand.border, lineWidth: 1.5))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+            HStack(spacing: 8) {
+                Button { Task { await viewModel.markAllRead() } } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: "checkmark").font(.system(size: 10, weight: .bold))
+                        Text("Mark all as read").font(.montserrat(.semibold, size: 11.5))
+                    }
+                    .foregroundStyle(Brand.textSecondary)
+                    .padding(.horizontal, 12).padding(.vertical, 8)
+                    .background(Brand.surface, in: RoundedRectangle(cornerRadius: 10))
+                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(Brand.border, lineWidth: 1.5))
+                }
+                .buttonStyle(.plain)
+                Spacer()
+                Button { Task { await viewModel.clearAll() } } label: {
+                    Image(systemName: "trash")
+                        .font(.system(size: 13)).foregroundStyle(Brand.textTertiary)
+                        .frame(width: 34, height: 34)
+                        .background(Brand.surface, in: RoundedRectangle(cornerRadius: 10))
+                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Brand.border, lineWidth: 1.5))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    // MARK: List
+
+    private enum TimeGroup { case today, week, earlier }
+
+    private static func group(for date: Date) -> TimeGroup {
+        let elapsed = Date().timeIntervalSince(date)
+        if elapsed < 86400 { return .today }
+        if elapsed < 7 * 86400 { return .week }
+        return .earlier
+    }
+
+    /// Port of TYPE_FILTER - a notification's filter bucket isn't always
+    /// its own literal type (e.g. "weather" groups under "Trips", "join"
+    /// groups under "Community").
+    private static func filterCategory(for type: NotificationType) -> FilterCategory {
+        switch type {
+        case .trip, .weather: .trip
+        case .packing: .packing
+        case .reminder, .alert, .achievement: .alert
+        case .social, .join: .social
+        }
+    }
+
+    private var filteredNotifications: [NotificationEntry] {
+        guard filter != .all else { return viewModel.notifications }
+        return viewModel.notifications.filter { Self.filterCategory(for: $0.type) == filter }
+    }
+
+    private struct Group { let label: String; let items: [NotificationEntry] }
+
+    private var filteredGroups: [Group] {
+        let entries = filteredNotifications
+        let today = entries.filter { Self.group(for: $0.time) == .today }
+        let week = entries.filter { Self.group(for: $0.time) == .week }
+        let earlier = entries.filter { Self.group(for: $0.time) == .earlier }
+        return [
+            Group(label: "Today", items: today),
+            Group(label: "This Week", items: week),
+            Group(label: "Earlier", items: earlier),
+        ].filter { !$0.items.isEmpty }
+    }
+
+    private var listContent: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            ForEach(filteredGroups, id: \.label) { group in
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(group.label).font(.blauerNue(.heavy, size: 13)).foregroundStyle(Brand.textTertiary)
+                    VStack(spacing: 10) {
+                        ForEach(group.items) { entry in
+                            row(entry)
+                        }
                     }
                 }
             }
@@ -47,45 +260,84 @@ struct NotificationsView: View {
         Button {
             Task { await viewModel.markRead(entry) }
         } label: {
-            HStack(alignment: .top, spacing: 10) {
-                Image(systemName: Self.icon(for: entry.type))
-                    .foregroundStyle(Self.color(for: entry.type))
-                    .frame(width: 20)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(LocalizedStringKey(entry.text))
-                        .font(.subheadline)
-                        .foregroundStyle(.primary)
-                        .fontWeight(entry.read ? .regular : .semibold)
-                    Text(Self.relativeTime(from: entry.time))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+            HStack(alignment: .center, spacing: 14) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 13).fill(Self.tint(for: entry.type).opacity(0.16))
+                    if let uiImage = Self.bundledImage(Self.iconName(for: entry.type)) {
+                        Image(uiImage: uiImage).resizable().scaledToFit().frame(width: 24, height: 24)
+                    }
                 }
+                .frame(width: 44, height: 44)
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text((try? AttributedString(markdown: entry.text)) ?? AttributedString(entry.text))
+                        .font(.montserrat(entry.read ? .regular : .semibold, size: 13))
+                        .foregroundStyle(entry.read ? Brand.textSecondary : Brand.textPrimary)
+                    Text(Self.relativeTime(from: entry.time))
+                        .font(.montserrat(size: 10)).foregroundStyle(Brand.textTertiary)
+                }
+
+                Spacer()
+
+                Circle()
+                    .fill(entry.read ? Brand.border : Brand.green)
+                    .frame(width: 9, height: 9)
             }
+            .padding(14)
+            .background(
+                entry.read ? Brand.surface.opacity(0.7) : Brand.green.opacity(0.1),
+                in: RoundedRectangle(cornerRadius: 16)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 16)
+                    .stroke(entry.read ? Brand.border : Brand.green.opacity(0.3), lineWidth: 1)
+            )
         }
         .buttonStyle(.plain)
     }
 
-    private static func icon(for type: NotificationType) -> String {
+    private var emptyState: some View {
+        ZStack(alignment: .leading) {
+            if let uiImage = Self.bundledImage("notif_empty_bg") {
+                Image(uiImage: uiImage).resizable().scaledToFill()
+            } else {
+                Brand.navyDeep
+            }
+            LinearGradient(colors: [.black.opacity(0.68), .black.opacity(0.18), .clear], startPoint: .leading, endPoint: .trailing)
+            VStack(alignment: .leading, spacing: 8) {
+                Text("You're all caught up!").font(.blauerNue(.heavy, size: 19)).foregroundStyle(.white)
+                Text("No notifications right now. We'll let you know when something happens.")
+                    .font(.montserrat(size: 12)).foregroundStyle(.white.opacity(0.75))
+                    .frame(maxWidth: 260, alignment: .leading)
+            }
+            .padding(28)
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: 260)
+        .clipShape(RoundedRectangle(cornerRadius: 20))
+    }
+
+    // MARK: Type -> icon/tint/time helpers
+
+    private static func iconName(for type: NotificationType) -> String {
         switch type {
-        case .packing: "checklist"
-        case .reminder: "clock"
-        case .alert: "exclamationmark.triangle"
-        case .trip: "airplane"
-        case .join: "person.2"
-        case .social: "bubble.left"
-        case .achievement: "star"
-        case .weather: "cloud.sun"
+        case .trip: "notif_trip"
+        case .packing: "notif_packing"
+        case .reminder: "notif_reminder"
+        case .alert: "notif_alert"
+        case .social: "notif_social"
+        case .achievement: "notif_achievement"
+        case .weather: "notif_weather"
+        case .join: "notif_join"
         }
     }
 
-    private static func color(for type: NotificationType) -> Color {
+    private static func tint(for type: NotificationType) -> Color {
         switch type {
-        case .packing: .green
-        case .reminder, .weather: .blue
-        case .alert: .orange
-        case .trip: .green
-        case .join, .social: .purple
-        case .achievement: .yellow
+        case .trip, .packing: Brand.green
+        case .reminder, .social, .weather, .join: Brand.navyMid
+        case .alert: Brand.tealA
+        case .achievement: Color(hex: "d9a406")
         }
     }
 
@@ -105,27 +357,18 @@ struct NotificationsView: View {
         return weeks == 1 ? "1 week ago" : "\(weeks) weeks ago"
     }
 
-    private struct NotificationGroup {
-        let label: String
-        let items: [NotificationEntry]
-    }
+    private static var imageCache: [String: UIImage] = [:]
 
-    private static func grouped(_ entries: [NotificationEntry]) -> [NotificationGroup] {
-        let now = Date()
-        var today: [NotificationEntry] = []
-        var thisWeek: [NotificationEntry] = []
-        var earlier: [NotificationEntry] = []
-        for entry in entries {
-            let elapsed = now.timeIntervalSince(entry.time)
-            if elapsed < 86400 { today.append(entry) }
-            else if elapsed < 7 * 86400 { thisWeek.append(entry) }
-            else { earlier.append(entry) }
+    private static func bundledImage(_ name: String) -> UIImage? {
+        if let cached = imageCache[name] { return cached }
+        for ext in ["png", "jpg"] {
+            if let url = Bundle.main.url(forResource: name, withExtension: ext),
+               let data = try? Data(contentsOf: url), let image = UIImage(data: data) {
+                imageCache[name] = image
+                return image
+            }
         }
-        return [
-            NotificationGroup(label: "Today", items: today),
-            NotificationGroup(label: "This Week", items: thisWeek),
-            NotificationGroup(label: "Earlier", items: earlier),
-        ].filter { !$0.items.isEmpty }
+        return nil
     }
 }
 

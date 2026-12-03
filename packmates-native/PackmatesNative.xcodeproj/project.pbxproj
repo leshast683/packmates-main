@@ -167,6 +167,15 @@
 		CEB0C49AF8B647783FEEDCAD /* byg_currency.png in Resources */ = {isa = PBXBuildFile; fileRef = 6933C2DB8B4A62B0EDDCD1DD /* byg_currency.png */; };
 		22DDA67707F5FDAB883FD047 /* byg_weather.png in Resources */ = {isa = PBXBuildFile; fileRef = 396023EA5BA7ED3E21E715F3 /* byg_weather.png */; };
 		865FC0993CAA7407BA95FE16 /* byg_safety.png in Resources */ = {isa = PBXBuildFile; fileRef = E9461062C57F5C56B2D41094 /* byg_safety.png */; };
+		2B48D112E82B6BA73A8206D4 /* notif_achievement.png in Resources */ = {isa = PBXBuildFile; fileRef = 9E48DF389D69DDAD5CC5895A /* notif_achievement.png */; };
+		FD9D055B8D5E3A15EEF9BEAA /* notif_alert.png in Resources */ = {isa = PBXBuildFile; fileRef = 8361B3BBC0925E1239462F9D /* notif_alert.png */; };
+		FC71C57A54B3F75DD4F5768B /* notif_join.png in Resources */ = {isa = PBXBuildFile; fileRef = 38F6A5A9FE6B2D3CB341579B /* notif_join.png */; };
+		C6C42E48B7C1DB8541404C26 /* notif_packing.png in Resources */ = {isa = PBXBuildFile; fileRef = DAB8A14E77E4D4413E1D917B /* notif_packing.png */; };
+		B15CFF99B0B3863F551CD06D /* notif_reminder.png in Resources */ = {isa = PBXBuildFile; fileRef = 5699BE159C46F082929C6A11 /* notif_reminder.png */; };
+		70239650C6C15C073E43EAAB /* notif_social.png in Resources */ = {isa = PBXBuildFile; fileRef = 3902889B5A25C6BC3D98BE5A /* notif_social.png */; };
+		C57C5406CFD68273C6EADD8A /* notif_trip.png in Resources */ = {isa = PBXBuildFile; fileRef = 9245409DD09140FB2346D87C /* notif_trip.png */; };
+		C74B3ACEB5A3D8D1287E49F9 /* notif_weather.png in Resources */ = {isa = PBXBuildFile; fileRef = 4204A1D10BCEC7ECB1CC9DA8 /* notif_weather.png */; };
+		A8C70B39C2F0CE422520AAEE /* notif_empty_bg.jpg in Resources */ = {isa = PBXBuildFile; fileRef = BB314C5418134181286B54C9 /* notif_empty_bg.jpg */; };
 		FE7FB80CCF36A15AA989DD13 /* mode-train.png in Resources */ = {isa = PBXBuildFile; fileRef = 6C16069B93EFAC2B8E19C302 /* mode-train.png */; };
 		FF6A28133CBD4B7477092FC3 /* dubai.jpg in Resources */ = {isa = PBXBuildFile; fileRef = E9A622C2C00DBE05B935B6D8 /* dubai.jpg */; };
 /* End PBXBuildFile section */
@@ -340,6 +349,15 @@
 		6933C2DB8B4A62B0EDDCD1DD /* byg_currency.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = byg_currency.png; sourceTree = "<group>"; };
 		396023EA5BA7ED3E21E715F3 /* byg_weather.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = byg_weather.png; sourceTree = "<group>"; };
 		E9461062C57F5C56B2D41094 /* byg_safety.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = byg_safety.png; sourceTree = "<group>"; };
+		9E48DF389D69DDAD5CC5895A /* notif_achievement.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = notif_achievement.png; sourceTree = "<group>"; };
+		8361B3BBC0925E1239462F9D /* notif_alert.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = notif_alert.png; sourceTree = "<group>"; };
+		38F6A5A9FE6B2D3CB341579B /* notif_join.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = notif_join.png; sourceTree = "<group>"; };
+		DAB8A14E77E4D4413E1D917B /* notif_packing.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = notif_packing.png; sourceTree = "<group>"; };
+		5699BE159C46F082929C6A11 /* notif_reminder.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = notif_reminder.png; sourceTree = "<group>"; };
+		3902889B5A25C6BC3D98BE5A /* notif_social.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = notif_social.png; sourceTree = "<group>"; };
+		9245409DD09140FB2346D87C /* notif_trip.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = notif_trip.png; sourceTree = "<group>"; };
+		4204A1D10BCEC7ECB1CC9DA8 /* notif_weather.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = notif_weather.png; sourceTree = "<group>"; };
+		BB314C5418134181286B54C9 /* notif_empty_bg.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = notif_empty_bg.jpg; sourceTree = "<group>"; };
 		F9C71BE60220E8FF1243623A /* tokyo.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = tokyo.jpg; sourceTree = "<group>"; };
 		FBF5B44566F6A1B02756DCF0 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		FE7F67890124011F87A471F8 /* NotificationEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationEntry.swift; sourceTree = "<group>"; };
@@ -421,6 +439,15 @@
 				6933C2DB8B4A62B0EDDCD1DD /* byg_currency.png */,
 				396023EA5BA7ED3E21E715F3 /* byg_weather.png */,
 				E9461062C57F5C56B2D41094 /* byg_safety.png */,
+				9E48DF389D69DDAD5CC5895A /* notif_achievement.png */,
+				8361B3BBC0925E1239462F9D /* notif_alert.png */,
+				38F6A5A9FE6B2D3CB341579B /* notif_join.png */,
+				DAB8A14E77E4D4413E1D917B /* notif_packing.png */,
+				5699BE159C46F082929C6A11 /* notif_reminder.png */,
+				3902889B5A25C6BC3D98BE5A /* notif_social.png */,
+				9245409DD09140FB2346D87C /* notif_trip.png */,
+				4204A1D10BCEC7ECB1CC9DA8 /* notif_weather.png */,
+				BB314C5418134181286B54C9 /* notif_empty_bg.jpg */,
 			);
 			path = NewTripContent;
 			sourceTree = "<group>";
@@ -847,6 +874,15 @@
 				CEB0C49AF8B647783FEEDCAD /* byg_currency.png in Resources */,
 				22DDA67707F5FDAB883FD047 /* byg_weather.png in Resources */,
 				865FC0993CAA7407BA95FE16 /* byg_safety.png in Resources */,
+				2B48D112E82B6BA73A8206D4 /* notif_achievement.png in Resources */,
+				FD9D055B8D5E3A15EEF9BEAA /* notif_alert.png in Resources */,
+				FC71C57A54B3F75DD4F5768B /* notif_join.png in Resources */,
+				C6C42E48B7C1DB8541404C26 /* notif_packing.png in Resources */,
+				B15CFF99B0B3863F551CD06D /* notif_reminder.png in Resources */,
+				70239650C6C15C073E43EAAB /* notif_social.png in Resources */,
+				C57C5406CFD68273C6EADD8A /* notif_trip.png in Resources */,
+				C74B3ACEB5A3D8D1287E49F9 /* notif_weather.png in Resources */,
+				A8C70B39C2F0CE422520AAEE /* notif_empty_bg.jpg in Resources */,
 				976B5D40871783E67C236E3B /* activity_business.png in Resources */,
 				24AFA114FB13B01F071D839B /* activity_camping.png in Resources */,
 				6092972BFF96F927154B7236 /* activity_cruise.png in Resources */,
