@@ -157,6 +157,11 @@
 		FCB8A20438D037A6ED17A709 /* maldives.jpg in Resources */ = {isa = PBXBuildFile; fileRef = F4D7D232FF60A138ADBF9F54 /* maldives.jpg */; };
 		FCEE3E01BC3D6E5F9D849BCF /* SupabaseConnectivityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C4EBA454C84690979CF792A /* SupabaseConnectivityTests.swift */; };
 		FE09E274273CF80A9AB7A6EC /* activity_beach.png in Resources */ = {isa = PBXBuildFile; fileRef = F99C61C332A50C2567B6CE9B /* activity_beach.png */; };
+		9543723A8007251AC31E0050 /* weather_cold.png in Resources */ = {isa = PBXBuildFile; fileRef = 786C60352FAD6CFEFE6B8689 /* weather_cold.png */; };
+		E4D13AA3CE11FE57A1F398A5 /* weather_rainy.png in Resources */ = {isa = PBXBuildFile; fileRef = E2497225D67E2076FC67169F /* weather_rainy.png */; };
+		BBAC74C97B5BE535A092D00D /* weather_snowy.png in Resources */ = {isa = PBXBuildFile; fileRef = 0B08829FA372E171205C9112 /* weather_snowy.png */; };
+		1E27F4B5180EC99E618BC413 /* weather_warm.png in Resources */ = {isa = PBXBuildFile; fileRef = 97F2E04AB545EF43F780B957 /* weather_warm.png */; };
+		610B71089F759C1DF652E10E /* weather_windy.png in Resources */ = {isa = PBXBuildFile; fileRef = F36979CDC73304FDAD22E8C1 /* weather_windy.png */; };
 		FE7FB80CCF36A15AA989DD13 /* mode-train.png in Resources */ = {isa = PBXBuildFile; fileRef = 6C16069B93EFAC2B8E19C302 /* mode-train.png */; };
 		FF6A28133CBD4B7477092FC3 /* dubai.jpg in Resources */ = {isa = PBXBuildFile; fileRef = E9A622C2C00DBE05B935B6D8 /* dubai.jpg */; };
 /* End PBXBuildFile section */
@@ -320,6 +325,11 @@
 		F8854DBDB2D1134F0ED569F0 /* ItemDatabaseReachabilityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemDatabaseReachabilityTests.swift; sourceTree = "<group>"; };
 		F88F78912D2C3A1365BBE2CD /* ProfileViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileViewModel.swift; sourceTree = "<group>"; };
 		F99C61C332A50C2567B6CE9B /* activity_beach.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = activity_beach.png; sourceTree = "<group>"; };
+		786C60352FAD6CFEFE6B8689 /* weather_cold.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = weather_cold.png; sourceTree = "<group>"; };
+		E2497225D67E2076FC67169F /* weather_rainy.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = weather_rainy.png; sourceTree = "<group>"; };
+		0B08829FA372E171205C9112 /* weather_snowy.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = weather_snowy.png; sourceTree = "<group>"; };
+		97F2E04AB545EF43F780B957 /* weather_warm.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = weather_warm.png; sourceTree = "<group>"; };
+		F36979CDC73304FDAD22E8C1 /* weather_windy.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = weather_windy.png; sourceTree = "<group>"; };
 		F9C71BE60220E8FF1243623A /* tokyo.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = tokyo.jpg; sourceTree = "<group>"; };
 		FBF5B44566F6A1B02756DCF0 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		FE7F67890124011F87A471F8 /* NotificationEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationEntry.swift; sourceTree = "<group>"; };
@@ -392,6 +402,11 @@
 				B12A6605E0730BE6D89A8DC9 /* mode-car.png */,
 				9957D2E88DB11F8BF3FD300B /* mode-flying.png */,
 				6C16069B93EFAC2B8E19C302 /* mode-train.png */,
+				786C60352FAD6CFEFE6B8689 /* weather_cold.png */,
+				E2497225D67E2076FC67169F /* weather_rainy.png */,
+				0B08829FA372E171205C9112 /* weather_snowy.png */,
+				97F2E04AB545EF43F780B957 /* weather_warm.png */,
+				F36979CDC73304FDAD22E8C1 /* weather_windy.png */,
 			);
 			path = NewTripContent;
 			sourceTree = "<group>";
@@ -808,6 +823,11 @@
 				73615B52FF4404E42D99C4EA /* Montserrat-Regular.ttf in Resources */,
 				BF41A467D3C994AD0861B5A4 /* activity_baby.png in Resources */,
 				FE09E274273CF80A9AB7A6EC /* activity_beach.png in Resources */,
+				9543723A8007251AC31E0050 /* weather_cold.png in Resources */,
+				E4D13AA3CE11FE57A1F398A5 /* weather_rainy.png in Resources */,
+				BBAC74C97B5BE535A092D00D /* weather_snowy.png in Resources */,
+				1E27F4B5180EC99E618BC413 /* weather_warm.png in Resources */,
+				610B71089F759C1DF652E10E /* weather_windy.png in Resources */,
 				976B5D40871783E67C236E3B /* activity_business.png in Resources */,
 				24AFA114FB13B01F071D839B /* activity_camping.png in Resources */,
 				6092972BFF96F927154B7236 /* activity_cruise.png in Resources */,

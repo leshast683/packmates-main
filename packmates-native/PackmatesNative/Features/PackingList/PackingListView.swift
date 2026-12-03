@@ -281,17 +281,22 @@ struct PackingListView: View {
                 iconView(for: item)
                     .frame(width: 34, height: 34)
                     .padding(8)
-                    .background(Brand.bg, in: RoundedRectangle(cornerRadius: 12))
-                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Brand.border, lineWidth: 1))
+                    .background(genderIconBackground(for: item), in: RoundedRectangle(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(genderIconBorder(for: item) ?? Brand.border, lineWidth: 1))
             }
             .buttonStyle(.plain)
 
             VStack(alignment: .leading, spacing: 3) {
-                Text(item.name)
-                    .font(.montserrat(.medium, size: 13.5))
-                    .foregroundStyle(item.packed ? Brand.textTertiary : Brand.textPrimary)
-                    .strikethrough(item.packed)
-                    .lineLimit(1)
+                HStack(spacing: 5) {
+                    Text(item.name)
+                        .font(.montserrat(.medium, size: 13.5))
+                        .foregroundStyle(item.packed ? Brand.textTertiary : Brand.textPrimary)
+                        .strikethrough(item.packed)
+                        .lineLimit(1)
+                    if let gender = itemGender(for: item) {
+                        genderBadge(gender)
+                    }
+                }
                 HStack(spacing: 6) {
                     Text("Qty \(item.qty)").font(.montserrat(size: 10.5)).foregroundStyle(Brand.textTertiary)
                     Text(item.packed ? "PACKED" : "TO PACK")
@@ -334,6 +339,47 @@ struct PackingListView: View {
                 Label("Remove", systemImage: "trash")
             }
         }
+    }
+
+    /// Port of packing-list.js's itemGender computation
+    /// (getItemGender(cat, name) || getIconGenderMark(name, userGender)) -
+    /// nil for a custom item or one suggested to everyone.
+    private func itemGender(for item: PackingListViewModel.DisplayItem) -> Gender? {
+        guard !item.isCustom else { return nil }
+        return PackingListEngine.itemGender(category: item.category, name: item.name)
+            ?? PackingListEngine.iconGenderMark(name: item.name, userGender: viewModel.userGender)
+    }
+
+    private func genderIconBackground(for item: PackingListViewModel.DisplayItem) -> Color {
+        switch itemGender(for: item) {
+        case "male": Color(hex: "3b82f6").opacity(0.12)
+        case "female": Color(hex: "ec4899").opacity(0.1)
+        default: Brand.bg
+        }
+    }
+
+    private func genderIconBorder(for item: PackingListViewModel.DisplayItem) -> Color? {
+        switch itemGender(for: item) {
+        case "male": Color(hex: "3b82f6").opacity(0.25)
+        case "female": Color(hex: "ec4899").opacity(0.22)
+        default: nil
+        }
+    }
+
+    /// Port of packing-list.js's .pl-gender-badge chips (♂/♀).
+    private func genderBadge(_ gender: Gender) -> some View {
+        Text(gender == "male" ? "♂" : "♀")
+            .font(.montserrat(.bold, size: 9.5))
+            .foregroundStyle(gender == "male" ? Color(hex: "2563eb") : Color(hex: "db2777"))
+            .padding(.horizontal, 5).padding(.vertical, 1)
+            .background(
+                (gender == "male" ? Color(hex: "3b82f6").opacity(0.12) : Color(hex: "ec4899").opacity(0.1)),
+                in: RoundedRectangle(cornerRadius: 5)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 5)
+                    .stroke(gender == "male" ? Color(hex: "3b82f6").opacity(0.25) : Color(hex: "ec4899").opacity(0.22), lineWidth: 1)
+            )
     }
 
     @ViewBuilder
@@ -528,38 +574,39 @@ struct PackingListView: View {
 
     private struct Badge: Identifiable {
         let id = UUID()
-        let bundledIconName: String?
-        let sfSymbol: String?
+        let bundledIconName: String
         let label: String
     }
 
     /// Port of packing-list.js's profileBadges array — same weather-then-
-    /// activity order, built from the same TripProfile the suggestion
-    /// engine itself uses, so this row can never show a flag that isn't
-    /// actually driving what's on the list below it.
+    /// activity order and the exact same bundled icon files web uses
+    /// (img/weather_*.png, img/activity_*.png), built from the same
+    /// TripProfile the suggestion engine itself uses, so this row can
+    /// never show a flag that isn't actually driving what's on the list
+    /// below it.
     private var adaptedBadges: [Badge] {
         let p = viewModel.profile
         var badges: [Badge] = []
-        if p.hot             { badges.append(Badge(bundledIconName: nil, sfSymbol: "sun.max.fill", label: "Warm")) }
-        if p.cold            { badges.append(Badge(bundledIconName: nil, sfSymbol: "thermometer.snowflake", label: "Cold")) }
-        if p.snowy           { badges.append(Badge(bundledIconName: nil, sfSymbol: "snowflake", label: "Snowy")) }
-        if p.rainy           { badges.append(Badge(bundledIconName: nil, sfSymbol: "cloud.rain.fill", label: "Rainy")) }
-        if p.windy           { badges.append(Badge(bundledIconName: nil, sfSymbol: "wind", label: "Windy")) }
-        if p.beach           { badges.append(Badge(bundledIconName: "activity_beach", sfSymbol: nil, label: "Beach")) }
-        if p.ski             { badges.append(Badge(bundledIconName: "activity_snowsports", sfSymbol: nil, label: "Snow Sports")) }
-        if p.hiking          { badges.append(Badge(bundledIconName: "activity_hiking", sfSymbol: nil, label: "Hiking")) }
-        if p.camping         { badges.append(Badge(bundledIconName: "activity_camping", sfSymbol: nil, label: "Camping")) }
-        if p.swimming        { badges.append(Badge(bundledIconName: "activity_swimming", sfSymbol: nil, label: "Swimming")) }
-        if p.gym             { badges.append(Badge(bundledIconName: "activity_gym", sfSymbol: nil, label: "Gym")) }
-        if p.business        { badges.append(Badge(bundledIconName: "activity_business", sfSymbol: nil, label: "Business")) }
-        if p.nightOut        { badges.append(Badge(bundledIconName: "activity_nightout", sfSymbol: nil, label: "Night Out")) }
-        if p.baby            { badges.append(Badge(bundledIconName: "activity_baby", sfSymbol: nil, label: "Baby")) }
-        if p.themePark       { badges.append(Badge(bundledIconName: "activity_themepark", sfSymbol: nil, label: "Theme Park")) }
-        if p.festival        { badges.append(Badge(bundledIconName: "activity_festival", sfSymbol: nil, label: "Festival")) }
-        if p.roadTrip        { badges.append(Badge(bundledIconName: "activity_roadtrip", sfSymbol: nil, label: "Road Trip")) }
-        if p.citySightseeing { badges.append(Badge(bundledIconName: "activity_sightseeing", sfSymbol: nil, label: "Sightseeing")) }
-        if p.dining          { badges.append(Badge(bundledIconName: "activity_dining", sfSymbol: nil, label: "Dining")) }
-        if p.cruise          { badges.append(Badge(bundledIconName: "activity_cruise", sfSymbol: nil, label: "Cruise")) }
+        if p.hot             { badges.append(Badge(bundledIconName: "weather_warm", label: "Warm")) }
+        if p.cold            { badges.append(Badge(bundledIconName: "weather_cold", label: "Cold")) }
+        if p.snowy           { badges.append(Badge(bundledIconName: "weather_snowy", label: "Snowy")) }
+        if p.rainy           { badges.append(Badge(bundledIconName: "weather_rainy", label: "Rainy")) }
+        if p.windy           { badges.append(Badge(bundledIconName: "weather_windy", label: "Windy")) }
+        if p.beach           { badges.append(Badge(bundledIconName: "activity_beach", label: "Beach")) }
+        if p.ski             { badges.append(Badge(bundledIconName: "activity_snowsports", label: "Snow Sports")) }
+        if p.hiking          { badges.append(Badge(bundledIconName: "activity_hiking", label: "Hiking")) }
+        if p.camping         { badges.append(Badge(bundledIconName: "activity_camping", label: "Camping")) }
+        if p.swimming        { badges.append(Badge(bundledIconName: "activity_swimming", label: "Swimming")) }
+        if p.gym             { badges.append(Badge(bundledIconName: "activity_gym", label: "Gym")) }
+        if p.business        { badges.append(Badge(bundledIconName: "activity_business", label: "Business")) }
+        if p.nightOut        { badges.append(Badge(bundledIconName: "activity_nightout", label: "Night Out")) }
+        if p.baby            { badges.append(Badge(bundledIconName: "activity_baby", label: "Baby")) }
+        if p.themePark       { badges.append(Badge(bundledIconName: "activity_themepark", label: "Theme Park")) }
+        if p.festival        { badges.append(Badge(bundledIconName: "activity_festival", label: "Festival")) }
+        if p.roadTrip        { badges.append(Badge(bundledIconName: "activity_roadtrip", label: "Road Trip")) }
+        if p.citySightseeing { badges.append(Badge(bundledIconName: "activity_sightseeing", label: "Sightseeing")) }
+        if p.dining          { badges.append(Badge(bundledIconName: "activity_dining", label: "Dining")) }
+        if p.cruise          { badges.append(Badge(bundledIconName: "activity_cruise", label: "Cruise")) }
         return badges
     }
 
@@ -585,11 +632,8 @@ struct PackingListView: View {
 
     private func badgeChip(_ badge: Badge) -> some View {
         HStack(spacing: 6) {
-            if let name = badge.bundledIconName, let uiImage = Self.bundledImage(name) {
+            if let uiImage = Self.bundledImage(badge.bundledIconName) {
                 Image(uiImage: uiImage).resizable().scaledToFit().frame(width: 20, height: 20)
-            } else if let symbol = badge.sfSymbol {
-                Image(systemName: symbol).font(.system(size: 12)).foregroundStyle(Brand.green)
-                    .frame(width: 20, height: 20)
             }
             Text(badge.label).font(.montserrat(.semibold, size: 11)).foregroundStyle(Brand.textSecondary)
         }

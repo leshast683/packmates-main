@@ -60,4 +60,52 @@ enum PackingListEngine {
 
         return keys
     }
+
+    // MARK: - Gender badge
+
+    /// A synthetic profile with every flag true, and its all-false
+    /// counterpart - together they probe an item's `suggest` closure at
+    /// both extremes, which is enough to tell whether it's reachable at
+    /// all for a given gender (an OR-of-conditions predicate only needs
+    /// one extreme to be true to prove it's reachable). Port of
+    /// packing-list.js's _ALL_P / _ALL_P_FALSE.
+    private static let allTrueProfile = TripProfile(
+        hot: true, cold: true, snowy: true, rainy: true, windy: true,
+        beach: true, ski: true, hiking: true, camping: true, swimming: true,
+        gym: true, business: true, nightOut: true, baby: true, themePark: true,
+        festival: true, roadTrip: true, citySightseeing: true, dining: true,
+        cruise: true, isInternational: true, springAllergy: true, sarongDest: true
+    )
+    private static let allFalseProfile = TripProfile()
+
+    private static func couldEverSuggest(_ item: PackingItem, gender: Gender) -> Bool {
+        item.suggest(allTrueProfile, gender) || item.suggest(allFalseProfile, gender)
+    }
+
+    /// Port of packing-list.js's getItemGender() - nil for an item
+    /// suggested to everyone (or to neither gender), "male"/"female" only
+    /// for one suggested exclusively to that gender.
+    static func itemGender(category: PackingCategory, name: String) -> Gender? {
+        guard let item = ItemDatabase.all.first(where: { $0.category == category })?.items.first(where: { $0.name == name }) else {
+            return nil
+        }
+        let forMale = couldEverSuggest(item, gender: "male")
+        let forFemale = couldEverSuggest(item, gender: "female")
+        if forMale && !forFemale { return "male" }
+        if !forMale && forFemale { return "female" }
+        return nil
+    }
+
+    /// Port of packing-icons.js's getIconGenderMark() - Accessories items
+    /// (earrings/bracelet/chain/necklace/ring) always render with gendered
+    /// icon art even though some are suggested to everyone, so itemGender()
+    /// alone would miss them. Only an explicit "male" counts as male;
+    /// everything else (female/nonbinary/unset) defaults to female,
+    /// matching getItemIcon()'s own art-variant choice.
+    static func iconGenderMark(name: String, userGender: Gender) -> Gender? {
+        let n = name.lowercased()
+        guard n.contains("earring") || n.contains("bracelet") || n.contains("chain")
+            || n.contains("necklace") || n.contains("ring") else { return nil }
+        return userGender == "male" ? "male" : "female"
+    }
 }
