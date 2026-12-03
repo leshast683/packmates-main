@@ -913,31 +913,54 @@ const DB = (() => {
       return { success: true };
     },
 
+    /* The actual Supabase write shared by savePackState's debounced path
+       and savePackStateImmediate's awaited one. */
+    async _upsertPackState(tripId, state) {
+      const client = await sb(); const uid = _uid();
+      if (!client || !uid) return { success: true };
+      const payload = {
+        trip_id: tripId, user_id: uid,
+        item_state:   state.itemState   || {},
+        dismissed:    state.dismissed   || [],
+        custom_items: state.customItems || {},
+        finished:     !!state.finished,
+      };
+      let { error } = await client.from('packing_state').upsert(payload, { onConflict: 'trip_id,user_id' });
+      if (error && /finished/.test(error.message || '')) {
+        /* packing_state.finished migration not applied yet on this
+           project — retry without it so item_state/dismissed/
+           custom_items still sync instead of the whole row failing. */
+        delete payload.finished;
+        ({ error } = await client.from('packing_state').upsert(payload, { onConflict: 'trip_id,user_id' }));
+      }
+      if (error) {
+        console.error('[DB] savePackState:', error.message);
+        Auth.logError(error.message, { where: 'savePackState' });
+        return { success: false, error: error.message };
+      }
+      _packGuard(tripId).clear();
+      return { success: true };
+    },
+
     /* save packing state to localStorage + Supabase (debounced) */
     savePackState(tripId, state) {
       localStorage.setItem(`pm_pack_${tripId}`, JSON.stringify(state));
       _packGuard(tripId).markDirty();
-      _debounce('pack_' + tripId, async () => {
-        const client = await sb(); const uid = _uid();
-        if (!client || !uid) return;
-        const payload = {
-          trip_id: tripId, user_id: uid,
-          item_state:   state.itemState   || {},
-          dismissed:    state.dismissed   || [],
-          custom_items: state.customItems || {},
-          finished:     !!state.finished,
-        };
-        let { error } = await client.from('packing_state').upsert(payload, { onConflict: 'trip_id,user_id' });
-        if (error && /finished/.test(error.message || '')) {
-          /* packing_state.finished migration not applied yet on this
-             project — retry without it so item_state/dismissed/
-             custom_items still sync instead of the whole row failing. */
-          delete payload.finished;
-          ({ error } = await client.from('packing_state').upsert(payload, { onConflict: 'trip_id,user_id' }));
-        }
-        if (error) { console.error('[DB] savePackState:', error.message); Auth.logError(error.message, { where: 'savePackState' }); }
-        else { _packGuard(tripId).clear(); }
-      }, 2000);
+      _debounce('pack_' + tripId, () => this._upsertPackState(tripId, state), 2000);
+    },
+
+    /* Same as savePackState, but genuinely awaited instead of debounced —
+       for callers (like _acceptJoin below) that reload the page right
+       after saving. A debounced write's timer, and the in-memory
+       SyncGuard flag markDirty() sets, are both wiped out by that reload
+       before they ever fire, so the normal savePackState path silently
+       never reaches the server and the next page load's syncPackState()
+       (or syncTrips(), for a brand new trip) pulls stale/missing server
+       data right back over the local write. */
+    async savePackStateImmediate(tripId, state) {
+      localStorage.setItem(`pm_pack_${tripId}`, JSON.stringify(state));
+      _packGuard(tripId).markDirty();
+      return this._upsertPackState(tripId, state);
     },
 
     /* pull trips from Supabase → update localStorage (returns true if updated) */

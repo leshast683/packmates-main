@@ -3,6 +3,15 @@
 // ═══════════════════════════════════════════════════════════════
 const tripData    = JSON.parse(localStorage.getItem('currentTrip') || '{}');
 const profile     = buildTripProfile(tripData);
+// Every suggested item used to default to qty 1 no matter how many
+// travelers were on the trip (clamped 1-100 the same way newTrip.html
+// clamps the travelers input itself) - a 2-traveler, 5-day trip still
+// showed "x1" on everything until someone manually bumped each one.
+// Defaulting to the traveler count is a reasonable one-per-person guess
+// for a shared packing list; it's still just a default; +/- adjusts it.
+function defaultQty() {
+    return Math.max(1, Math.min(100, parseInt(tripData.travelers) || 1));
+}
 const userGender  = (() => { try { return (Auth?.getSession?.()?.gender) || JSON.parse(localStorage.getItem('pm_session') || 'null')?.gender || 'nonbinary'; } catch { return 'nonbinary'; } })();
 /* "Could this item EVER be suggested" check (renderList()'s pre-filter
    below, and getItemGender() further down) - a single "every flag true"
@@ -294,7 +303,7 @@ let currentSearch  = '';
 
 function buildItemRow(cat, name, isCustom) {
     const key    = getItemKey(cat, name);
-    const state  = itemState[key] || { packed: false, qty: 1 };
+    const state  = itemState[key] || { packed: false, qty: defaultQty() };
     const packed = state.packed;
 
     const article = document.createElement('article');
@@ -335,7 +344,7 @@ function buildItemRow(cat, name, isCustom) {
     // Toggle packed - both the checkbox and the item's own icon do this,
     // so packing an item doesn't require aiming for the smaller checkbox.
     const togglePacked = () => {
-        const cur = itemState[key] || { packed: false, qty: 1 };
+        const cur = itemState[key] || { packed: false, qty: defaultQty() };
         cur.packed = !cur.packed;
         itemState[key] = cur;
         saveState();
@@ -352,7 +361,7 @@ function buildItemRow(cat, name, isCustom) {
     article.querySelectorAll('.qty-btn').forEach(btn => {
         btn.addEventListener('click', e => {
             e.stopPropagation();
-            const cur = itemState[btn.dataset.key] || { packed: false, qty: 1 };
+            const cur = itemState[btn.dataset.key] || { packed: false, qty: defaultQty() };
             cur.qty = Math.max(1, (cur.qty || 1) + parseInt(btn.dataset.delta));
             itemState[btn.dataset.key] = cur;
             saveState();
@@ -572,6 +581,15 @@ function _encodeShare() {
         items,
         custom:    JSON.parse(JSON.stringify(customItems)),
         dismissed: [...dismissed],
+        // These three never made it into the share payload before, so
+        // _acceptJoin's newTrip (below) built its profile from none of
+        // them — the recipient's buildTripProfile() always saw an empty
+        // activityCategories and no real forecast, silently dropping
+        // every activity-specific item (and getting the wrong weather
+        // guess) compared to the sender's own list.
+        activityCategories: tripData.activityCategories || [],
+        destinationCountry: tripData.destinationCountry || null,
+        weatherTags:        tripData.weatherTags || [],
     };
     return btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
 }
@@ -644,9 +662,16 @@ document.getElementById('copyShareUrl').addEventListener('click', () => {
         if (joinAvatar) joinAvatar.textContent = (payload.by || 'PM').slice(0, 2).toUpperCase();
         if (joinBanner) joinBanner.style.display = 'flex';
 
-        document.getElementById('joinAcceptBtn').addEventListener('click', () => {
-            _acceptJoin(payload);
-            joinBanner.style.display = 'none';
+        document.getElementById('joinAcceptBtn').addEventListener('click', async e => {
+            const btn = e.currentTarget;
+            btn.disabled = true;
+            const originalLabel = btn.textContent;
+            btn.textContent = tr('joinTrip.joining') || '…';
+            await _acceptJoin(payload);
+            // _acceptJoin reloads the page on success; this only runs if
+            // that somehow didn't happen (e.g. an unexpected exception).
+            btn.disabled = false;
+            btn.textContent = originalLabel;
         });
         document.getElementById('joinDismissBtn').addEventListener('click', () => {
             joinBanner.style.display = 'none';
@@ -656,7 +681,7 @@ document.getElementById('copyShareUrl').addEventListener('click', () => {
     } catch(e) {}
 })();
 
-function _acceptJoin(payload) {
+async function _acceptJoin(payload) {
     // This creates a NEW trip owned by the recipient, seeded from the
     // sender's shared snapshot — it must NOT reuse payload.sid (the
     // sender's own trip id). Supabase's trips table only allows the
@@ -664,6 +689,7 @@ function _acceptJoin(payload) {
     // recipient's DB.saveTrip() upsert collide with a row they don't own.
     const tripId = 'shared_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
     const _esc = s => String(s ?? '').replace(/[<>"'&]/g, c => ({'<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','&':'&amp;'}[c]));
+    const _VALID_WX_TAGS = new Set(['warm', 'cold', 'rain', 'snow', 'wind']);
     const newTrip = {
         id:          tripId,
         destination: _esc(payload.dest),
@@ -671,6 +697,13 @@ function _acceptJoin(payload) {
         toDate:      payload.to,
         travelers:   Math.max(1, Math.min(100, parseInt(payload.trav) || 1)),
         imageUrl:    tripData.imageUrl || '',
+        activityCategories: Array.isArray(payload.activityCategories)
+            ? payload.activityCategories.map(c => _esc(String(c))).filter(Boolean)
+            : [],
+        destinationCountry: payload.destinationCountry ? _esc(String(payload.destinationCountry)) : null,
+        weatherTags: Array.isArray(payload.weatherTags)
+            ? payload.weatherTags.filter(t => _VALID_WX_TAGS.has(t))
+            : [],
     };
 
     // Merge pack state: remote items take precedence
@@ -688,11 +721,17 @@ function _acceptJoin(payload) {
             safeCustom[safeCat] = names.map(n => _esc(String(n))).filter(Boolean);
     });
 
-    // Save trip + pack state to localStorage + Supabase
+    // Save trip + pack state to localStorage + Supabase. Both awaited
+    // (not fire-and-forget) — the reload right below destroys the JS
+    // context, which otherwise silently dropped the unawaited Supabase
+    // writes (and savePackState's 2s debounce never even got to fire)
+    // before they reached the server. The next page load's syncTrips()/
+    // syncPackState() would then pull the still-stale server state right
+    // back over localStorage, making the newly-joined trip vanish again.
     const joinPackState = { itemState: newItemState, dismissed: payload.dismissed || [], customItems: safeCustom };
     if (typeof DB !== 'undefined') {
-        DB.saveTrip(newTrip);
-        DB.savePackState(tripId, joinPackState);
+        await DB.saveTrip(newTrip);
+        await DB.savePackStateImmediate(tripId, joinPackState);
     } else {
         const trips = JSON.parse(localStorage.getItem('pm_trips') || '[]');
         if (!trips.find(t => t.id === tripId)) trips.push(newTrip);
