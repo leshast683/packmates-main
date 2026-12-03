@@ -9,7 +9,15 @@ const profile     = buildTripProfile(tripData);
 // showed "x1" on everything until someone manually bumped each one.
 // Defaulting to the traveler count is a reasonable one-per-person guess
 // for a shared packing list; it's still just a default; +/- adjusts it.
-function defaultQty() {
+// Items flagged `shared: true` in lib/packing-items.js (a tripod, a
+// first aid kit, baby gear, car-trip gear, etc.) are the opposite case -
+// communal group gear nobody expects one-per-person, which used to show
+// "x4" for a 4-traveler trip just like everything else. `item` is
+// undefined for a custom (user-typed) item, which falls back to the
+// traveler-count guess same as before - there's no way to know if a
+// custom item is meant to be shared.
+function defaultQty(item) {
+    if (item?.shared) return 1;
     return Math.max(1, Math.min(100, parseInt(tripData.travelers) || 1));
 }
 const userGender  = (() => { try { return (Auth?.getSession?.()?.gender) || JSON.parse(localStorage.getItem('pm_session') || 'null')?.gender || 'nonbinary'; } catch { return 'nonbinary'; } })();
@@ -321,9 +329,10 @@ let currentSearch  = '';
 
 
 function buildItemRow(cat, name, isCustom) {
-    const key    = getItemKey(cat, name);
-    const state  = itemState[key] || { packed: false, qty: defaultQty() };
-    const packed = state.packed;
+    const key     = getItemKey(cat, name);
+    const dbItem  = isCustom ? null : (ITEM_DB[cat] || []).find(i => i.name === name);
+    const state   = itemState[key] || { packed: false, qty: defaultQty(dbItem) };
+    const packed  = state.packed;
 
     const article = document.createElement('article');
     article.className = `packing-item${packed ? ' packing-item--packed' : ''}`;
@@ -363,7 +372,7 @@ function buildItemRow(cat, name, isCustom) {
     // Toggle packed - both the checkbox and the item's own icon do this,
     // so packing an item doesn't require aiming for the smaller checkbox.
     const togglePacked = () => {
-        const cur = itemState[key] || { packed: false, qty: defaultQty() };
+        const cur = itemState[key] || { packed: false, qty: defaultQty(dbItem) };
         cur.packed = !cur.packed;
         itemState[key] = cur;
         saveState();
@@ -371,7 +380,19 @@ function buildItemRow(cat, name, isCustom) {
         updateCounts();
         // Trigger milestone notifications after state changes
         if (window.Notify) setTimeout(() => Notify.checkTrip(), 0);
-        if (window.BadgeLevels) setTimeout(() => BadgeLevels.checkBadgeLevelUp(), 0);
+        if (window.BadgeLevels) {
+            setTimeout(() => {
+                BadgeLevels.checkBadgeLevelUp();
+                // Profile's level bar reads lifetime items-packed fresh on
+                // every real page load already - this only matters for the
+                // native-app tab shell (lib/app-shell.js), which keeps
+                // Profile's iframe alive in the background and would
+                // otherwise go on showing whatever tier it had at its last
+                // load until the next full reload. No-ops entirely outside
+                // that shell (plain web, or Profile's tab never preloaded).
+                try { window.top?.PmAppShell?.broadcast?.('loadStreakAndLevel'); } catch (e) {}
+            }, 0);
+        }
     };
     article.querySelector('.packing-check').addEventListener('click', togglePacked);
     article.querySelector('.pl-item-icon-wrap').addEventListener('click', togglePacked);
@@ -380,7 +401,7 @@ function buildItemRow(cat, name, isCustom) {
     article.querySelectorAll('.qty-btn').forEach(btn => {
         btn.addEventListener('click', e => {
             e.stopPropagation();
-            const cur = itemState[btn.dataset.key] || { packed: false, qty: defaultQty() };
+            const cur = itemState[btn.dataset.key] || { packed: false, qty: defaultQty(dbItem) };
             cur.qty = Math.max(1, (cur.qty || 1) + parseInt(btn.dataset.delta));
             itemState[btn.dataset.key] = cur;
             saveState();
@@ -836,66 +857,69 @@ function _broadcastPackUpdate() {
     });
 }
 
-/* ── Supabase background sync: pull fresh pack state, re-render in place if changed ── */
-if (!sessionStorage.getItem('pm_pl_synced') && tripData.id) {
-    (async () => {
-        const before = localStorage.getItem(`pm_pack_${tripData.id}`);
-        const changed = await DB.syncPackState(tripData.id);
-        if (changed && localStorage.getItem(`pm_pack_${tripData.id}`) !== before) {
-            sessionStorage.setItem('pm_pl_synced', '1');
-            /* Used to be location.reload() here. On a cold app launch this
-               almost always fires (local cache is stale/empty vs. Supabase),
-               so it read as the packing page "reloading twice" right after
-               opening the app — a full page reload for what's really just
-               a data refresh. Apply the freshly-synced state to the same
-               in-memory variables the realtime collab handler above already
-               updates live, and re-render, instead of reloading. */
-            const fresh = JSON.parse(localStorage.getItem(`pm_pack_${tripData.id}`) || '{}');
-            itemState   = fresh.itemState   || {};
-            dismissed   = new Set(fresh.dismissed || []);
-            customItems = fresh.customItems || {};
-            renderList();
-            updateCounts();
-        }
-    })().catch(() => {});
-}
+/* Pulls fresh own-row pack state, then merges in what trip-mates already
+   packed (get_trip_packing_states — see its comment below for why that's
+   a separate RPC, not a plain packing_state query), and re-renders in
+   place. Used both for the one-time on-load sync right below AND by
+   collabRefreshBtn's manual "update collaborative list" handler further
+   down — same logic either way, just whether it's automatic-once or
+   on-demand. Never a location.reload(): on a cold app launch the own-row
+   pull almost always fires (local cache is stale/empty vs. Supabase), so
+   reloading here read as the packing page "reloading twice" right after
+   opening the app for what's really just a data refresh. */
+async function _syncSharedPackState() {
+    if (!tripData.id) return;
 
-/* ── Supabase background sync: merge in what trip-mates already packed ──
-   The own-row sync above only ever pulls OUR row — packing_state's RLS
-   grants nothing else directly, by design (migrations 0004/0006/0009).
-   This catches a member up on items trip-mates packed while they were
-   offline, which initRealtimeCollab() above only ever delivers if both
-   people happen to be online at the same moment — essentially never for
-   genuinely async packing. Same merge rule as that live handler: adopt a
-   trip-mate's packed/qty for a key whenever it differs from ours, never
-   touching dismissed/customItems (personal list curation, not shared
-   state). Requires get_trip_packing_states() (migration
-   20261202000001) — a membership-checked SECURITY DEFINER RPC, since
-   packing_state's own RLS can't grant this directly. */
-const _COSYNC_KEY = `pm_pl_cosynced_${tripData.id}`;
-if (tripData.id && !sessionStorage.getItem(_COSYNC_KEY)) {
-    (async () => {
-        const myUserId = Auth.getSession()?.userId;
-        if (!myUserId) return;
+    const before = localStorage.getItem(`pm_pack_${tripData.id}`);
+    const ownChanged = await DB.syncPackState(tripData.id);
+    if (ownChanged && localStorage.getItem(`pm_pack_${tripData.id}`) !== before) {
+        const fresh = JSON.parse(localStorage.getItem(`pm_pack_${tripData.id}`) || '{}');
+        itemState   = fresh.itemState   || {};
+        dismissed   = new Set(fresh.dismissed || []);
+        customItems = fresh.customItems || {};
+    }
+
+    /* packing_state's own RLS (migrations 0004/0006/0009) grants nothing
+       beyond our own row — this is what catches us up on items trip-mates
+       packed while we were offline, which initRealtimeCollab() above only
+       ever delivers live if both people happen to be online at the same
+       moment. Same merge rule as that live handler: adopt a trip-mate's
+       packed/qty for a key whenever it differs from ours, never touching
+       dismissed/customItems (personal list curation, not shared state). */
+    const myUserId = Auth.getSession()?.userId;
+    if (myUserId) {
         const rows = await DB.getTripPackingStates(tripData.id);
-        sessionStorage.setItem(_COSYNC_KEY, '1');
-        if (!rows.length) return;
-
-        let changed = false;
         rows.forEach(row => {
             if (row.user_id === myUserId) return;
             Object.entries(row.item_state || {}).forEach(([k, v]) => {
                 const cur = itemState[k] || {};
                 if (cur.packed !== !!v.packed) {
                     itemState[k] = { packed: !!v.packed, qty: v.qty || cur.qty || 1 };
-                    changed = true;
                 }
             });
         });
-        if (changed) {
-            _syncInProgress = true;
-            saveState(); renderList(); updateCounts();
-            _syncInProgress = false;
-        }
-    })().catch(() => {});
+    }
+
+    _syncInProgress = true;
+    saveState(); renderList(); updateCounts();
+    _syncInProgress = false;
 }
+
+if (tripData.id && !sessionStorage.getItem('pm_pl_synced')) {
+    sessionStorage.setItem('pm_pl_synced', '1');
+    _syncSharedPackState().catch(() => {});
+}
+
+/* Manual "update collaborative list" escape hatch — only shown at all
+   when collabBar itself is (i.e. there's genuinely someone else on this
+   trip), since there's nothing to sync otherwise. Live broadcast updates
+   and the on-load sync above already keep this automatic; this just
+   re-runs the exact same _syncSharedPackState() on demand, in place, with
+   no page reload, for whenever someone wants to be sure right now. */
+document.getElementById('collabRefreshBtn')?.addEventListener('click', async e => {
+    const btn = e.currentTarget;
+    if (btn.classList.contains('pl-collab-refresh--spinning')) return;
+    btn.classList.add('pl-collab-refresh--spinning');
+    try { await _syncSharedPackState(); } catch (err) {}
+    setTimeout(() => btn.classList.remove('pl-collab-refresh--spinning'), 700);
+});
