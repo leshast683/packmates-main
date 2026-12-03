@@ -6,7 +6,7 @@ const PACKMATES_AIRLINES = [
 
   { name: 'Delta Air Lines',    iata: 'DL', region: 'US',
     carry:   { dims: '56×36×23 cm', weight: 'No limit' },
-    checked: { weight: '23 kg / 50 lbs', fee: '$30' } },
+    checked: { weight: '23 kg / 50 lbs', fee: '$45' } },
 
   { name: 'United Airlines',    iata: 'UA', region: 'US',
     carry:   { dims: '56×35×22 cm', weight: 'No limit' },
@@ -41,7 +41,10 @@ const PACKMATES_AIRLINES = [
     checked: { weight: '23 kg / 50 lbs', fee: 'Included' } },
 
   { name: 'Ryanair',            iata: 'FR', region: 'EU',
-    carry:   { dims: '40×20×25 cm', weight: '10 kg' },
+    // Free small bag is 40×30×20 cm with no stated weight limit — the
+    // 10 kg allowance is for the paid Priority & 2 Cabin Bags upgrade,
+    // not the free one (reviewer caught this against Ryanair's own site).
+    carry:   { dims: '40×30×20 cm', weight: 'No limit' },
     checked: { weight: '20 kg / 44 lbs', fee: '€25+' } },
 
   { name: 'EasyJet',            iata: 'U2', region: 'EU',
