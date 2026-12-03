@@ -52,6 +52,7 @@ final class NewTripViewModel {
     private var weatherTask: Task<Void, Never>?
     private let tripRepository = TripRepository()
     private let packingStateRepository = PackingStateRepository()
+    private let pexels = PexelsService()
 
     private static let isoDateFormatter: DateFormatter = {
         let f = DateFormatter()
@@ -156,11 +157,16 @@ final class NewTripViewModel {
             let userId = try await supabase.auth.session.user.id
             let tripId = String(Int(Date().timeIntervalSince1970 * 1000), radix: 36)
             let inviteCode = Self.generateInviteCode()
+            let trimmedDestination = destination.trimmingCharacters(in: .whitespaces)
+            // Same query newTrip.html's fetchCityImage() uses - the hero
+            // card (HeroCardView) otherwise just shows a plain navy
+            // background with no photo at all, unlike the web app's.
+            let imageUrl = await pexels.photoURL(for: "\(trimmedDestination) city travel")
 
             let trip = Trip(
                 id: tripId,
                 name: tripName.trimmingCharacters(in: .whitespaces).isEmpty ? nil : tripName,
-                destination: destination.trimmingCharacters(in: .whitespaces),
+                destination: trimmedDestination,
                 destinationLang: "en",
                 destinationCountry: selectedDestinationCountry,
                 fromDate: Self.isoDateFormatter.string(from: fromDate),
@@ -174,7 +180,7 @@ final class NewTripViewModel {
                 weatherTags: weatherTags,
                 createdAt: ISO8601DateFormatter().string(from: Date()),
                 ownerEmail: try? await supabase.auth.session.user.email,
-                imageUrl: nil
+                imageUrl: imageUrl
             )
 
             try await tripRepository.saveTrip(trip, ownerId: userId)

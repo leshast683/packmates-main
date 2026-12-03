@@ -32,9 +32,6 @@ struct HomeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 header
-                if !viewModel.trips.isEmpty {
-                    statsRow
-                }
                 bento
                 popularSection
                 exploreSection
@@ -112,29 +109,6 @@ struct HomeView: View {
         .background(Color(hex: "b4dccd").opacity(0.88))
         .clipShape(Circle())
         .overlay(Circle().stroke(Brand.border, lineWidth: 1.5))
-    }
-
-    // MARK: Stats
-
-    private var statsRow: some View {
-        HStack(spacing: 0) {
-            statCell(value: "\(viewModel.statTrips)", label: "TRIPS", color: Brand.navy)
-            Divider()
-            statCell(value: "\(viewModel.statPacked)", label: "ITEMS PACKED", color: Brand.green)
-            Divider()
-            statCell(value: "\(viewModel.statDestinations)", label: "DESTINATIONS", color: Brand.tealA)
-        }
-        .background(Brand.surface, in: RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Brand.border, lineWidth: 1.5))
-    }
-
-    private func statCell(value: String, label: String, color: Color) -> some View {
-        VStack(spacing: 3) {
-            Text(value).font(.blauerNue(.heavy, size: 22)).foregroundStyle(color)
-            Text(label).font(.montserrat(.bold, size: 8)).tracking(1.2).foregroundStyle(Brand.textTertiary)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 13)
     }
 
     // MARK: Bento

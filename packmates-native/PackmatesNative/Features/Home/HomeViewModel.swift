@@ -56,6 +56,7 @@ final class HomeViewModel {
     private let packingStateRepository = PackingStateRepository()
     private let profileRepository = ProfileRepository()
     private let dashboardWeatherService = DashboardWeatherService()
+    private let pexels = PexelsService()
 
     /// Sorted newest-first, with active/upcoming trips always ahead of
     /// past ones — matches index.js's `tripsGrid` ordering exactly.
@@ -103,6 +104,7 @@ final class HomeViewModel {
 
         selectCurrentTrip(userId: userId)
         await computeStats()
+        await backfillMissingTripImage()
 
         if let trip = currentTrip?.trip {
             popularItems = PopularItemsData.shownItems(for: trip.activityCategories)
@@ -129,6 +131,30 @@ final class HomeViewModel {
             LastTripStore.set(fallback.id, userId: userId)
         } else {
             currentTrip = nil
+        }
+    }
+
+    /// A trip saved before NewTripViewModel fetched a Pexels photo at
+    /// creation time (or one created by an older client build) has
+    /// imageUrl == nil forever otherwise - HeroCardView just shows a
+    /// plain navy background with no photo, unlike the web app's. Fills
+    /// it in for display immediately; only actually persists it back
+    /// (RLS: trips can only ever be written by their owner) when this
+    /// user owns the trip, not just a joined member viewing it.
+    private func backfillMissingTripImage() async {
+        guard let owned = currentTrip, owned.trip.imageUrl == nil, !owned.trip.destination.isEmpty else { return }
+        guard let url = await pexels.photoURL(for: "\(owned.trip.destination) city travel") else { return }
+
+        var updatedTrip = owned.trip
+        updatedTrip.imageUrl = url
+        let updatedOwned = OwnedTrip(trip: updatedTrip, ownerId: owned.ownerId)
+        currentTrip = updatedOwned
+        if let idx = trips.firstIndex(where: { $0.id == owned.id }) {
+            trips[idx] = updatedOwned
+        }
+
+        if let userId = try? await supabase.auth.session.user.id, userId == owned.ownerId {
+            try? await tripRepository.saveTrip(updatedTrip, ownerId: owned.ownerId)
         }
     }
 
