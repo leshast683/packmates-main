@@ -55,12 +55,14 @@ struct PackingListView: View {
     private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
+                cityBanner
                 header
                 PackingStatsBar(packed: viewModel.packedCount, total: viewModel.totalCount)
                 if !viewModel.collab.othersPresent.isEmpty {
                     collabRow
                 }
                 filtersAndSearch
+                adaptedBadgesRow
                 categorySections
                 emptyStateIfNeeded
                 finishBar
@@ -68,6 +70,37 @@ struct PackingListView: View {
             .padding(.horizontal, 16)
             .padding(.top, 16)
             .padding(.bottom, 110)
+        }
+    }
+
+    // MARK: Destination photo banner
+
+    /// Port of packing-list.js's #cityBanner — a diagonally-clipped hero
+    /// photo using the trip's own imageUrl (NewTripViewModel/
+    /// HomeViewModel's Pexels backfill already guarantee one exists for
+    /// any trip created or opened on a recent build).
+    private var cityBanner: some View {
+        Group {
+            if let urlString = viewModel.trip.imageUrl, let url = URL(string: urlString) {
+                AsyncImage(url: url) { phase in
+                    if case .success(let image) = phase {
+                        image.resizable().scaledToFill()
+                    } else {
+                        Color(hex: "1a2634")
+                    }
+                }
+                .frame(height: 170)
+                .frame(maxWidth: .infinity)
+                .clipShape(DiagonalBannerClip())
+                .overlay(
+                    LinearGradient(
+                        colors: [.black.opacity(0.05), .black.opacity(0.55)],
+                        startPoint: .top, endPoint: .bottom
+                    )
+                    .clipShape(DiagonalBannerClip())
+                )
+                .padding(.horizontal, -16)
+            }
         }
     }
 
@@ -487,5 +520,141 @@ struct PackingListView: View {
         }
         .padding(24)
         .presentationDetents([.height(440)])
+    }
+
+    // MARK: Adapted-for-your-trip badges
+
+    private struct Badge: Identifiable {
+        let id = UUID()
+        let bundledIconName: String?
+        let sfSymbol: String?
+        let label: String
+    }
+
+    /// Port of packing-list.js's profileBadges array — same weather-then-
+    /// activity order, built from the same TripProfile the suggestion
+    /// engine itself uses, so this row can never show a flag that isn't
+    /// actually driving what's on the list below it.
+    private var adaptedBadges: [Badge] {
+        let p = viewModel.profile
+        var badges: [Badge] = []
+        if p.hot             { badges.append(Badge(bundledIconName: nil, sfSymbol: "sun.max.fill", label: "Warm")) }
+        if p.cold            { badges.append(Badge(bundledIconName: nil, sfSymbol: "thermometer.snowflake", label: "Cold")) }
+        if p.snowy           { badges.append(Badge(bundledIconName: nil, sfSymbol: "snowflake", label: "Snowy")) }
+        if p.rainy           { badges.append(Badge(bundledIconName: nil, sfSymbol: "cloud.rain.fill", label: "Rainy")) }
+        if p.windy           { badges.append(Badge(bundledIconName: nil, sfSymbol: "wind", label: "Windy")) }
+        if p.beach           { badges.append(Badge(bundledIconName: "activity_beach", sfSymbol: nil, label: "Beach")) }
+        if p.ski             { badges.append(Badge(bundledIconName: "activity_snowsports", sfSymbol: nil, label: "Snow Sports")) }
+        if p.hiking          { badges.append(Badge(bundledIconName: "activity_hiking", sfSymbol: nil, label: "Hiking")) }
+        if p.camping         { badges.append(Badge(bundledIconName: "activity_camping", sfSymbol: nil, label: "Camping")) }
+        if p.swimming        { badges.append(Badge(bundledIconName: "activity_swimming", sfSymbol: nil, label: "Swimming")) }
+        if p.gym             { badges.append(Badge(bundledIconName: "activity_gym", sfSymbol: nil, label: "Gym")) }
+        if p.business        { badges.append(Badge(bundledIconName: "activity_business", sfSymbol: nil, label: "Business")) }
+        if p.nightOut        { badges.append(Badge(bundledIconName: "activity_nightout", sfSymbol: nil, label: "Night Out")) }
+        if p.baby            { badges.append(Badge(bundledIconName: "activity_baby", sfSymbol: nil, label: "Baby")) }
+        if p.themePark       { badges.append(Badge(bundledIconName: "activity_themepark", sfSymbol: nil, label: "Theme Park")) }
+        if p.festival        { badges.append(Badge(bundledIconName: "activity_festival", sfSymbol: nil, label: "Festival")) }
+        if p.roadTrip        { badges.append(Badge(bundledIconName: "activity_roadtrip", sfSymbol: nil, label: "Road Trip")) }
+        if p.citySightseeing { badges.append(Badge(bundledIconName: "activity_sightseeing", sfSymbol: nil, label: "Sightseeing")) }
+        if p.dining          { badges.append(Badge(bundledIconName: "activity_dining", sfSymbol: nil, label: "Dining")) }
+        if p.cruise          { badges.append(Badge(bundledIconName: "activity_cruise", sfSymbol: nil, label: "Cruise")) }
+        return badges
+    }
+
+    @ViewBuilder
+    private var adaptedBadgesRow: some View {
+        if !adaptedBadges.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("ADAPTED FOR YOUR TRIP")
+                    .font(.montserrat(.heavy, size: 9.5)).tracking(1.1)
+                    .foregroundStyle(Brand.textTertiary)
+                FlowLayout(spacing: 6) {
+                    ForEach(adaptedBadges) { badgeChip($0) }
+                }
+            }
+            .padding(14)
+            .background(
+                LinearGradient(colors: [Brand.green.opacity(0.07), Brand.tealA.opacity(0.05)], startPoint: .topLeading, endPoint: .bottomTrailing),
+                in: RoundedRectangle(cornerRadius: 14)
+            )
+            .overlay(RoundedRectangle(cornerRadius: 14).stroke(Brand.green.opacity(0.18), lineWidth: 1))
+        }
+    }
+
+    private func badgeChip(_ badge: Badge) -> some View {
+        HStack(spacing: 6) {
+            if let name = badge.bundledIconName, let uiImage = Self.bundledImage(name) {
+                Image(uiImage: uiImage).resizable().scaledToFit().frame(width: 20, height: 20)
+            } else if let symbol = badge.sfSymbol {
+                Image(systemName: symbol).font(.system(size: 12)).foregroundStyle(Brand.green)
+                    .frame(width: 20, height: 20)
+            }
+            Text(badge.label).font(.montserrat(.semibold, size: 11)).foregroundStyle(Brand.textSecondary)
+        }
+        .padding(.leading, 4).padding(.trailing, 11).padding(.vertical, 4)
+        .background(Brand.surface, in: Capsule())
+        .overlay(Capsule().stroke(Brand.border, lineWidth: 1))
+    }
+
+    private static var imageCache: [String: UIImage] = [:]
+
+    private static func bundledImage(_ name: String) -> UIImage? {
+        if let cached = imageCache[name] { return cached }
+        guard let url = Bundle.main.url(forResource: name, withExtension: "png"),
+              let data = try? Data(contentsOf: url), let image = UIImage(data: data) else { return nil }
+        imageCache[name] = image
+        return image
+    }
+}
+
+/// Mimics the web banner's clip-path: polygon(0 0, 100% 0, 100% 78%, 0 100%).
+private struct DiagonalBannerClip: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + rect.height * 0.78))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        path.closeSubpath()
+        return path
+    }
+}
+
+/// Simple flex-wrap equivalent for the badge chips — same approach as
+/// TravelerDetailView's own FlowLayout (kept separate/private per-file
+/// rather than shared, since each is a ~15-line Layout with no other call
+/// sites to justify a common module).
+private struct FlowLayout: Layout {
+    var spacing: CGFloat = 8
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let maxWidth = proposal.width ?? .infinity
+        var x: CGFloat = 0, y: CGFloat = 0, rowHeight: CGFloat = 0
+        for subview in subviews {
+            let size = subview.sizeThatFits(.unspecified)
+            if x + size.width > maxWidth, x > 0 {
+                x = 0
+                y += rowHeight + spacing
+                rowHeight = 0
+            }
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+        }
+        return CGSize(width: maxWidth, height: y + rowHeight)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x: CGFloat = bounds.minX, y: CGFloat = bounds.minY, rowHeight: CGFloat = 0
+        for subview in subviews {
+            let size = subview.sizeThatFits(.unspecified)
+            if x + size.width > bounds.maxX, x > bounds.minX {
+                x = bounds.minX
+                y += rowHeight + spacing
+                rowHeight = 0
+            }
+            subview.place(at: CGPoint(x: x, y: y), proposal: .unspecified)
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+        }
     }
 }

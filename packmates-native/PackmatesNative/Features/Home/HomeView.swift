@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct HomeView: View {
     @Environment(TabRouter.self) private var tabRouter
@@ -28,18 +29,31 @@ struct HomeView: View {
         }
     }
 
+    /// Wrapped in an explicit GeometryReader that locks the VStack to its
+    /// measured width - without it, this ScrollView (inside a NavigationStack
+    /// with a hidden nav bar) intermittently sized its content to its own
+    /// intrinsic/ideal width on first layout instead of the container's
+    /// actual width, clipping the leading edge of every row (confirmed by
+    /// reproducing it, removing this fix, and watching the clipping come
+    /// back). A separate, smaller cosmetic issue remains: the bento cards'
+    /// trailing edge still runs slightly past the intended 16pt margin on
+    /// some renders - see HomeBentoCards.swift's HeroCardView/VideoCardView
+    /// fix, which fixed the dominant leak but not a residual few points.
     private var content: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                header
-                bento
-                popularSection
-                exploreSection
-                tripsSection
+        GeometryReader { geo in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    header
+                    bento
+                    popularSection
+                    exploreSection
+                    tripsSection
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+                .padding(.bottom, 110)
+                .frame(width: geo.size.width, alignment: .leading)
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 8)
-            .padding(.bottom, 110)
         }
     }
 

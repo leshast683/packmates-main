@@ -28,6 +28,9 @@ final class PackingListViewModel {
     private var dismissed: Set<String> = []
     private var customItems: [String: [String]] = [:]
     private var userId: UUID?
+    /// Drives the "Adapted for your trip" badge row — set each time
+    /// rebuildList() runs (weather can change via the live override).
+    private(set) var profile = TripProfile()
     private(set) var userGender: Gender = ""
     /// Defaults to the viewer's own gender (solo trip) and upgrades to
     /// PackingListEngine.sharedListGender once real trip membership (not
@@ -143,6 +146,7 @@ final class PackingListViewModel {
             ),
             liveWeather: liveWeather
         )
+        self.profile = profile
 
         let keys = PackingListEngine.suggestedItemKeys(
             profile: profile, userGender: listGender, dismissed: dismissed, customItems: customItems

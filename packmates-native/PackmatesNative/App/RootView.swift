@@ -7,13 +7,33 @@ struct RootView: View {
     var body: some View {
         switch appState.route {
         case .loading:
-            ProgressView()
+            SplashView()
         case .loggedOut:
             WelcomeView()
         case .loggedIn:
             MainTabView()
                 .environment(tabRouter)
         }
+    }
+}
+
+/// Port of the Capacitor app's native splash screen
+/// (ios-app/capacitor.config.json's `SplashScreen` plugin config:
+/// backgroundColor #0d3347, a large green spinner, launchAutoHide false
+/// so it stays up until the app is actually ready) — this app has no
+/// Capacitor plugin to configure, so the same look is just a SwiftUI view
+/// shown for exactly as long as AppState.route stays `.loading` (i.e.
+/// until the initial Supabase session check resolves), rather than a
+/// bare system ProgressView on a plain background.
+private struct SplashView: View {
+    var body: some View {
+        Brand.navyDeep.ignoresSafeArea()
+            .overlay {
+                ProgressView()
+                    .progressViewStyle(.circular)
+                    .tint(Brand.green)
+                    .scaleEffect(1.6)
+            }
     }
 }
 

@@ -104,6 +104,11 @@ struct HeroCardView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
         }
+        // Without this, an AsyncImage photo's native pixel width (often
+        // 1000pt+) can leak upward as this ZStack's own ideal width during
+        // layout, stretching the whole bento VStack - and every card in it,
+        // not just this one - wider than the screen.
+        .frame(maxWidth: .infinity)
         .frame(height: 295)
         .clipShape(RoundedRectangle(cornerRadius: 18))
         .shadow(color: .black.opacity(0.14), radius: 14, y: 8)
@@ -220,12 +225,13 @@ struct WeatherCardView: View {
                         Text(conditionLabel(weather.code)).font(.montserrat(size: 12)).foregroundStyle(.white.opacity(0.85))
                         Text("Feels like \(weather.feelsLike)°").font(.montserrat(size: 10)).foregroundStyle(.white.opacity(0.65))
                     }
-                    Spacer()
-                    VStack(alignment: .trailing, spacing: 6) {
+                    Rectangle().fill(.white.opacity(0.18)).frame(width: 1).frame(maxHeight: .infinity)
+                    VStack(alignment: .leading, spacing: 7) {
                         weatherStat(icon: "thermometer.medium", label: "Feels like", value: "\(weather.feelsLike)°")
                         weatherStat(icon: "humidity", label: "Humidity", value: "\(weather.humidity)%")
                         weatherStat(icon: "wind", label: "Wind", value: "\(weather.wind) mph")
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
 
                 if !weather.days.isEmpty {
@@ -263,12 +269,18 @@ struct WeatherCardView: View {
         .shadow(color: Brand.tealA.opacity(0.25), radius: 12, y: 4)
     }
 
+    /// Port of web's .bc-weather-stat row: icon+label on the left, value on
+    /// the right - label was previously accepted but never actually drawn.
     private func weatherStat(icon: String, label: String, value: String) -> some View {
-        HStack(spacing: 4) {
-            Image(systemName: icon).font(.system(size: 10))
-            Text(value).font(.montserrat(.medium, size: 11))
+        HStack(spacing: 10) {
+            HStack(spacing: 5) {
+                Image(systemName: icon).font(.system(size: 10))
+                Text(label).font(.montserrat(.medium, size: 10.5))
+            }
+            .foregroundStyle(.white.opacity(0.65))
+            Spacer(minLength: 8)
+            Text(value).font(.montserrat(.bold, size: 11)).foregroundStyle(.white)
         }
-        .foregroundStyle(.white.opacity(0.85))
     }
 
     private func conditionLabel(_ code: Int) -> String {
@@ -312,6 +324,10 @@ struct VideoCardView: View {
             }
             .padding(20)
         }
+        // Same fix as HeroCardView above - without an explicit maxWidth,
+        // the video layer's native resolution can leak upward as this
+        // ZStack's ideal width.
+        .frame(maxWidth: .infinity)
         .frame(height: 180)
         .background(Color(hex: "071e2a"))
         .clipShape(RoundedRectangle(cornerRadius: 18))
