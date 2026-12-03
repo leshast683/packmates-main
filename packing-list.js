@@ -21,23 +21,31 @@ function defaultQty(item) {
     return Math.max(1, Math.min(100, parseInt(tripData.travelers) || 1));
 }
 const userGender  = (() => { try { return (Auth?.getSession?.()?.gender) || JSON.parse(localStorage.getItem('pm_session') || 'null')?.gender || 'nonbinary'; } catch { return 'nonbinary'; } })();
-/* Which items are SUGGESTED (and so the total item count) must be the
-   same for every member looking at a shared trip's packing list - a
-   trip shared between a male and a female traveler must show BOTH of
-   their gender-specific items (dresses AND a suit, say), not whichever
-   one person's own profile gender happens to be viewing it, and the
-   same union applies no matter whether anyone on the trip is nonbinary
-   too. userGender above still personalizes which ICON/gender badge an
-   individual item shows (buildItemRow below) - only the SUGGESTED SET
-   must stop depending on whoever's currently viewing it.
-   SHARED_LIST_GENDER (lib/packing-items.js) is the sentinel that makes
-   getSuggestedItemKeys do that male+female union instead of a single
-   gender's view; itemSuggestedForSharedList/_couldEverSuggestShared
-   below do the same for this file's own direct item.suggest()/
-   _couldEverSuggest() calls. */
-const LIST_GENDER = SHARED_LIST_GENDER;
-function _couldEverSuggestShared(item) {
-    return _couldEverSuggest(item, 'male') || _couldEverSuggest(item, 'female');
+/* A SOLO trip's suggested set should reflect the one person actually
+   packing it - their own gender, same as always. A trip genuinely
+   SHARED with other real members has to show BOTH a male and a female
+   traveler's gender-specific items together (dresses AND a suit, say),
+   not whichever one person's own profile gender happens to be viewing
+   it - otherwise two people looking at "the same list" see different
+   item counts. listGender starts at userGender (solo default) and
+   initRealtimeCollab() below flips it to SHARED_LIST_GENDER (lib/
+   packing-items.js's sentinel for that male+female union) the moment
+   it learns this trip actually has other real members, re-rendering
+   once that's known - there's no synchronous way to know membership
+   before the very first paint. userGender itself still personalizes
+   which ICON/gender badge an individual item shows (buildItemRow
+   below) regardless of listGender - that's purely cosmetic either way.
+   _suggestForList/_couldEverSuggestForList below read listGender's
+   CURRENT value every time they're called (a `let`, not re-captured),
+   so the one re-render after upgrading it is all that's needed. */
+let listGender = userGender;
+function _suggestForList(item, profile) {
+    return listGender === SHARED_LIST_GENDER ? itemSuggestedForSharedList(item, profile) : item.suggest(profile, listGender);
+}
+function _couldEverSuggestForList(item) {
+    return listGender === SHARED_LIST_GENDER
+        ? (_couldEverSuggest(item, 'male') || _couldEverSuggest(item, 'female'))
+        : _couldEverSuggest(item, listGender);
 }
 /* "Could this item EVER be suggested" check (renderList()'s pre-filter
    below, and getItemGender() further down) - a single "every flag true"
@@ -193,7 +201,7 @@ if (profile.cruise)          profileBadges.push(_act('activity_cruise.png',     
 // ALWAYS_SUGGEST_CATS provided by lib/packing-items.js
 
 function getSuggestedKeys() {
-    return getSuggestedItemKeys({ profile, userGender: LIST_GENDER, dismissed, customItems });
+    return getSuggestedItemKeys({ profile, userGender: listGender, dismissed, customItems });
 }
 
 function updateCounts() {
@@ -206,7 +214,7 @@ function updateCounts() {
         let n = 0;
         Object.entries(ITEM_DB).forEach(([cat, items]) => {
             items.forEach(item => {
-                if (itemSuggestedForSharedList(item, profile) && dismissed.has(getItemKey(cat, item.name))) n++;
+                if (_suggestForList(item, profile) && dismissed.has(getItemKey(cat, item.name))) n++;
             });
         });
         return n;
@@ -484,11 +492,11 @@ function renderList() {
     Object.entries(ITEM_DB).forEach(([cat, dbItems]) => {
         const entries = dbItems
             .filter(item => {
-                if (!_couldEverSuggestShared(item)) return false;
+                if (!_couldEverSuggestForList(item)) return false;
                 const key = getItemKey(cat, item.name);
                 // Essentials & Electronics always count as suggested even if dismissed
                 const alwaysCat = ALWAYS_SUGGEST_CATS.has(cat);
-                const isSugg = itemSuggestedForSharedList(item, profile) && (!dismissed.has(key) || alwaysCat);
+                const isSugg = _suggestForList(item, profile) && (!dismissed.has(key) || alwaysCat);
                 if (!isSugg) return showAllItems || !!currentSearch;
                 // Deduplicate suggested items by name across categories
                 const normName = item.name.toLowerCase().trim();
@@ -498,7 +506,7 @@ function renderList() {
             })
             .map(item => ({
                 name: item.name,
-                isSuggested: itemSuggestedForSharedList(item, profile) && (!dismissed.has(getItemKey(cat, item.name)) || ALWAYS_SUGGEST_CATS.has(cat))
+                isSuggested: _suggestForList(item, profile) && (!dismissed.has(getItemKey(cat, item.name)) || ALWAYS_SUGGEST_CATS.has(cat))
             }));
 
         if (!entries.length) return;
@@ -757,6 +765,18 @@ function _broadcastState() {
        below falls back to this list whenever presence has nobody else
        currently active. */
     const otherMembers = (await DB.getTripMembers(tid)).filter(m => m.user_id !== myUserId);
+
+    /* The very first render (above, at module load) had no way to know
+       yet whether this trip has other real members, so it used the
+       solo-trip default (listGender = userGender). Now that's known -
+       upgrade to the male+female union and re-render if it turns out
+       this IS actually shared, so two people never see different item
+       counts for "the same list". A solo trip leaves listGender alone. */
+    if (otherMembers.length) {
+        listGender = SHARED_LIST_GENDER;
+        renderList();
+        updateCounts();
+    }
 
     function _renderCollabBar(people, { live }) {
         const bar = document.getElementById('collabBar');
