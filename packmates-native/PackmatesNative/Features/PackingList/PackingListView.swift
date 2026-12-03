@@ -209,16 +209,8 @@ struct PackingListView: View {
 
     private func categoryCard(category: PackingCategory, items: [PackingListViewModel.DisplayItem]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 8) {
-                Text(category.rawValue.uppercased())
-                    .font(.montserrat(.bold, size: 10.5)).tracking(1.2).foregroundStyle(Brand.textSecondary)
-                Spacer()
-                Text("\(items.count)")
-                    .font(.montserrat(.bold, size: 9.5)).foregroundStyle(Brand.textTertiary)
-                    .padding(.horizontal, 7).padding(.vertical, 1.5)
-                    .background(Brand.surface, in: RoundedRectangle(cornerRadius: 5))
-                    .overlay(RoundedRectangle(cornerRadius: 5).stroke(Brand.border, lineWidth: 1))
-            }
+            Text(category.rawValue.uppercased())
+                .font(.montserrat(.bold, size: 10.5)).tracking(1.2).foregroundStyle(Brand.textSecondary)
             .padding(.horizontal, 14).padding(.vertical, 11)
             .background(Brand.bg)
             .overlay(alignment: .bottom) { Rectangle().fill(Brand.border).frame(height: 1) }
@@ -286,6 +278,15 @@ struct PackingListView: View {
                 }
                 Button { viewModel.incrementQty(item) } label: {
                     Image(systemName: "plus").font(.system(size: 10, weight: .bold)).foregroundStyle(Brand.textSecondary)
+                }
+                // Visible delete, matching packing-list.js's always-shown
+                // red dismiss-btn next to the qty steppers - swipeActions
+                // below still works too, this just doesn't require the
+                // user to discover a swipe gesture to find it.
+                Button { viewModel.dismiss(item) } label: {
+                    Image(systemName: "xmark").font(.system(size: 9, weight: .bold)).foregroundStyle(Color(hex: "c0392b"))
+                        .frame(width: 18, height: 18)
+                        .background(Color(hex: "fdecea"), in: Circle())
                 }
             }
             .buttonStyle(.plain)
@@ -401,41 +402,90 @@ struct PackingListView: View {
     // MARK: Share sheet
 
     private var inviteCode: String {
-        viewModel.trip.inviteCode ?? "—"
+        viewModel.trip.inviteCode ?? viewModel.trip.id
     }
 
+    /// Same joinTrip.html link the web app's Share modal builds
+    /// (packing-list.js's _buildShareUrl()) - iOS doesn't have its own
+    /// join-by-link screen yet, so sharing this exact URL is what lets a
+    /// recipient actually join the same trip (via the web join flow);
+    /// once they're a real trip_members row, the trip shows up for them
+    /// on iOS too, same backend either way.
+    private var shareURL: String {
+        "https://packmatesai.com/joinTrip.html?code=\(inviteCode.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? inviteCode)"
+    }
+
+    @State private var showingCopiedToast = false
+
     private var shareSheet: some View {
-        NavigationStack {
-            VStack(spacing: 18) {
-                Image(systemName: "person.2.fill").font(.system(size: 30)).foregroundStyle(Brand.green)
-                Text("Share this code with your travel companions. Anyone with it can join and pack together in real time.")
-                    .font(.montserrat(size: 13)).foregroundStyle(Brand.textSecondary)
-                    .multilineTextAlignment(.center)
-                Text(inviteCode)
-                    .font(.montserrat(.bold, size: 22)).tracking(2)
+        VStack(spacing: 0) {
+            HStack {
+                Text("SHARE PACKING LIST")
+                    .font(.montserrat(.bold, size: 15)).tracking(0.5)
                     .foregroundStyle(Brand.textPrimary)
-                    .padding(.vertical, 14).frame(maxWidth: .infinity)
-                    .background(Brand.bg, in: RoundedRectangle(cornerRadius: 12))
-                ShareLink(item: "Join my packing list on Packmates AI — invite code: \(inviteCode)") {
-                    HStack(spacing: 7) {
-                        Image(systemName: "square.and.arrow.up")
-                        Text("Share via…").font(.montserrat(.bold, size: 13))
-                    }
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity).padding(.vertical, 13)
-                    .background(Brand.green, in: RoundedRectangle(cornerRadius: 12))
-                }
                 Spacer()
-            }
-            .padding(24)
-            .navigationTitle("Share Packing List")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Close") { showingShare = false }
+                Button { showingShare = false } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Brand.textSecondary)
+                        .frame(width: 30, height: 30)
+                        .background(Brand.bg, in: RoundedRectangle(cornerRadius: 9))
                 }
             }
+            .padding(.bottom, 18)
+
+            Image(systemName: "square.and.arrow.up")
+                .font(.system(size: 28)).foregroundStyle(Brand.green)
+                .padding(.bottom, 14)
+
+            Text("Share this link with your travel companions. Anyone with the link can join and pack together in real time.")
+                .font(.montserrat(size: 12.5)).foregroundStyle(Brand.textSecondary)
+                .multilineTextAlignment(.center)
+                .padding(.bottom, 20)
+
+            Button {
+                UIPasteboard.general.string = shareURL
+                showingCopiedToast = true
+                Task {
+                    try? await Task.sleep(for: .seconds(2))
+                    showingCopiedToast = false
+                }
+            } label: {
+                HStack(spacing: 7) {
+                    Image(systemName: "doc.on.doc").font(.system(size: 13, weight: .semibold))
+                    Text("Copy Link").font(.montserrat(.bold, size: 13))
+                }
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity).padding(.vertical, 13)
+                .background(Brand.tealA, in: RoundedRectangle(cornerRadius: 10))
+            }
+            if showingCopiedToast {
+                Text("Link copied!").font(.montserrat(size: 11.5)).foregroundStyle(Brand.green)
+                    .padding(.top, 6)
+            }
+
+            Text("or")
+                .font(.montserrat(.semibold, size: 11.5)).foregroundStyle(Brand.textTertiary)
+                .padding(.vertical, 12)
+
+            ShareLink(item: URL(string: shareURL) ?? URL(string: "https://packmatesai.com")!) {
+                HStack(spacing: 7) {
+                    Image(systemName: "square.and.arrow.up").font(.system(size: 13, weight: .semibold))
+                    Text("Share via…").font(.montserrat(.bold, size: 13))
+                }
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity).padding(.vertical, 13)
+                .background(Brand.green, in: RoundedRectangle(cornerRadius: 10))
+            }
+
+            HStack(alignment: .top, spacing: 6) {
+                Image(systemName: "info.circle").font(.system(size: 12)).foregroundStyle(Brand.textTertiary)
+                Text("Changes sync live across all devices using the same link.")
+                    .font(.montserrat(size: 11)).foregroundStyle(Brand.textTertiary)
+            }
+            .padding(.top, 18)
         }
-        .presentationDetents([.medium])
+        .padding(24)
+        .presentationDetents([.height(440)])
     }
 }
