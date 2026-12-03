@@ -2,6 +2,38 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <script>
+    /* TEMPORARY debug aid: the dashboard (bento grid, stats, Others Also
+       Packed, Explore Destinations) has been reported broken on several
+       real devices/accounts, but a from-scratch simulation of the exact
+       same deployed code with no errors - meaning whatever's actually
+       throwing on those devices has to be seen live to find. This paints
+       any uncaught error directly onto the page in a hard-to-miss green
+       banner, so it can be screenshotted without needing dev tools open.
+       Remove once the real cause is found and fixed. */
+    (function () {
+      function showDebugError(label, detail) {
+        try {
+          var el = document.createElement('div');
+          el.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:999999;background:#0a3d0a;color:#7dffb0;font:12px/1.4 monospace;padding:12px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;border-bottom:4px solid #2ecc71;';
+          el.textContent = '[PM DEBUG] ' + label + '\n' + detail;
+          document.documentElement.appendChild(el);
+        } catch (e) {}
+      }
+      window.addEventListener('error', function (e) {
+        var detail = (e.message || 'unknown error') +
+          '\n  at ' + (e.filename || '?') + ':' + (e.lineno || '?') + ':' + (e.colno || '?') +
+          (e.error && e.error.stack ? '\n' + e.error.stack : '');
+        showDebugError('Uncaught error', detail);
+      });
+      window.addEventListener('unhandledrejection', function (e) {
+        var reason = e.reason;
+        var detail = (reason && reason.message) || String(reason);
+        if (reason && reason.stack) detail += '\n' + reason.stack;
+        showDebugError('Unhandled promise rejection', detail);
+      });
+    })();
+  </script>
   <script src="https://analytics.ahrefs.com/analytics.js" data-key="ZwbceU4znFxojIMuQlrb0Q" async></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <script src="lib/deep-link.js"></script>
