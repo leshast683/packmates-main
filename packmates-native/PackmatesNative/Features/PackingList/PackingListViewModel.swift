@@ -39,8 +39,15 @@ final class PackingListViewModel {
     /// showed "1" on everything until someone manually bumped each one.
     /// Defaulting to the traveler count is a reasonable one-per-person
     /// guess for a shared packing list; it's still just a default, and
-    /// the +/- steppers adjust it same as before.
-    private var defaultQty: Int { max(1, min(100, trip.travelers)) }
+    /// the +/- steppers adjust it same as before. Items flagged
+    /// `shared: true` in ItemDatabase (a first aid kit, a tripod, baby
+    /// gear, etc.) are the opposite case - communal group gear nobody
+    /// expects one-per-person - so they stay at 1 regardless of
+    /// travelers, matching web's defaultQty(item).
+    private func defaultQty(category: PackingCategory, name: String) -> Int {
+        if ItemDatabase.isShared(category: category, name: name) { return 1 }
+        return max(1, min(100, trip.travelers))
+    }
 
     init(trip: Trip) {
         self.trip = trip
@@ -125,7 +132,7 @@ final class PackingListViewModel {
             let parts = key.components(separatedBy: "::")
             guard parts.count == 2, let category = PackingCategory(rawValue: parts[0]) else { continue }
             let name = parts[1]
-            let state = itemState[key] ?? ItemState(qty: defaultQty)
+            let state = itemState[key] ?? ItemState(qty: defaultQty(category: category, name: name))
             let isCustom = (customItems[category.rawValue] ?? []).contains(name)
             if grouped[category] == nil { order.append(category) }
             grouped[category, default: []].append(
@@ -138,7 +145,7 @@ final class PackingListViewModel {
     }
 
     func togglePacked(_ item: DisplayItem) {
-        var state = itemState[item.key] ?? ItemState(qty: defaultQty)
+        var state = itemState[item.key] ?? ItemState(qty: defaultQty(category: item.category, name: item.name))
         state.packed.toggle()
         itemState[item.key] = state
         rebuildList(liveWeather: nil)
@@ -146,7 +153,7 @@ final class PackingListViewModel {
     }
 
     func incrementQty(_ item: DisplayItem) {
-        var state = itemState[item.key] ?? ItemState(qty: defaultQty)
+        var state = itemState[item.key] ?? ItemState(qty: defaultQty(category: item.category, name: item.name))
         state.qty += 1
         itemState[item.key] = state
         rebuildList(liveWeather: nil)
@@ -154,7 +161,7 @@ final class PackingListViewModel {
     }
 
     func decrementQty(_ item: DisplayItem) {
-        var state = itemState[item.key] ?? ItemState(qty: defaultQty)
+        var state = itemState[item.key] ?? ItemState(qty: defaultQty(category: item.category, name: item.name))
         state.qty = max(1, state.qty - 1)
         itemState[item.key] = state
         rebuildList(liveWeather: nil)
@@ -196,5 +203,9 @@ final class PackingListViewModel {
         guard let userId else { return }
         let state = PackingState(itemState: itemState, dismissed: dismissed, customItems: customItems, finished: isFinished)
         Task { await packingStateRepository.save(tripId: trip.id, userId: userId, state: state) }
+        // See RealtimeCollabManager's type-level comment for why this
+        // (not postgres_changes) is what's actually relied on to reach
+        // another trip member live.
+        Task { await collab.broadcastPackUpdate(itemState: itemState) }
     }
 }
