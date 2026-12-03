@@ -77,9 +77,11 @@ body > main {
 .pl-back-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   padding: 0 16px;
   height: 38px;
+  min-width: 140px;
   background: var(--surface);
   color: var(--text-2);
   border: 1.5px solid var(--border);
@@ -1028,13 +1030,28 @@ body > main {
 }
 .pl-collab-dot {
   width: 7px; height: 7px; border-radius: 50%;
-  background: #4fd1c5; margin-left: auto;
+  background: #4fd1c5; margin-left: 2px;
   opacity: .45;
 }
 .pl-collab-bar--live .pl-collab-dot {
   animation: pulse 1.8s ease-in-out infinite;
 }
 @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:.35; } }
+/* Manual "update collaborative list" escape hatch - the live broadcast
+   (initRealtimeCollab, packing-list.js) and the on-load catch-up merge
+   already keep this automatic; this button re-runs that same sync on
+   demand, in place, with no page reload, for whenever someone just
+   wants to be sure right now. */
+.pl-collab-refresh {
+  display: flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; margin-left: auto;
+  background: rgba(79,209,197,.12); border: none; border-radius: 50%;
+  color: #4fd1c5; cursor: pointer; padding: 0;
+  transition: background .15s ease, transform .4s ease;
+}
+.pl-collab-refresh:hover { background: rgba(79,209,197,.22); }
+.pl-collab-refresh.pl-collab-refresh--spinning svg { animation: collabRefreshSpin .7s linear; }
+@keyframes collabRefreshSpin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
 .pl-collab-avatars { display: flex; align-items: center; }
 .pl-collab-avatars span {
   width: 18px; height: 18px; border-radius: 50%;
