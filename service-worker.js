@@ -1,4 +1,4 @@
-const CACHE = 'packmates-v5';
+const CACHE = 'packmates-v6';
 
 const PRECACHE = [
   '/img/appIcon.png',
