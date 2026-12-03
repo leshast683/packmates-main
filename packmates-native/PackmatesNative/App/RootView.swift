@@ -61,6 +61,7 @@ private struct MainTabView: View {
 /// on web, `LastTripStore` here) rather than requiring a trip be picked
 /// again.
 private struct PackingTabView: View {
+    @Environment(TabRouter.self) private var tabRouter
     @State private var trip: Trip?
     @State private var isLoading = true
 
@@ -72,7 +73,7 @@ private struct PackingTabView: View {
                 } else if let trip {
                     PackingListView(trip: trip)
                 } else {
-                    ContentUnavailableView("No trip selected", systemImage: "checklist", description: Text("Open a trip from Home to start packing."))
+                    NoTripPackingEmptyState { tabRouter.selected = .newTrip }
                 }
             }
             .task { await loadLastTrip() }
@@ -85,6 +86,45 @@ private struct PackingTabView: View {
         guard let userId = try? await supabase.auth.session.user.id,
               let tripId = LastTripStore.get(userId: userId) else { return }
         trip = try? await TripRepository().fetchTrips().first { $0.id == tripId }?.trip
+    }
+}
+
+/// Branded replacement for a bare ContentUnavailableView - matches
+/// HeroCardView's own "no trip yet" state on Home (same icon/headline/
+/// button treatment) instead of a plain system icon + text, with a real
+/// tappable button that routes to New Trip rather than just telling the
+/// user to go find one themselves.
+private struct NoTripPackingEmptyState: View {
+    let onCreateTrip: () -> Void
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Image("LaunchIcon")
+                .resizable().scaledToFill()
+                .frame(width: 64, height: 64)
+                .clipShape(RoundedRectangle(cornerRadius: 16))
+                .shadow(radius: 8)
+            VStack(spacing: 6) {
+                Text("No Trip Yet")
+                    .font(.blauerNue(.heavy, size: 20))
+                    .foregroundStyle(.white)
+                Text("Create a trip to get your weather-aware packing list.")
+                    .font(.montserrat(size: 12))
+                    .foregroundStyle(.white.opacity(0.55))
+                    .multilineTextAlignment(.center)
+            }
+            Button(action: onCreateTrip) {
+                Text("Create a Trip")
+                    .font(.montserrat(.bold, size: 13))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 22).padding(.vertical, 11)
+                    .background(Brand.green, in: RoundedRectangle(cornerRadius: 10))
+            }
+            .buttonStyle(.plain)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(32)
+        .background(Brand.navyDeep)
     }
 }
 
