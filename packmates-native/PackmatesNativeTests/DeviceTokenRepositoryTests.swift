@@ -27,7 +27,7 @@ struct DeviceTokenRepositoryTests {
 
         let token = "native-test-token-\(UUID().uuidString)"
         defer {
-            Task { try? await supabase.from("device_tokens").delete().eq("token", value: token).execute() }
+            Task { _ = try? await supabase.from("device_tokens").delete().eq("token", value: token).execute() }
         }
 
         try await DeviceTokenRepository().register(token: token, userId: userId)
@@ -52,7 +52,7 @@ struct DeviceTokenRepositoryTests {
 
         let token = "native-test-token-\(UUID().uuidString)"
         defer {
-            Task { try? await supabase.from("device_tokens").delete().eq("token", value: token).execute() }
+            Task { _ = try? await supabase.from("device_tokens").delete().eq("token", value: token).execute() }
         }
 
         try await DeviceTokenRepository().register(token: token, userId: userId)
