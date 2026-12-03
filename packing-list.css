@@ -1005,7 +1005,12 @@ body > main {
 .pl-share-btn:hover { opacity: .9; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(124,198,62,.5); }
 .pl-share-btn:active { transform: translateY(0); }
 
-/* ── Collab bar ── */
+/* ── Collab bar ──
+   Two states, same pill: a calm/static "this trip is shared with X, Y"
+   baseline (shown the instant real trip members exist — see
+   DB.getTripMembers in initRealtimeCollab, packing-list.js) upgrades to
+   an energized "--live" look the moment presence detects someone
+   actually online right now. */
 .pl-collab-bar {
   display: flex; align-items: center; gap: 8px;
   background: rgba(12,122,122,.15);
@@ -1014,10 +1019,19 @@ body > main {
   padding: 8px 14px;
   margin-bottom: 12px;
   font-size: .78rem; color: #4fd1c5;
+  transition: background .25s ease, border-color .25s ease, box-shadow .25s ease;
+}
+.pl-collab-bar--live {
+  background: rgba(79,209,197,.16);
+  border-color: rgba(79,209,197,.45);
+  box-shadow: 0 0 0 1px rgba(79,209,197,.08), 0 2px 10px rgba(79,209,197,.15);
 }
 .pl-collab-dot {
   width: 7px; height: 7px; border-radius: 50%;
   background: #4fd1c5; margin-left: auto;
+  opacity: .45;
+}
+.pl-collab-bar--live .pl-collab-dot {
   animation: pulse 1.8s ease-in-out infinite;
 }
 @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:.35; } }

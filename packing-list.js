@@ -720,26 +720,43 @@ function _broadcastState() {
     const AVATAR_COLORS = ['#7cc63e','#4a90d9','#e67e22','#9b59b6','#e74c3c','#1abc9c','#f39c12'];
     const myName = Auth.getSession()?.name || 'You';
 
-    // Presence: who's ACTUALLY here right now, not just "made a change
-    // recently" — the two are complementary. Presence answers "is anyone
-    // else looking at this list at this moment"; postgres_changes below
-    // answers "did someone just pack something".
-    function _renderPresence(channel) {
-        const state = channel.presenceState();
-        const others = Object.values(state).flat().filter(p => p.user_id !== myUserId);
+    /* Real trip members (not just whoever's online right now) - this is
+       what makes collabBar a persistent "this trip is shared" indicator
+       instead of only ever appearing the instant someone else happens to
+       have the list open at the same moment. Fetched once; _renderPresence
+       below falls back to this list whenever presence has nobody else
+       currently active. */
+    const otherMembers = (await DB.getTripMembers(tid)).filter(m => m.user_id !== myUserId);
+
+    function _renderCollabBar(people, { live }) {
         const bar = document.getElementById('collabBar');
         const lbl = document.getElementById('collabLabel');
         const avatarsEl = document.getElementById('collabAvatars');
-        if (!others.length) { if (bar) bar.style.display = 'none'; return; }
-        if (bar) bar.style.display = 'flex';
-        if (lbl) lbl.textContent = others.length === 1
-            ? tr('pack.collab.oneHere', { name: others[0].name })
-            : tr('pack.collab.manyHere', { count: others.length });
+        if (!people.length) { if (bar) bar.style.display = 'none'; return; }
+        if (bar) { bar.style.display = 'flex'; bar.classList.toggle('pl-collab-bar--live', live); }
+        if (lbl) lbl.textContent = live
+            ? (people.length === 1
+                ? tr('pack.collab.oneHere', { name: people[0].name })
+                : tr('pack.collab.manyHere', { count: people.length }))
+            : tr('pack.collab.sharedWith', { names: people.map(p => p.name || tr('tripPreview.aPackmate')).join(', ') });
         if (avatarsEl) {
-            avatarsEl.innerHTML = others.slice(0, 4).map((p, i) =>
+            avatarsEl.innerHTML = people.slice(0, 4).map((p, i) =>
                 `<span style="background:${AVATAR_COLORS[i % AVATAR_COLORS.length]}" title="${escapeHtml(p.name || '')}">${escapeHtml((p.name || '?').trim().charAt(0).toUpperCase())}</span>`
             ).join('');
         }
+    }
+    _renderCollabBar(otherMembers, { live: false });
+
+    // Presence: who's ACTUALLY here right now, not just "made a change
+    // recently" — the two are complementary. Presence answers "is anyone
+    // else looking at this list at this moment"; postgres_changes below
+    // answers "did someone just pack something". No one currently present
+    // falls back to the persistent otherMembers state above rather than
+    // hiding the bar outright — the trip is still shared either way.
+    function _renderPresence(channel) {
+        const state = channel.presenceState();
+        const others = Object.values(state).flat().filter(p => p.user_id !== myUserId);
+        _renderCollabBar(others.length ? others : otherMembers, { live: !!others.length });
     }
 
     const channel = sbClient.channel(`packing-state-${tid}`, { config: { presence: { key: myUserId } } })
