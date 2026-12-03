@@ -226,9 +226,13 @@ struct TravelerDetailView: View {
     private enum ChipStyle { case plain, place, activity }
 
     private func chipSection(_ title: String, _ items: [String], style: ChipStyle) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        // Port of discover.html's activityIcon(a) prefix on each Favorite
+        // Activities chip - travel-style/place chips stay plain text,
+        // matching the web modal exactly.
+        let displayItems = style == .activity ? items.map { "\(ActivityIcons.icon(for: $0)) \($0)" } : items
+        return VStack(alignment: .leading, spacing: 8) {
             Text(title).font(.montserrat(.bold, size: 10)).tracking(0.8).foregroundStyle(Brand.textTertiary)
-            FlowChipsLayout(items: items) { item in
+            FlowChipsLayout(items: displayItems) { item in
                 chip(item, style: style)
             }
         }

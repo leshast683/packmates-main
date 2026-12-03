@@ -120,6 +120,7 @@
 		BA86402B7A48BA4398B9395E /* SocialEventsManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 243C3F9E9D8E276F069A96F5 /* SocialEventsManagerTests.swift */; };
 		BCD3957F7BE3FFCEF1A612B4 /* activity_gym.png in Resources */ = {isa = PBXBuildFile; fileRef = 28F643AD07ED56304FA1763E /* activity_gym.png */; };
 		BD2DC6AD6CAF0D8AAF26356D /* Profile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FB5FF6B56B7D4BEE38590AB /* Profile.swift */; };
+		72F1F9DF743A4678979F05FD /* ActivityIcons.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88E01F7E7DCB478397E2AEC5 /* ActivityIcons.swift */; };
 		BD38DDC23359D624BF7DD7B4 /* PackingIcons.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36CE57929252B3428E7297B1 /* PackingIcons.swift */; };
 		BD430F339A516977223A9837 /* DiscoverModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5A3E901B1ECA67354642C92 /* DiscoverModels.swift */; };
 		BD79B2DC57BFD22DD2CF4042 /* activity_sightseeing.png in Resources */ = {isa = PBXBuildFile; fileRef = 5D7E69C1342FC1BFEE44C6C6 /* activity_sightseeing.png */; };
@@ -214,6 +215,7 @@
 		49D3034D07390C25ACD7CD2E /* PackmatesNative.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PackmatesNative.entitlements; sourceTree = "<group>"; };
 		4EEE1389B38CCBD680AD001C /* WeatherChangeNotificationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherChangeNotificationTests.swift; sourceTree = "<group>"; };
 		4FB5FF6B56B7D4BEE38590AB /* Profile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Profile.swift; sourceTree = "<group>"; };
+		88E01F7E7DCB478397E2AEC5 /* ActivityIcons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityIcons.swift; sourceTree = "<group>"; };
 		503007C63FE59E4A80D77907 /* PasswordResetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordResetTests.swift; sourceTree = "<group>"; };
 		52BDBFA1D9D041453CB503A1 /* DeviceTokenRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceTokenRepository.swift; sourceTree = "<group>"; };
 		536F68ACE91BD038821C9592 /* activity_snowsports.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = activity_snowsports.png; sourceTree = "<group>"; };
@@ -466,6 +468,7 @@
 		65277A8B19E6F318C8E59CB0 /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				88E01F7E7DCB478397E2AEC5 /* ActivityIcons.swift */,
 				E5A3E901B1ECA67354642C92 /* DiscoverModels.swift */,
 				FE7F67890124011F87A471F8 /* NotificationEntry.swift */,
 				712EC50C91FC34313DCF13ED /* PackingState.swift */,
@@ -902,6 +905,7 @@
 				1BC1AD6A302D91EFC0D2402A /* PackmatesNativeApp.swift in Sources */,
 				2989CDA4A1AE21735A0A80D9 /* PexelsService.swift in Sources */,
 				41D9881C23B9497618B9B097 /* PopularItemsData.swift in Sources */,
+				72F1F9DF743A4678979F05FD /* ActivityIcons.swift in Sources */,
 				BD2DC6AD6CAF0D8AAF26356D /* Profile.swift in Sources */,
 				5A0975B20D566D78AF3DAE4B /* ProfileRepository.swift in Sources */,
 				7ED95F7381B8D2BAB0B72856 /* ProfileView.swift in Sources */,
