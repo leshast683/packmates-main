@@ -1213,10 +1213,11 @@
         const travelers   = tripData.travelers   || 2;
         /* Which items are suggested (and so the total item count) must be
            the same for every member of a shared trip, not vary by whoever
-           happens to be looking - see the matching LIST_GENDER comment in
-           packing-list.js. 'nonbinary' is lib/packing-items.js's existing
-           widest default. */
-        const LIST_GENDER = 'nonbinary';
+           happens to be looking, and must show BOTH a male and a female
+           traveler's gender-specific items together - see the matching
+           LIST_GENDER/SHARED_LIST_GENDER comments in packing-list.js and
+           lib/packing-items.js. */
+        const LIST_GENDER = SHARED_LIST_GENDER;
 
         /* Same per-trip pack state packing-list.html reads/writes — this
            used to read from global (not trip-scoped!) 'packingDismissed'/

@@ -15,19 +15,22 @@ function defaultQty() {
 const userGender  = (() => { try { return (Auth?.getSession?.()?.gender) || JSON.parse(localStorage.getItem('pm_session') || 'null')?.gender || 'nonbinary'; } catch { return 'nonbinary'; } })();
 /* Which items are SUGGESTED (and so the total item count) must be the
    same for every member looking at a shared trip's packing list - a
-   trip shared between a traveler whose profile gender is set to male
-   and one left on the nonbinary/unset default were seeing a different
-   total count (one missing an entire category of gendered items:
-   makeup, dresses, feminine hygiene products, etc.) for what's supposed
-   to be "the same list, together". userGender above still personalizes
-   which ICON/gender badge an individual item shows (buildItemRow below)
-   - only the SUGGESTED SET must stop depending on whoever's currently
-   viewing it. 'nonbinary' is lib/packing-items.js's existing widest
-   default (every suggest() rule only ever excludes on g === 'male' or
-   g !== <the other gender>, never on g === 'nonbinary'), so fixing it as
-   a constant here - instead of each viewer's own profile gender - makes
-   the suggested set identical for every viewer of this trip. */
-const LIST_GENDER = 'nonbinary';
+   trip shared between a male and a female traveler must show BOTH of
+   their gender-specific items (dresses AND a suit, say), not whichever
+   one person's own profile gender happens to be viewing it, and the
+   same union applies no matter whether anyone on the trip is nonbinary
+   too. userGender above still personalizes which ICON/gender badge an
+   individual item shows (buildItemRow below) - only the SUGGESTED SET
+   must stop depending on whoever's currently viewing it.
+   SHARED_LIST_GENDER (lib/packing-items.js) is the sentinel that makes
+   getSuggestedItemKeys do that male+female union instead of a single
+   gender's view; itemSuggestedForSharedList/_couldEverSuggestShared
+   below do the same for this file's own direct item.suggest()/
+   _couldEverSuggest() calls. */
+const LIST_GENDER = SHARED_LIST_GENDER;
+function _couldEverSuggestShared(item) {
+    return _couldEverSuggest(item, 'male') || _couldEverSuggest(item, 'female');
+}
 /* "Could this item EVER be suggested" check (renderList()'s pre-filter
    below, and getItemGender() further down) - a single "every flag true"
    synthetic profile (_ALL_P) seemed like a reasonable stand-in for "any
@@ -195,7 +198,7 @@ function updateCounts() {
         let n = 0;
         Object.entries(ITEM_DB).forEach(([cat, items]) => {
             items.forEach(item => {
-                if (item.suggest(profile, LIST_GENDER) && dismissed.has(getItemKey(cat, item.name))) n++;
+                if (itemSuggestedForSharedList(item, profile) && dismissed.has(getItemKey(cat, item.name))) n++;
             });
         });
         return n;
@@ -459,11 +462,11 @@ function renderList() {
     Object.entries(ITEM_DB).forEach(([cat, dbItems]) => {
         const entries = dbItems
             .filter(item => {
-                if (!_couldEverSuggest(item, LIST_GENDER)) return false;
+                if (!_couldEverSuggestShared(item)) return false;
                 const key = getItemKey(cat, item.name);
                 // Essentials & Electronics always count as suggested even if dismissed
                 const alwaysCat = ALWAYS_SUGGEST_CATS.has(cat);
-                const isSugg = item.suggest(profile, LIST_GENDER) && (!dismissed.has(key) || alwaysCat);
+                const isSugg = itemSuggestedForSharedList(item, profile) && (!dismissed.has(key) || alwaysCat);
                 if (!isSugg) return showAllItems || !!currentSearch;
                 // Deduplicate suggested items by name across categories
                 const normName = item.name.toLowerCase().trim();
@@ -473,7 +476,7 @@ function renderList() {
             })
             .map(item => ({
                 name: item.name,
-                isSuggested: item.suggest(profile, LIST_GENDER) && (!dismissed.has(getItemKey(cat, item.name)) || ALWAYS_SUGGEST_CATS.has(cat))
+                isSuggested: itemSuggestedForSharedList(item, profile) && (!dismissed.has(getItemKey(cat, item.name)) || ALWAYS_SUGGEST_CATS.has(cat))
             }));
 
         if (!entries.length) return;
