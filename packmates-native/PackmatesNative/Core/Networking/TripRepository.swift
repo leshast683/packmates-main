@@ -141,4 +141,23 @@ actor TripRepository {
             .value
         return OwnedTrip(trip: row.data, ownerId: row.userId)
     }
+
+    struct TripMember: Decodable, Sendable {
+        let userId: UUID
+        let name: String?
+        enum CodingKeys: String, CodingKey { case userId = "user_id", name }
+    }
+
+    /// Real trip-mates (name only) — same `get_trip_member_profiles` RPC
+    /// auth.js's `DB.getTripMembers` calls, since packing_state/trips RLS
+    /// never lets a caller see another member's row directly.
+    func fetchTripMembers(tripId: String) async throws -> [TripMember] {
+        struct Params: Encodable { let pTripId: String
+            enum CodingKeys: String, CodingKey { case pTripId = "p_trip_id" }
+        }
+        return try await supabase
+            .rpc("get_trip_member_profiles", params: Params(pTripId: tripId))
+            .execute()
+            .value
+    }
 }

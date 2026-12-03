@@ -10,8 +10,20 @@ enum PackingListEngine {
     /// dismissed.
     static let alwaysSuggestCategories: Set<PackingCategory> = [.essentials, .electronics]
 
+    /// Sentinel passed as `userGender` to union male+female suggestions —
+    /// matches web's SHARED_LIST_GENDER ('__shared_list__') exactly. Only
+    /// meant for trips genuinely shared with another real member; a solo
+    /// trip should keep filtering to the viewer's own gender.
+    static let sharedListGender: Gender = "__shared_list__"
+
     static func itemKey(_ category: PackingCategory, _ name: String) -> String {
         "\(category.rawValue)::\(name)"
+    }
+
+    private static func suggested(_ item: PackingItem, profile: TripProfile, userGender: Gender) -> Bool {
+        userGender == sharedListGender
+            ? (item.suggest(profile, "male") || item.suggest(profile, "female"))
+            : item.suggest(profile, userGender)
     }
 
     static func suggestedItemKeys(
@@ -29,7 +41,7 @@ enum PackingListEngine {
 
         for (category, items) in ItemDatabase.all {
             for item in items {
-                guard item.suggest(profile, userGender) else { continue }
+                guard suggested(item, profile: profile, userGender: userGender) else { continue }
                 if !alwaysSuggestCategories.contains(category), dismissed.contains(itemKey(category, item.name)) {
                     continue
                 }

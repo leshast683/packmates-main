@@ -159,7 +159,18 @@ final class HomeViewModel {
     }
 
     private func loadHeroProgress(trip: Trip, userId: UUID) async {
-        let (packed, total) = await Self.packedAndTotal(trip: trip, userId: userId, userGender: userGender, packingStateRepository: packingStateRepository)
+        // Match PackingListViewModel's own listGender upgrade exactly - a
+        // trip genuinely shared with another real member unions both
+        // genders there, so the hero ring's total has to use the same
+        // list or it'll show a different total/pct than the Packing tab
+        // for the same trip (this is exactly the "inconsistent item
+        // counts" bug the reviewer originally reported).
+        var listGender = userGender
+        if let members = try? await tripRepository.fetchTripMembers(tripId: trip.id),
+           members.contains(where: { $0.userId != userId }) {
+            listGender = PackingListEngine.sharedListGender
+        }
+        let (packed, total) = await Self.packedAndTotal(trip: trip, userId: userId, userGender: listGender, packingStateRepository: packingStateRepository)
         heroPackedCount = packed
         heroTotalSuggested = total
         heroPct = Self.calcPct(packed: packed, total: total)

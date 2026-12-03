@@ -29,8 +29,14 @@ final class PackingListViewModel {
     private var customItems: [String: [String]] = [:]
     private var userId: UUID?
     private(set) var userGender: Gender = ""
+    /// Defaults to the viewer's own gender (solo trip) and upgrades to
+    /// PackingListEngine.sharedListGender once real trip membership (not
+    /// just realtime presence) confirms someone else is actually on this
+    /// trip — mirrors web's mutable `listGender` in packing-list.js.
+    private var listGender: Gender = ""
 
     private let packingStateRepository = PackingStateRepository()
+    private let tripRepository = TripRepository()
     private let weatherService = WeatherService()
     let collab = RealtimeCollabManager()
 
@@ -71,6 +77,7 @@ final class PackingListViewModel {
             isFinished = state.finished
             let profile = await profileRow
             userGender = profile?.gender ?? ""
+            listGender = userGender
 
             let liveWeather = await weatherService.liveFlags(for: trip)
             rebuildList(liveWeather: liveWeather)
@@ -82,9 +89,24 @@ final class PackingListViewModel {
                     self?.applyRemoteItemState(remoteItemState)
                 }
             }
+
+            await upgradeToSharedListGenderIfNeeded(myUserId: userId)
         } catch {
             errorMessage = "Couldn't load this packing list. Please try again."
         }
+    }
+
+    /// Only a trip genuinely shared with another real member (trip_members,
+    /// not just who's currently online) should union both genders — a solo
+    /// trip keeps showing just the viewer's own gender-specific items.
+    /// Mirrors web's `if (otherMembers.length) { listGender = ... }` in
+    /// packing-list.js's initRealtimeCollab().
+    private func upgradeToSharedListGenderIfNeeded(myUserId: UUID) async {
+        guard let members = try? await tripRepository.fetchTripMembers(tripId: trip.id) else { return }
+        let otherMembers = members.filter { $0.userId != myUserId }
+        guard !otherMembers.isEmpty, listGender != PackingListEngine.sharedListGender else { return }
+        listGender = PackingListEngine.sharedListGender
+        rebuildList(liveWeather: nil)
     }
 
     func stopCollaboration() {
@@ -123,7 +145,7 @@ final class PackingListViewModel {
         )
 
         let keys = PackingListEngine.suggestedItemKeys(
-            profile: profile, userGender: userGender, dismissed: dismissed, customItems: customItems
+            profile: profile, userGender: listGender, dismissed: dismissed, customItems: customItems
         )
 
         var grouped: [PackingCategory: [DisplayItem]] = [:]
