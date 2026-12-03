@@ -622,6 +622,8 @@ if (nativeShareBtn && navigator.share) {
     // "Copy Link" stays the only option there rather than showing a
     // button that would just silently do nothing.
     nativeShareBtn.style.display = 'flex';
+    const orDivider = document.getElementById('shareOrDivider');
+    if (orDivider) orDivider.style.display = 'block';
     nativeShareBtn.addEventListener('click', async () => {
         try {
             await navigator.share({
