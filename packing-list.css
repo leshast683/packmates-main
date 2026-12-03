@@ -1005,33 +1005,6 @@ body > main {
 .pl-share-btn:hover { opacity: .9; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(124,198,62,.5); }
 .pl-share-btn:active { transform: translateY(0); }
 
-/* ── Join banner ── */
-.pl-join-banner {
-  background: linear-gradient(135deg, #0c7a7a 0%, #113a58 100%);
-  border-radius: 14px;
-  padding: 14px 18px;
-  margin-bottom: 16px;
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  animation: slideDown .35s ease;
-}
-@keyframes slideDown { from { opacity:0; transform:translateY(-10px); } to { opacity:1; transform:none; } }
-.pl-join-left { display: flex; align-items: center; gap: 12px; }
-.pl-join-avatar {
-  width: 38px; height: 38px; border-radius: 50%;
-  background: rgba(124,198,62,.25); color: #7cc63e;
-  font-size: .75rem; font-weight: 700;
-  display: flex; align-items: center; justify-content: center;
-  flex-shrink: 0;
-}
-.pl-join-banner strong { display: block; color: #fff; font-size: .9rem; }
-.pl-join-banner span  { color: rgba(255,255,255,.62); font-size: .75rem; }
-.pl-join-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-.pl-join-btn { border: none; border-radius: 8px; padding: 7px 16px; font-size: .8rem; font-weight: 600; cursor: pointer; font-family: inherit; transition: opacity .15s; }
-.pl-join-accept { background: #7cc63e; color: #fff; }
-.pl-join-accept:hover { opacity: .88; }
-.pl-join-dismiss { background: none; border: none; color: rgba(255,255,255,.5); font-size: 1rem; cursor: pointer; padding: 4px; line-height: 1; }
-.pl-join-dismiss:hover { color: #fff; }
-
 /* ── Collab bar ── */
 .pl-collab-bar {
   display: flex; align-items: center; gap: 8px;

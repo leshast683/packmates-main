@@ -203,13 +203,17 @@
       const trips = JSON.parse(localStorage.getItem('pm_trips') || '[]');
       const t = trips.find(x => x.id === tripId);
       if (!t) return;
-      const packRaw = JSON.parse(localStorage.getItem(`pm_pack_${tripId}`) || '{}');
-      const items = Object.entries(packRaw.itemState || {}).map(([k, v]) => [k, v.packed ? 1 : 0, v.qty || 1]);
-      const by = Auth.getSession()?.name || tr('profile.hero.travelerFallback');
-      const payload = { v:1, sid:tripId, dest:t.destination, from:t.fromDate||'', to:t.toDate||'', trav:t.travelers||1, by, items,
-        custom: packRaw.customItems || {}, dismissed: packRaw.dismissed || [] };
-      const code = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-      const url = `${location.origin}/packing-list.html?join=${code}`;
+      // Joining must add the recipient as a real member of THIS SAME trip
+      // (joinTrip.html's invite-code flow -> DB.joinTripByCode(), same
+      // trip_id) - the same link tripPreview.html's and packing-list.html's
+      // own "Share" buttons already use. This used to instead encode a
+      // base64 snapshot of packRaw.itemState and have the recipient "join"
+      // by creating a brand new, independently-owned trip seeded from that
+      // snapshot, so nothing either person packed afterward ever reached
+      // the other person - the exact bug a reviewer caught testing with
+      // two accounts.
+      const code = t.inviteCode || t.id;
+      const url = `${location.origin}/joinTrip.html?code=${encodeURIComponent(code)}`;
       // Show share sheet or copy to clipboard
       if (navigator.share) {
         navigator.share({ title: tr('pack.share.nativeTitle', { destination: t.destination }), text: tr('pack.share.nativeText', { destination: t.destination }), url }).catch(() => {});
@@ -703,9 +707,9 @@
       document.getElementById('shareBtn').addEventListener('click', e => {
         e.stopPropagation();
         // Was sharing plain text with no link — shareTrip() (used by the
-        // trip cards further down) builds a real join link that opens
-        // straight into this trip's shared packing list, so reuse it here
-        // instead of a separate, link-less implementation.
+        // trip cards further down) builds a real invite-code join link
+        // for this trip, so reuse it here instead of a separate,
+        // link-less implementation.
         shareTrip(trip.id);
       });
       const bg = document.getElementById('heroBg');

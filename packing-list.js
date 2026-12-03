@@ -568,35 +568,22 @@ updateCounts();
 //  SHARE & COLLAB
 // ══════════════════════════════════════════════════════
 
-function _encodeShare() {
-    const items = Object.entries(itemState).map(([k, v]) => [k, v.packed ? 1 : 0, v.qty || 1]);
-    const payload = {
-        v: 1,
-        sid:  tripData.id || '',
-        dest: tripData.destination || '',
-        from: tripData.fromDate    || '',
-        to:   tripData.toDate      || '',
-        trav: tripData.travelers   || 1,
-        by:   (() => { try { return JSON.parse(localStorage.getItem('pm_session') || 'null')?.name || 'A friend'; } catch { return 'A friend'; } })(),
-        items,
-        custom:    JSON.parse(JSON.stringify(customItems)),
-        dismissed: [...dismissed],
-        // These three never made it into the share payload before, so
-        // _acceptJoin's newTrip (below) built its profile from none of
-        // them — the recipient's buildTripProfile() always saw an empty
-        // activityCategories and no real forecast, silently dropping
-        // every activity-specific item (and getting the wrong weather
-        // guess) compared to the sender's own list.
-        activityCategories: tripData.activityCategories || [],
-        destinationCountry: tripData.destinationCountry || null,
-        weatherTags:        tripData.weatherTags || [],
-    };
-    return btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-}
-
+// Sharing this trip means adding the recipient as a real member of THIS
+// SAME trip (via joinTrip.html's invite-code flow -> DB.joinTripByCode(),
+// same trip_id, same packing_state.trip_id), which is what lets the
+// realtime collab channel below (initRealtimeCollab) actually show both
+// people's packing progress live. This used to instead build its own
+// base64 snapshot of itemState and have the recipient "join" by creating
+// a brand new, independently-owned trip seeded from that snapshot — that
+// looked like sharing but wasn't: the recipient's trip had a different
+// id, so nothing either person packed afterward ever reached the other
+// (the "items ticked on one account never show up on the other" bug a
+// reviewer caught). Using the same invite code every other part of the
+// app already shares (tripPreview.html's "Copy Link"/"Share" buttons)
+// fixes that by construction instead of re-solving it here.
 function _buildShareUrl() {
-    const base = window.location.href.split('?')[0];
-    return `${base}?join=${_encodeShare()}`;
+    const code = tripData.inviteCode || tripData.id;
+    return `${window.location.origin}/joinTrip.html?code=${encodeURIComponent(code)}`;
 }
 
 // Share modal
@@ -642,108 +629,6 @@ document.getElementById('copyShareUrl').addEventListener('click', () => {
         setTimeout(() => { copied.style.display = 'none'; }, 2000);
     });
 });
-
-// Check for ?join= param on load
-(function checkJoinParam() {
-    const params = new URLSearchParams(window.location.search);
-    const code   = params.get('join');
-    if (!code) return;
-    try {
-        const payload = JSON.parse(decodeURIComponent(escape(atob(code))));
-        if (!payload || payload.v !== 1) return;
-
-        const joinBanner = document.getElementById('joinBanner');
-        const joinTitle  = document.getElementById('joinTitle');
-        const joinSub    = document.getElementById('joinSub');
-        const joinAvatar = document.getElementById('joinAvatar');
-
-        if (joinTitle)  joinTitle.textContent = tr('pack.share.nativeTitle', { destination: payload.dest });
-        if (joinSub)    joinSub.textContent   = tr('pack.join.sharedBy', { name: payload.by });
-        if (joinAvatar) joinAvatar.textContent = (payload.by || 'PM').slice(0, 2).toUpperCase();
-        if (joinBanner) joinBanner.style.display = 'flex';
-
-        document.getElementById('joinAcceptBtn').addEventListener('click', async e => {
-            const btn = e.currentTarget;
-            btn.disabled = true;
-            const originalLabel = btn.textContent;
-            btn.textContent = tr('joinTrip.joining') || '…';
-            await _acceptJoin(payload);
-            // _acceptJoin reloads the page on success; this only runs if
-            // that somehow didn't happen (e.g. an unexpected exception).
-            btn.disabled = false;
-            btn.textContent = originalLabel;
-        });
-        document.getElementById('joinDismissBtn').addEventListener('click', () => {
-            joinBanner.style.display = 'none';
-            // Strip ?join param from URL without reload
-            history.replaceState(null, '', window.location.pathname);
-        });
-    } catch(e) {}
-})();
-
-async function _acceptJoin(payload) {
-    // This creates a NEW trip owned by the recipient, seeded from the
-    // sender's shared snapshot — it must NOT reuse payload.sid (the
-    // sender's own trip id). Supabase's trips table only allows the
-    // owning user_id to write a given id; reusing it would make every
-    // recipient's DB.saveTrip() upsert collide with a row they don't own.
-    const tripId = 'shared_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
-    const _esc = s => String(s ?? '').replace(/[<>"'&]/g, c => ({'<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','&':'&amp;'}[c]));
-    const _VALID_WX_TAGS = new Set(['warm', 'cold', 'rain', 'snow', 'wind']);
-    const newTrip = {
-        id:          tripId,
-        destination: _esc(payload.dest),
-        fromDate:    payload.from,
-        toDate:      payload.to,
-        travelers:   Math.max(1, Math.min(100, parseInt(payload.trav) || 1)),
-        imageUrl:    tripData.imageUrl || '',
-        activityCategories: Array.isArray(payload.activityCategories)
-            ? payload.activityCategories.map(c => _esc(String(c))).filter(Boolean)
-            : [],
-        destinationCountry: payload.destinationCountry ? _esc(String(payload.destinationCountry)) : null,
-        weatherTags: Array.isArray(payload.weatherTags)
-            ? payload.weatherTags.filter(t => _VALID_WX_TAGS.has(t))
-            : [],
-    };
-
-    // Merge pack state: remote items take precedence
-    const newItemState = {};
-    (payload.items || []).forEach(([k, packed, qty]) => {
-        newItemState[k] = { packed: !!packed, qty: qty || 1 };
-    });
-
-    // Sanitize custom items (category keys + item names) from shared payload
-    const rawCustom = payload.custom || {};
-    const safeCustom = {};
-    Object.entries(rawCustom).forEach(([cat, names]) => {
-        const safeCat = _esc(String(cat));
-        if (safeCat && Array.isArray(names))
-            safeCustom[safeCat] = names.map(n => _esc(String(n))).filter(Boolean);
-    });
-
-    // Save trip + pack state to localStorage + Supabase. Both awaited
-    // (not fire-and-forget) — the reload right below destroys the JS
-    // context, which otherwise silently dropped the unawaited Supabase
-    // writes (and savePackState's 2s debounce never even got to fire)
-    // before they reached the server. The next page load's syncTrips()/
-    // syncPackState() would then pull the still-stale server state right
-    // back over localStorage, making the newly-joined trip vanish again.
-    const joinPackState = { itemState: newItemState, dismissed: payload.dismissed || [], customItems: safeCustom };
-    if (typeof DB !== 'undefined') {
-        await DB.saveTrip(newTrip);
-        await DB.savePackStateImmediate(tripId, joinPackState);
-    } else {
-        const trips = JSON.parse(localStorage.getItem('pm_trips') || '[]');
-        if (!trips.find(t => t.id === tripId)) trips.push(newTrip);
-        localStorage.setItem('pm_trips', JSON.stringify(trips));
-        localStorage.setItem('currentTrip', JSON.stringify(newTrip));
-        localStorage.setItem(`pm_pack_${tripId}`, JSON.stringify(joinPackState));
-    }
-
-    // Reload page to pick up the joined trip state
-    history.replaceState(null, '', window.location.pathname);
-    location.reload();
-}
 
 // BroadcastChannel for same-browser cross-tab live sync
 (function initCollabSync() {
@@ -891,6 +776,46 @@ if (!sessionStorage.getItem('pm_pl_synced') && tripData.id) {
             customItems = fresh.customItems || {};
             renderList();
             updateCounts();
+        }
+    })().catch(() => {});
+}
+
+/* ── Supabase background sync: merge in what trip-mates already packed ──
+   The own-row sync above only ever pulls OUR row — packing_state's RLS
+   grants nothing else directly, by design (migrations 0004/0006/0009).
+   This catches a member up on items trip-mates packed while they were
+   offline, which initRealtimeCollab() above only ever delivers if both
+   people happen to be online at the same moment — essentially never for
+   genuinely async packing. Same merge rule as that live handler: adopt a
+   trip-mate's packed/qty for a key whenever it differs from ours, never
+   touching dismissed/customItems (personal list curation, not shared
+   state). Requires get_trip_packing_states() (migration
+   20261202000001) — a membership-checked SECURITY DEFINER RPC, since
+   packing_state's own RLS can't grant this directly. */
+const _COSYNC_KEY = `pm_pl_cosynced_${tripData.id}`;
+if (tripData.id && !sessionStorage.getItem(_COSYNC_KEY)) {
+    (async () => {
+        const myUserId = Auth.getSession()?.userId;
+        if (!myUserId) return;
+        const rows = await DB.getTripPackingStates(tripData.id);
+        sessionStorage.setItem(_COSYNC_KEY, '1');
+        if (!rows.length) return;
+
+        let changed = false;
+        rows.forEach(row => {
+            if (row.user_id === myUserId) return;
+            Object.entries(row.item_state || {}).forEach(([k, v]) => {
+                const cur = itemState[k] || {};
+                if (cur.packed !== !!v.packed) {
+                    itemState[k] = { packed: !!v.packed, qty: v.qty || cur.qty || 1 };
+                    changed = true;
+                }
+            });
+        });
+        if (changed) {
+            _syncInProgress = true;
+            saveState(); renderList(); updateCounts();
+            _syncInProgress = false;
         }
     })().catch(() => {});
 }
