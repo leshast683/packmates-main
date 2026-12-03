@@ -11,6 +11,13 @@ struct HeroCardView: View {
     let trip: Trip?
     let isPast: Bool
     let daysLabel: String
+    /// Must be applied INSIDE this view, before its own clipShape - an
+    /// outer caller doing `.frame(width:)` on a HeroCardView instance
+    /// only clips the already-rendered pixels after this view's own
+    /// AsyncImage/clipShape decisions (made against the wrong, oversized
+    /// ideal width) are already baked in, which still looked identical to
+    /// the original bleed bug even with that outer constraint in place.
+    let width: CGFloat
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
@@ -104,11 +111,14 @@ struct HeroCardView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
         }
-        // Without this, an AsyncImage photo's native pixel width (often
-        // 1000pt+) can leak upward as this ZStack's own ideal width during
-        // layout, stretching the whole bento VStack - and every card in it,
-        // not just this one - wider than the screen.
-        .frame(maxWidth: .infinity)
+        // Without an explicit width here (before clipShape), an
+        // AsyncImage photo's native pixel width (often 1000pt+) can leak
+        // upward as this ZStack's own ideal width during layout -
+        // `.frame(maxWidth: .infinity)` alone isn't enough since it only
+        // expands to fill a width it's actually proposed, and nothing
+        // upstream (NavigationLink's own label measurement) was giving it
+        // a firm one.
+        .frame(width: width, alignment: .leading)
         .frame(height: 295)
         .clipShape(RoundedRectangle(cornerRadius: 18))
         .shadow(color: .black.opacity(0.14), radius: 14, y: 8)
@@ -309,6 +319,7 @@ struct WeatherCardView: View {
 struct VideoCardView: View {
     let videoURL: URL
     let destination: String?
+    let width: CGFloat
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
@@ -324,10 +335,10 @@ struct VideoCardView: View {
             }
             .padding(20)
         }
-        // Same fix as HeroCardView above - without an explicit maxWidth,
-        // the video layer's native resolution can leak upward as this
-        // ZStack's ideal width.
-        .frame(maxWidth: .infinity)
+        // Same fix as HeroCardView above - without an explicit width here
+        // (before clipShape), the video layer's native resolution can
+        // leak upward as this ZStack's ideal width.
+        .frame(width: width, alignment: .leading)
         .frame(height: 180)
         .background(Color(hex: "071e2a"))
         .clipShape(RoundedRectangle(cornerRadius: 18))

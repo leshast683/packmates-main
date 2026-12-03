@@ -109,7 +109,9 @@ struct PackingListView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
-                Text("Packing List").font(.blauerNue(.heavy, size: 19)).foregroundStyle(Brand.textPrimary)
+                Text("\(viewModel.trip.destination) – Packing List")
+                    .font(.blauerNue(.heavy, size: 19)).foregroundStyle(Brand.textPrimary)
+                    .lineLimit(1).minimumScaleFactor(0.75)
                 Button { showingShare = true } label: {
                     HStack(spacing: 5) {
                         Image(systemName: "person.2.fill").font(.system(size: 9))

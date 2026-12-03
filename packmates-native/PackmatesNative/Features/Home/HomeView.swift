@@ -5,7 +5,6 @@ struct HomeView: View {
     @Environment(TabRouter.self) private var tabRouter
     @State private var viewModel = HomeViewModel()
     @State private var showingNotifications = false
-    @State private var searchText = ""
 
     var body: some View {
         NavigationStack {
@@ -29,30 +28,34 @@ struct HomeView: View {
         }
     }
 
-    /// Wrapped in an explicit GeometryReader that locks the VStack to its
-    /// measured width - without it, this ScrollView (inside a NavigationStack
-    /// with a hidden nav bar) intermittently sized its content to its own
-    /// intrinsic/ideal width on first layout instead of the container's
-    /// actual width, clipping the leading edge of every row (confirmed by
-    /// reproducing it, removing this fix, and watching the clipping come
-    /// back). A separate, smaller cosmetic issue remains: the bento cards'
-    /// trailing edge still runs slightly past the intended 16pt margin on
-    /// some renders - see HomeBentoCards.swift's HeroCardView/VideoCardView
-    /// fix, which fixed the dominant leak but not a residual few points.
+    /// Each section below gets an explicit, concrete width (geo.size.width
+    /// minus the 16pt side margins) applied directly to IT, before the
+    /// outer VStack aggregates them and before padding wraps the whole
+    /// thing. This is deliberate, not redundant: `.frame(maxWidth: .infinity)`
+    /// on a card only expands to fill space it's actually PROPOSED - when
+    /// no firm proposal reaches it (which is what was happening here,
+    /// confirmed by reproducing it), it can report an enormous ideal size
+    /// instead of its content's size. A frame constraint applied AFTER
+    /// the fact (e.g. on the outer padded VStack) only clips whatever that
+    /// oversized child already decided to be, and since the clip boundary
+    /// always lands well inside the oversized content, the trailing margin
+    /// never actually appears - which is exactly the bug this replaces.
+    /// Giving each section its own firm width up front prevents the
+    /// oversized measurement from ever happening.
     private var content: some View {
         GeometryReader { geo in
+            let contentWidth = geo.size.width - 32
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    header
-                    bento
-                    popularSection
-                    exploreSection
-                    tripsSection
+                    header.frame(width: contentWidth, alignment: .leading)
+                    bento(width: contentWidth)
+                    popularSection.frame(width: contentWidth, alignment: .leading)
+                    exploreSection.frame(width: contentWidth, alignment: .leading)
+                    tripsSection.frame(width: contentWidth, alignment: .leading)
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 8)
                 .padding(.bottom, 110)
-                .frame(width: geo.size.width, alignment: .leading)
             }
         }
     }
@@ -75,6 +78,9 @@ struct HomeView: View {
                 }
                 Spacer()
                 HStack(spacing: 12) {
+                    Button { tabRouter.selected = .profile } label: {
+                        avatar
+                    }
                     Button { showingNotifications = true } label: {
                         Image(systemName: "bell")
                             .font(.system(size: 18))
@@ -83,21 +89,7 @@ struct HomeView: View {
                             .background(Brand.surface, in: RoundedRectangle(cornerRadius: 12))
                             .overlay(RoundedRectangle(cornerRadius: 12).stroke(Brand.border, lineWidth: 1.5))
                     }
-                    Button { tabRouter.selected = .profile } label: {
-                        avatar
-                    }
                 }
-            }
-
-            if !viewModel.trips.isEmpty {
-                HStack(spacing: 10) {
-                    Image(systemName: "magnifyingglass").foregroundStyle(Brand.textTertiary).font(.system(size: 14))
-                    TextField("Search destinations…", text: $searchText)
-                        .font(.montserrat(size: 13))
-                }
-                .padding(.horizontal, 14).padding(.vertical, 11)
-                .background(Brand.surface, in: RoundedRectangle(cornerRadius: 12))
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Brand.border, lineWidth: 1.5))
             }
         }
     }
@@ -127,7 +119,7 @@ struct HomeView: View {
 
     // MARK: Bento
 
-    private var bento: some View {
+    private func bento(width: CGFloat) -> some View {
         VStack(spacing: 10) {
             NavigationLink {
                 if let trip = viewModel.currentTrip?.trip {
@@ -136,17 +128,27 @@ struct HomeView: View {
                     NewTripView(onTripCreated: { Task { await viewModel.load() } })
                 }
             } label: {
+                // width is passed INTO HeroCardView, not applied from out
+                // here - NavigationLink's own label measurement pass is
+                // what was letting HeroCardView's AsyncImage report a huge
+                // ideal width in the first place, and an outer `.frame()`
+                // only clips the already-rendered pixels after this
+                // view's own clipShape decisions (made against that wrong
+                // width) are already baked in.
                 HeroCardView(
                     trip: viewModel.currentTrip?.trip,
                     isPast: viewModel.currentTrip.map { viewModel.isPast($0.trip) } ?? false,
-                    daysLabel: ""
+                    daysLabel: "",
+                    width: width
                 )
             }
             .buttonStyle(.plain)
 
             ProgressCardView(pct: viewModel.heroPct, packed: viewModel.heroPackedCount, total: viewModel.heroTotalSuggested)
+                .frame(width: width, alignment: .leading)
 
             WeatherCardView(destination: viewModel.currentTrip?.trip.destination, weather: viewModel.weather)
+                .frame(width: width, alignment: .leading)
 
             NavigationLink {
                 if let trip = viewModel.currentTrip?.trip {
@@ -155,7 +157,7 @@ struct HomeView: View {
                     NewTripView(onTripCreated: { Task { await viewModel.load() } })
                 }
             } label: {
-                VideoCardView(videoURL: viewModel.videoURL, destination: viewModel.currentTrip?.trip.destination)
+                VideoCardView(videoURL: viewModel.videoURL, destination: viewModel.currentTrip?.trip.destination, width: width)
             }
             .buttonStyle(.plain)
         }
