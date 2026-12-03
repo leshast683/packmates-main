@@ -276,16 +276,6 @@ private struct TravelerCardView: View {
             .buttonStyle(.plain)
             .padding(.bottom, 10)
 
-            if !traveler.activities.isEmpty {
-                HStack(spacing: 5) {
-                    ForEach(traveler.activities.prefix(4), id: \.self) { activity in
-                        Text(ActivityIcons.icon(for: activity))
-                    }
-                }
-                .font(.system(size: 15))
-                .padding(.bottom, 10)
-            }
-
             HStack(spacing: 14) {
                 cardStat(value: "\(traveler.trips)", label: "TRIPS")
                 cardStat(value: "\(traveler.countries)", label: "COUNTRIES")
