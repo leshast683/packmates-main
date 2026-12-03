@@ -291,13 +291,16 @@
       return 'wx-idle';
     }
 
-    async function fetchWeather(city, lang) {
+    async function fetchWeather(city, lang, fromDate, toDate) {
       /* Cache key includes the UI language, not just the city - the
          cached payload bakes in display text (day-of-week labels via
          dateLocale()), so a language switch needs its own cache entry
          instead of reusing one rendered in the previous language for up
-         to WX_TTL. */
-      const cacheKey = 'pm_wx_' + city.toLowerCase().replace(/\s+/g, '_') + '_' + getLang();
+         to WX_TTL. Also includes the trip's dates now, since the day row
+         itself is trip-dated below - a different trip to the same city
+         needs its own cache entry instead of reusing a forecast rendered
+         for different travel dates. */
+      const cacheKey = 'pm_wx_' + city.toLowerCase().replace(/\s+/g, '_') + '_' + getLang() + '_' + (fromDate || '') + '_' + (toDate || '');
       const WX_TTL = 15 * 60 * 1000;
       try {
         const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
@@ -311,11 +314,37 @@
         const g = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=${lang || 'en'}`)).json();
         if (!g.results?.[0]) return null;
         const {latitude:lat, longitude:lon} = g.results[0];
-        const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=7`)).json();
+
+        /* The day-by-day row below has to show weather DURING the trip,
+           not just whatever the next 7 days from right now happen to be -
+           that used to make a trip a week+ out look like it'd be the
+           destination's current cold snap the whole time, when the
+           packing list's own weatherTags (newTrip.html, captured for
+           these same dates at trip creation) could show something
+           completely different for the actual travel dates. Same 15-day-
+           ahead cutoff as that initial fetch - Open-Meteo's forecast API
+           doesn't have real data past that, and no trip dates (or dates
+           out of that range) falls back to the previous "today onward"
+           behavior rather than showing nothing. */
+        const todayStr = new Date().toISOString().split('T')[0];
+        let dateParams = 'forecast_days=7';
+        if (fromDate && toDate) {
+          const today = new Date(); today.setHours(0, 0, 0, 0);
+          const start = new Date(fromDate + 'T00:00:00');
+          const end   = new Date(toDate   + 'T00:00:00');
+          const cutoff = new Date(today); cutoff.setDate(cutoff.getDate() + 15);
+          if (end >= today && start <= cutoff) {
+            const rangeStart = start < today ? today : start; // trip may already be underway
+            const fmt = dt => dt.toISOString().split('T')[0];
+            dateParams = `start_date=${fmt(rangeStart)}&end_date=${fmt(end)}`;
+          }
+        }
+        const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&${dateParams}`)).json();
         const c = w.current;
         const d = w.daily;
         const days = (d?.time || []).map((dateStr, i) => ({
-          label: i === 0 ? tr('dash.weather.today') : new Date(dateStr + 'T12:00').toLocaleDateString(dateLocale(), { weekday: 'short' }),
+          isToday: dateStr === todayStr,
+          label: dateStr === todayStr ? tr('dash.weather.today') : new Date(dateStr + 'T12:00').toLocaleDateString(dateLocale(), { weekday: 'short' }),
           code: d.weather_code[i],
           icon: WMO[d.weather_code[i]] || '🌡️',
           hi: Math.round(d.temperature_2m_max[i]),
@@ -722,7 +751,7 @@
       document.getElementById('heroCard').addEventListener('mouseleave', () => {
         if (bg) bg.style.transform = 'scale(1)';
       });
-      fetchWeather(trip.destination, trip.destinationLang).then(w => {
+      fetchWeather(trip.destination, trip.destinationLang, trip.fromDate, trip.toDate).then(w => {
         if (!w) { document.getElementById('weatherCond').textContent = tr('dash.weather.unavailable'); return; }
         const iconEl = document.getElementById('wIcon');
         iconEl.textContent = w.icon;
@@ -735,8 +764,8 @@
         document.getElementById('statWind').textContent = w.wind + ' mph';
         const forecastEl = document.getElementById('weatherForecast');
         if (forecastEl && w.days?.length) {
-          forecastEl.innerHTML = w.days.map((d, i) => `
-            <div class="bc-weather-day${i === 0 ? ' bc-weather-day--today' : ''}">
+          forecastEl.innerHTML = w.days.map(d => `
+            <div class="bc-weather-day${d.isToday ? ' bc-weather-day--today' : ''}">
               <div class="bc-weather-day-label">${d.label}</div>
               <div class="bc-weather-day-icon">${d.icon}</div>
               <div class="bc-weather-day-hi">${formatTemp(d.hi)}</div>

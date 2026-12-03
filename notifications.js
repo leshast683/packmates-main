@@ -343,8 +343,29 @@
   const WX_COLD_THRESHOLD = 45; // °F min - below this, "cold" applies
   const WX_WIND_THRESHOLD = 20; // mph max - at/above this, "windy" applies
 
-  async function _fetchDailyForecast(city, lang) {
+  async function _fetchDailyForecast(city, lang, fromDate, toDate) {
     try {
+      /* This feeds pm_wx_live_${tripId}, which buildTripProfile() merges
+         straight into the packing suggestions (lib/packing-items.js) -
+         it used to always fetch forecast_days=7 from TODAY regardless of
+         when the trip actually was, so a trip a week+ away got its
+         "live weather" check (and therefore its item suggestions)
+         corrupted by whatever the weather happens to be doing at the
+         destination right now, not during the trip. Skip entirely rather
+         than fetch irrelevant data: a trip already fully in the past, or
+         one that starts more than 15 days out (no real forecast exists
+         that far ahead - Open-Meteo's own forecast API tops out there),
+         same cutoff newTrip.html's initial fetchWeatherData() uses. */
+      if (!fromDate || !toDate) return null;
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const start = new Date(fromDate + 'T00:00:00');
+      const end   = new Date(toDate   + 'T00:00:00');
+      if (end < today) return null;
+      const cutoff = new Date(today); cutoff.setDate(cutoff.getDate() + 15);
+      if (start > cutoff) return null;
+      const rangeStart = start < today ? today : start; // trip may already be underway
+      const fmt = d => d.toISOString().split('T')[0];
+
       /* lang must match whatever language this destination's name was
          stored in (newTrip.html's destinationLang) - Open-Meteo's
          geocoding search only matches a name against that exact
@@ -352,7 +373,7 @@
       const g = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=${lang || 'en'}`)).json();
       if (!g.results?.[0]) return null;
       const { latitude: lat, longitude: lon } = g.results[0];
-      const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,wind_speed_10m_max&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=7`)).json();
+      const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,wind_speed_10m_max&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&start_date=${fmt(rangeStart)}&end_date=${fmt(end)}`)).json();
       return w.daily || null;
     } catch { return null; }
   }
@@ -393,7 +414,7 @@
       const last = parseInt(localStorage.getItem(lastKey) || '0', 10);
       if (Date.now() - last < 6 * 3600000) return;
 
-      const daily = await _fetchDailyForecast(trip.destination, trip.destinationLang);
+      const daily = await _fetchDailyForecast(trip.destination, trip.destinationLang, trip.fromDate, trip.toDate);
       if (!daily?.weather_code?.length) return;
       localStorage.setItem(lastKey, String(Date.now()));
 
