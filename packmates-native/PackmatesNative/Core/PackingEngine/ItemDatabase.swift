@@ -282,8 +282,12 @@ enum ItemDatabase {
             PackingItem(name: "Lip Balm", suggest: { p, _ in p.windy || p.cold }),
             PackingItem(name: "Windbreaker Jacket", suggest: { p, _ in p.windy }),
             PackingItem(name: "Hair Ties", suggest: { p, g in g != "male" && p.windy }),
-            PackingItem(name: "Beanie", suggest: { p, _ in p.windy || p.cold }),
-            PackingItem(name: "Ear Muffs", suggest: { p, _ in p.windy || p.cold }),
+            // Beanie/Ear Muffs are cold-weather headwear, not generically
+            // "windy" ones — `p.windy || p.cold` suggested them for any
+            // windy trip at all, including a hot windy beach day (e.g.
+            // Miami), which is wrong. Only suggest them for actual cold.
+            PackingItem(name: "Beanie", suggest: { p, _ in p.cold }),
+            PackingItem(name: "Ear Muffs", suggest: { p, _ in p.cold }),
             PackingItem(name: "Eye Drops", suggest: { p, _ in p.windy }),
         ]),
         (.coldWeather, [

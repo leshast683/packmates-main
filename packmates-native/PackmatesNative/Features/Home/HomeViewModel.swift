@@ -155,7 +155,7 @@ final class HomeViewModel {
     static func packedAndTotal(trip: Trip, userId: UUID, userGender: Gender, packingStateRepository: PackingStateRepository) async -> (packed: Int, total: Int) {
         guard let state = try? await packingStateRepository.fetch(tripId: trip.id, userId: userId) else { return (0, 0) }
         let profile = TripProfileBuilder.build(
-            TripProfileInput(destination: trip.destination, fromDate: trip.fromDate, destinationCountry: trip.destinationCountry, activityCategories: trip.activityCategories, id: trip.id)
+            TripProfileInput(destination: trip.destination, fromDate: trip.fromDate, destinationCountry: trip.destinationCountry, activityCategories: trip.activityCategories, id: trip.id, weatherTags: trip.weatherTags)
         )
         let keys = PackingListEngine.suggestedItemKeys(profile: profile, userGender: userGender, dismissed: state.dismissed, customItems: state.customItems)
         let packedCount = state.itemState.values.filter(\.packed).count

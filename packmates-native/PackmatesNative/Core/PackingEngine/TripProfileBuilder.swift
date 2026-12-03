@@ -12,6 +12,26 @@ struct TripProfileInput {
     let activityCategories: [String]
     /// Used to key the live-weather cache; nil for a trip not yet saved.
     let id: String?
+    /// Real forecast tags ("warm"/"cold"/"rain"/"snow"/"wind") captured
+    /// once at trip creation for this trip's actual dates and
+    /// destination (OpenMeteoClient.fetchWeather + weatherToTags) — see
+    /// the comment at its use below for why this now outranks the
+    /// static destination/month guess instead of just adding to it.
+    let weatherTags: [String]
+
+    // A stored property with an inline default (`= []` on the
+    // declaration itself) drops out of Swift's synthesized memberwise
+    // init entirely rather than becoming an optional parameter — this
+    // explicit init is what actually makes weatherTags: optional at
+    // call sites while still being a normal settable property.
+    init(destination: String, fromDate: String?, destinationCountry: String?, activityCategories: [String], id: String?, weatherTags: [String] = []) {
+        self.destination = destination
+        self.fromDate = fromDate
+        self.destinationCountry = destinationCountry
+        self.activityCategories = activityCategories
+        self.id = id
+        self.weatherTags = weatherTags
+    }
 }
 
 /// Live-forecast override, as polled by WeatherService (ported from
@@ -30,12 +50,22 @@ enum TripProfileBuilder {
 
     static let beachDests = ["miami", "hawaii", "bali", "cancun", "maldives", "ibiza", "florida", "bahamas", "caribbean", "phuket", "tulum", "cabo", "st. lucia", "dominican", "jamaica", "aruba", "barbados", "key west", "malibu", "santa monica", "san diego", "costa rica", "rio", "kopaonik"]
     static let skiDests = ["aspen", "vail", "whistler", "verbier", "zermatt", "alps", "jackson hole", "tahoe", "banff", "park city", "breckenridge", "steamboat", "telluride", "killington", "courchevel"]
-    static let alwaysCold = ["alaska", "iceland", "norway", "sweden", "finland", "greenland", "lapland", "siberia", "antarctica", "faroe"]
-    static let rainyDests = ["london", "amsterdam", "portland", "seattle", "dublin", "edinburgh", "vancouver", "brussels", "glasgow", "bergen", "reykjavik"]
-    static let hotDryDests = ["las vegas", "phoenix", "dubai", "doha", "riyadh", "cairo", "marrakech", "tucson", "palm springs", "abu dhabi"]
-    static let windyDests = ["chicago", "wellington", "cape town", "patagonia", "scotland", "ireland", "netherlands", "ireland", "north sea"]
     static let sarongDests = ["bali", "thailand", "sri lanka", "malaysia", "maldives", "philippines", "fiji", "tanzania", "kenya", "seychelles", "mauritius"]
-    static let fourSeason = ["new york", "nyc", "chicago", "boston", "montreal", "toronto", "moscow", "berlin", "warsaw", "denver", "minneapolis", "detroit", "cleveland", "buffalo", "milwaukee", "philadelphia", "pittsburgh", "cincinnati", "columbus", "indianapolis", "kansas city", "st. louis", "omaha", "baltimore", "washington", "paris", "vienna", "budapest", "prague", "milan", "zurich", "munich", "frankfurt", "amsterdam", "lviv", "kyiv", "krakow", "riga", "vilnius", "tallinn", "sofia", "bucharest", "belgrade", "zagreb", "ljubljana", "bratislava", "rome", "madrid", "barcelona", "lisbon", "athens", "oslo", "stockholm", "helsinki", "copenhagen", "brussels", "antwerp", "lyon", "marseille", "istanbul", "tbilisi", "yerevan", "baku", "minsk", "chisinau", "sarajevo", "skopje", "tirana", "podgorica"]
+    // Destination-name weather guessing (an "always cold" list, a "rainy
+    // cities" list, a "four-season cities snow in Dec/Jan/Feb" rule,
+    // etc.) used to seed hot/cold/snowy/rainy/windy before any real
+    // forecast was available, and that guess could still win even once
+    // a real one was. That's how a December Lisbon trip at 45-63°F with
+    // no snow in the actual forecast ended up with "Cold"/"Snowy"/
+    // "Windy" tags and snow boots/a puffer jacket/hand warmers
+    // suggested — the city-name/month rule, not the real weather.
+    // Removed entirely: every destination's weather flags now come only
+    // from the real forecast below (or stay false if none was ever
+    // recorded), never from its name or the month. beachDests/skiDests/
+    // sarongDests above are unrelated to weather — they drive the
+    // beach/ski *activity* flags and the sarong suggestion, which
+    // legitimately depend on where you're going, not what today's
+    // forecast says.
 
     /// Port of buildTripProfile(). `fromDate`'s month is extracted via
     /// STRING SLICING, never `Date`/`Calendar` parsing — the web app
@@ -54,31 +84,34 @@ enum TripProfileBuilder {
 
         let isBeachDest = beachDests.contains { dest.contains($0) }
         let isSkiDest = skiDests.contains { dest.contains($0) }
-        let isColdDest = alwaysCold.contains { dest.contains($0) }
-        let isRainyDest = rainyDests.contains { dest.contains($0) }
-        let isHotDryDest = hotDryDests.contains { dest.contains($0) }
-        let isWindyDest = windyDests.contains { dest.contains($0) }
-        let isFourSeason = fourSeason.contains { dest.contains($0) }
         let sarongDest = sarongDests.contains { dest.contains($0) }
 
-        // Start from destination character.
-        var hot = isBeachDest || isHotDryDest
-        var cold = isColdDest || isSkiDest
-        var snowy = isColdDest || isSkiDest
-        var rainy = isRainyDest
-        var windy = isWindyDest || isRainyDest
+        // Weather flags: real forecast only, never a destination-name or
+        // month guess (see the removed destination lists above). Default
+        // to false — "no known weather hazard" — rather than guessing,
+        // when there's no real data to go on at all.
+        var hot = false, cold = false, snowy = false, rainy = false, windy = false
 
-        // Override with seasonal data for four-season cities.
-        if let month, isFourSeason, !isBeachDest, !isSkiDest {
-            hot = [6, 7, 8].contains(month)
-            cold = [11, 12, 1, 2, 3].contains(month)
-            snowy = [12, 1, 2].contains(month)
-            rainy = [4, 5, 9, 10].contains(month)
-            windy = rainy || cold
+        // Real forecast, captured once at trip creation (NewTripViewModel
+        // via OpenMeteoClient.fetchWeather/weatherToTags) for the trip's
+        // actual dates and destination. Only a trip saved before this
+        // field existed has no weatherTags at all (not even an empty
+        // array); for every other trip, this is the sole source for
+        // these five flags.
+        if !input.weatherTags.isEmpty {
+            hot = input.weatherTags.contains("warm")
+            cold = input.weatherTags.contains("cold")
+            snowy = input.weatherTags.contains("snow")
+            rainy = input.weatherTags.contains("rain")
+            windy = input.weatherTags.contains("wind")
         }
 
-        // Live weather override: an actual live forecast beats the static
-        // destination/season guess above.
+        // Live weather override: WeatherService polls the forecast for
+        // the current trip every so often while it's upcoming and caches
+        // what it actually saw. This one stays additive/upgrade-only
+        // (never clears a flag the real-forecast block above already
+        // set) — it exists to catch the weather genuinely shifting after
+        // the trip was created, not to second-guess that snapshot.
         if let liveWeather {
             if liveWeather.hot { hot = true }
             if liveWeather.cold { cold = true }

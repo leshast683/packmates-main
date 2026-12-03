@@ -34,6 +34,14 @@ final class PackingListViewModel {
     private let weatherService = WeatherService()
     let collab = RealtimeCollabManager()
 
+    /// Every suggested item used to default to qty 1 no matter how many
+    /// travelers were on the trip — a 2-traveler, 5-day trip still
+    /// showed "1" on everything until someone manually bumped each one.
+    /// Defaulting to the traveler count is a reasonable one-per-person
+    /// guess for a shared packing list; it's still just a default, and
+    /// the +/- steppers adjust it same as before.
+    private var defaultQty: Int { max(1, min(100, trip.travelers)) }
+
     init(trip: Trip) {
         self.trip = trip
     }
@@ -101,7 +109,8 @@ final class PackingListViewModel {
             TripProfileInput(
                 destination: trip.destination, fromDate: trip.fromDate,
                 destinationCountry: trip.destinationCountry,
-                activityCategories: trip.activityCategories, id: trip.id
+                activityCategories: trip.activityCategories, id: trip.id,
+                weatherTags: trip.weatherTags
             ),
             liveWeather: liveWeather
         )
@@ -116,7 +125,7 @@ final class PackingListViewModel {
             let parts = key.components(separatedBy: "::")
             guard parts.count == 2, let category = PackingCategory(rawValue: parts[0]) else { continue }
             let name = parts[1]
-            let state = itemState[key] ?? ItemState()
+            let state = itemState[key] ?? ItemState(qty: defaultQty)
             let isCustom = (customItems[category.rawValue] ?? []).contains(name)
             if grouped[category] == nil { order.append(category) }
             grouped[category, default: []].append(
@@ -129,7 +138,7 @@ final class PackingListViewModel {
     }
 
     func togglePacked(_ item: DisplayItem) {
-        var state = itemState[item.key] ?? ItemState()
+        var state = itemState[item.key] ?? ItemState(qty: defaultQty)
         state.packed.toggle()
         itemState[item.key] = state
         rebuildList(liveWeather: nil)
@@ -137,7 +146,7 @@ final class PackingListViewModel {
     }
 
     func incrementQty(_ item: DisplayItem) {
-        var state = itemState[item.key] ?? ItemState()
+        var state = itemState[item.key] ?? ItemState(qty: defaultQty)
         state.qty += 1
         itemState[item.key] = state
         rebuildList(liveWeather: nil)
@@ -145,7 +154,7 @@ final class PackingListViewModel {
     }
 
     func decrementQty(_ item: DisplayItem) {
-        var state = itemState[item.key] ?? ItemState()
+        var state = itemState[item.key] ?? ItemState(qty: defaultQty)
         state.qty = max(1, state.qty - 1)
         itemState[item.key] = state
         rebuildList(liveWeather: nil)

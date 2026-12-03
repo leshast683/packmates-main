@@ -14,33 +14,43 @@ struct TripProfileBuilderTests {
         #expect(p.ski == false)
     }
 
-    @Test("four-season city in January: cold and snowy true, hot false")
-    func fourSeasonWinter() {
+    @Test("no destination-name or month guessing: a wintery-sounding city with no real forecast recorded gets no weather flags at all")
+    func noStaticSeasonGuessWithoutWeatherTags() {
+        // Paris in January used to be guessed cold+snowy purely from its
+        // name and the month — exactly the bug class that got a December
+        // Lisbon trip (45-63°F, no snow in the real forecast) wrongly
+        // tagged "Cold"/"Snowy"/"Windy" with snow boots and a puffer
+        // jacket suggested. There's no more city-name/month guessing at
+        // all now: no weatherTags means no known weather hazard, not a
+        // guessed one.
         let input = TripProfileInput(destination: "Paris", fromDate: "2026-01-15", destinationCountry: "France", activityCategories: [], id: nil)
         let p = TripProfileBuilder.build(input)
-        #expect(p.cold == true)
-        #expect(p.snowy == true)
-        #expect(p.hot == false)
-        #expect(p.rainy == false)
-    }
-
-    @Test("four-season city in July: hot true, cold/snowy false")
-    func fourSeasonSummer() {
-        let input = TripProfileInput(destination: "Paris", fromDate: "2026-07-15", destinationCountry: "France", activityCategories: [], id: nil)
-        let p = TripProfileBuilder.build(input)
-        #expect(p.hot == true)
         #expect(p.cold == false)
         #expect(p.snowy == false)
+        #expect(p.hot == false)
+        #expect(p.rainy == false)
+        #expect(p.windy == false)
     }
 
-    @Test("four-season city in April: rainy (and therefore windy) true")
-    func fourSeasonShoulder() {
-        let input = TripProfileInput(destination: "Berlin", fromDate: "2026-04-10", destinationCountry: "Germany", activityCategories: [], id: nil)
-        let p = TripProfileBuilder.build(input)
-        #expect(p.rainy == true)
-        #expect(p.windy == true)
-        #expect(p.hot == false)
-        #expect(p.cold == false)
+    @Test("real weatherTags are the only source of weather flags, regardless of destination or month")
+    func weatherTagsAreSoleWeatherSource() {
+        // Same city/month as the old "four-season winter" guess, but now
+        // driven entirely by the real forecast captured at trip creation
+        // (OpenMeteoClient.fetchWeather/weatherToTags) instead.
+        let cold = TripProfileInput(destination: "Paris", fromDate: "2026-01-15", destinationCountry: "France", activityCategories: [], id: nil, weatherTags: ["cold", "snow"])
+        let p1 = TripProfileBuilder.build(cold)
+        #expect(p1.cold == true)
+        #expect(p1.snowy == true)
+        #expect(p1.hot == false)
+
+        // Same city/month, but the real forecast says mild — must not
+        // fall back to guessing cold/snowy just because it's Paris in
+        // January.
+        let mild = TripProfileInput(destination: "Paris", fromDate: "2026-01-15", destinationCountry: "France", activityCategories: [], id: nil, weatherTags: ["rain"])
+        let p2 = TripProfileBuilder.build(mild)
+        #expect(p2.cold == false)
+        #expect(p2.snowy == false)
+        #expect(p2.rainy == true)
     }
 
     @Test("ski destination seeds cold/snowy/ski directly, no month needed")
@@ -57,7 +67,7 @@ struct TripProfileBuilderTests {
         let input = TripProfileInput(destination: "Berlin", fromDate: "2026-01-10", destinationCountry: "Germany", activityCategories: ["Beach"], id: nil)
         let p = TripProfileBuilder.build(input)
         #expect(p.beach == true)
-        #expect(p.hot == true) // escalation overrides the cold winter guess
+        #expect(p.hot == true) // the Beach activity chip forces hot regardless of destination/month
     }
 
     @Test("Snow Sports activity chip sets ski, cold, and snowy")
@@ -104,7 +114,7 @@ struct TripProfileBuilderTests {
         #expect(TripProfileBuilder.build(input).springAllergy == true)
     }
 
-    @Test("live weather override wins over the static destination/season guess")
+    @Test("live weather override upgrades flags on top of (never clearing) the real-forecast weatherTags")
     func liveWeatherOverride() {
         let input = TripProfileInput(destination: "Hawaii", fromDate: "2026-01-10", destinationCountry: "United States", activityCategories: [], id: nil)
         let live = LiveWeatherFlags(hot: false, cold: true, snowy: false, rainy: true, windy: false)
