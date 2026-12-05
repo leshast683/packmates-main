@@ -136,13 +136,18 @@ section('cross-category leaks');
         'City Sightseeing': 'citySightseeing', 'Dining': 'dining',
         'Cruise': 'cruise',
     };
-    const FLAGS = ['hot', 'cold', 'snowy', 'rainy', 'windy', 'beach', 'ski', 'hiking',
+    const FLAGS = ['hot', 'cold', 'freezing', 'snowy', 'rainy', 'windy', 'beach', 'ski', 'hiking',
         'camping', 'swimming', 'gym', 'business', 'nightOut', 'baby', 'themePark',
         'festival', 'roadTrip', 'citySightseeing', 'dining', 'cruise',
         'isInternational', 'springAllergy', 'sarongDest'];
     // Implications buildTripProfile genuinely applies. Snow implies cold;
     // cold must never imply snow.
-    const IMPLIES = { beach: ['hot', 'swimming'], ski: ['cold'], snowy: ['cold'] };
+    // freezing => cold and snowy => freezing => cold, so Cold Weather items
+    // testing `cold` alone are still honest when only `freezing` is set.
+    const IMPLIES = {
+        beach: ['hot', 'swimming'], ski: ['cold'],
+        freezing: ['cold'], snowy: ['freezing', 'cold'],
+    };
 
     for (const [cat, items] of Object.entries(ITEM_DB)) {
         const own = OWN[cat];

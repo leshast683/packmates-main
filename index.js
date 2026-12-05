@@ -335,8 +335,20 @@
           const cutoff = new Date(today); cutoff.setDate(cutoff.getDate() + 15);
           if (end >= today && start <= cutoff) {
             const rangeStart = start < today ? today : start; // trip may already be underway
+            /* ...and clamp the END to the cutoff too. Only the start was
+               checked, so a trip that begins inside the 15-day window but
+               ends outside it (e.g. today+12 to today+16) sent an
+               end_date Open-Meteo rejects outright:
+                 "Parameter 'end_date' is out of allowed range"
+               That's an HTTP 400, so `w.current` came back undefined, the
+               destructure below threw, and the catch turned the entire
+               widget into "Unavailable" — no temperature, no feels-like,
+               no humidity, no wind — for a city whose weather was
+               perfectly available. Showing the in-range part of the trip
+               is strictly better than showing nothing. */
+            const rangeEnd = end > cutoff ? cutoff : end;
             const fmt = dt => dt.toISOString().split('T')[0];
-            dateParams = `start_date=${fmt(rangeStart)}&end_date=${fmt(end)}`;
+            dateParams = `start_date=${fmt(rangeStart)}&end_date=${fmt(rangeEnd)}`;
           }
         }
         const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&${dateParams}`)).json();

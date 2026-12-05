@@ -198,7 +198,7 @@ enum ItemDatabase {
             PackingItem(name: "Underwear", per: .day, suggest: { _, _ in true }),
             PackingItem(name: "Sports Bra", per: .day, suggest: { p, g in g != "male" && (p.gym || p.beach || p.hiking || p.swimming) }),
             PackingItem(name: "Socks", per: .day, suggest: { _, _ in true }),
-            PackingItem(name: "Thermal Underwear", suggest: { p, _ in p.cold || p.snowy || p.ski }),
+            PackingItem(name: "Thermal Underwear", suggest: { p, _ in p.freezing || p.ski }),
             PackingItem(name: "Pajamas", per: .few, suggest: { _, _ in true }),
             PackingItem(name: "Scarf", suggest: { p, _ in p.cold || p.snowy }),
             PackingItem(name: "Gloves", suggest: { p, _ in p.ski }),
@@ -362,19 +362,19 @@ enum ItemDatabase {
         // builder sets `cold` when the forecast says snow — so these still
         // fire on a snowy trip without each rule repeating `|| p.snowy`.
         (.coldWeather, [
-            PackingItem(name: "Warm Boots", suggest: { p, _ in p.cold }),
+            PackingItem(name: "Warm Boots", suggest: { p, _ in p.freezing }),
             PackingItem(name: "Beanie", suggest: { p, _ in p.cold }),
-            PackingItem(name: "Ear Muffs", suggest: { p, _ in p.cold }),
+            PackingItem(name: "Ear Muffs", suggest: { p, _ in p.freezing }),
             PackingItem(name: "Scarf", suggest: { p, _ in p.cold }),
-            PackingItem(name: "Heavy Coat", suggest: { p, _ in p.cold }),
+            PackingItem(name: "Heavy Coat", suggest: { p, _ in p.freezing }),
             PackingItem(name: "Wool Socks", suggest: { p, _ in p.cold }),
-            PackingItem(name: "Thermal Underwear", suggest: { p, _ in p.cold }),
+            PackingItem(name: "Thermal Underwear", suggest: { p, _ in p.freezing }),
             PackingItem(name: "Fleece Sweater", suggest: { p, _ in p.cold }),
             PackingItem(name: "Bomber Jacket", suggest: { p, _ in p.cold }),
             PackingItem(name: "Hoodie", suggest: { p, _ in p.cold }),
             PackingItem(name: "Fleece Vest", suggest: { p, _ in p.cold }),
             PackingItem(name: "Puffer Vest", suggest: { p, _ in p.cold }),
-            PackingItem(name: "Mittens", suggest: { p, _ in p.cold }),
+            PackingItem(name: "Mittens", suggest: { p, _ in p.freezing }),
         ]),
         (.nightOut, [
             PackingItem(name: "Dress", suggest: { p, g in g != "male" && p.nightOut }),

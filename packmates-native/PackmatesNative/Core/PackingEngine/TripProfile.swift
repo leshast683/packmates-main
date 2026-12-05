@@ -10,6 +10,11 @@ typealias Gender = String
 struct TripProfile: Sendable {
     var hot = false
     var cold = false
+    /// Below freezing, as opposed to merely chilly. `cold` alone had to
+    /// cover both "5C and drizzly" and "-15C and blowing", so a Lisbon trip
+    /// at 41-66F was told to pack mittens, ear muffs and thermal underwear.
+    /// Freezing implies cold; cold does not imply freezing.
+    var freezing = false
     var snowy = false
     var rainy = false
     var windy = false

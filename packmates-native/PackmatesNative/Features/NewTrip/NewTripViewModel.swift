@@ -185,6 +185,18 @@ final class NewTripViewModel {
 
             try await tripRepository.saveTrip(trip, ownerId: userId)
             await packingStateRepository.save(tripId: tripId, userId: userId, state: PackingState())
+
+            /* Start the AI refinement now rather than when the packing list
+               is first opened, so quantities are already tuned by the time
+               anyone looks. Detached and not awaited: the row lands in
+               trip_packing_hints a few seconds later and the packing list
+               reads it whenever it gets there, so there's no reason to hold
+               up navigation for it. Failure is silent and costs nothing —
+               the deterministic list is complete on its own, and
+               PackingListViewModel retries once if no hints exist. */
+            let hintsService = PackingHintsService()
+            Task.detached { _ = try? await hintsService.refine(trip: trip) }
+
             return true
         } catch {
             errorMessage = LanguageManager.shared.tr("newTrip.saveError")

@@ -20,7 +20,7 @@ struct ItemDatabaseReachabilityTests {
     ]
 
     static let allTrueProfile = TripProfile(
-        hot: true, cold: true, snowy: true, rainy: true, windy: true,
+        hot: true, cold: true, freezing: true, snowy: true, rainy: true, windy: true,
         beach: true, ski: true, hiking: true, camping: true, swimming: true,
         gym: true, business: true, nightOut: true, baby: true,
         themePark: true, festival: true, roadTrip: true, citySightseeing: true,

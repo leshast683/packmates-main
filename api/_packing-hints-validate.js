@@ -27,7 +27,12 @@ const ICON_KEYS = new Set(require('../lib/icon-asset-keys.json'));
    catalogue category or with ALWAYS_SUGGEST_CATS. */
 const AI_CATEGORY = AI_HINT_CATEGORY;
 
-const MAX_ADDED     = 5;
+/* Deliberately small. An added item is one the 315-item catalogue can't
+   contain — a socket type, a dress code, a cash custom — and there are
+   rarely three of those for a given destination. A longer list means the
+   model has started padding with things that are merely plausible, which
+   is exactly the "too many items" complaint this feature exists to avoid. */
+const MAX_ADDED     = 3;
 const MAX_WHY_LEN   = 80;
 const MAX_NAME_LEN  = 40;
 const MAX_QTY       = 99;

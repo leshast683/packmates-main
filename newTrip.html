@@ -1511,7 +1511,20 @@
         const cutoff    = new Date(); cutoff.setDate(cutoff.getDate() + 15);
         let url;
         if (tripStart <= cutoff) {
-          url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,precipitation_probability,precipitation,rain,snowfall,wind_speed_10m&start_date=${startDate}&end_date=${endDate}`;
+          /* Clamp the end to the cutoff as well. Only the START was
+             checked, so a trip beginning inside the 15-day forecast window
+             but ending outside it (say today+12 to today+16) asked for an
+             end_date Open-Meteo rejects with a 400:
+               "Parameter 'end_date' is out of allowed range"
+             That failure was silent and expensive: no weatherTags were
+             saved for the trip at all, so its packing list had no cold,
+             rain, snow or wind flags — the suggestions quietly behaved as
+             though the forecast were unknown. Forecasting the in-range
+             part of the trip is far better than forecasting none of it. */
+          const fmtDay = d => d.toISOString().split('T')[0];
+          const tripEnd = new Date(endDate);
+          const safeEnd = tripEnd > cutoff ? fmtDay(cutoff) : endDate;
+          url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,precipitation_probability,precipitation,rain,snowfall,wind_speed_10m&start_date=${startDate}&end_date=${safeEnd}`;
         } else {
           const s = new Date(startDate), e = new Date(endDate);
           const dur = Math.round((e - s) / 86400000);
@@ -1542,6 +1555,9 @@
       const tags = [];
       if (w.tempMax !== null && w.tempMax > 28) tags.push('warm');
       if ((w.tempMin !== null && w.tempMin < 10) || w.totalSnowCm > 0) tags.push('cold');
+      // Below freezing is a different trip from merely chilly: mittens, ear
+      // muffs and thermal underwear belong here, not on every 5C city break.
+      if ((w.tempMin !== null && w.tempMin < 0) || w.totalSnowCm > 0) tags.push('freeze');
       if (w.totalRainMm > 0.5 || (w.avgPrecipProb !== null && w.avgPrecipProb > 50)) tags.push('rain');
       if (w.totalSnowCm > 0.25) tags.push('snow');
       if (w.windMax !== null && w.windMax >= 38) tags.push('wind');
@@ -1551,6 +1567,7 @@
     const TAG_META = {
       warm: { label: '🌡️ Warm',  cls: 'wt-warm' },
       cold: { label: '🧊 Cold',  cls: 'wt-cold' },
+      freeze: { label: '🥶 Freezing', cls: 'wt-cold' },
       rain: { label: '🌧️ Rain',  cls: 'wt-rain' },
       snow: { label: '❄️ Snow',  cls: 'wt-snow' },
       wind: { label: '💨 Windy', cls: 'wt-wind' },
@@ -1771,6 +1788,34 @@
         return;
       }
       DB.savePackState(tripId, { itemState: {}, dismissed: [], customItems: {} });
+
+      /* Start the AI refinement now, not when the list is first opened, so
+         quantities are already tuned by the time anyone looks. Deliberately
+         NOT awaited: the row lands in trip_packing_hints a few seconds
+         later and the packing list reads it whenever it gets there, so
+         there's no reason to make the user watch a spinner for it. Failure
+         is silent and costs nothing - the deterministic list is complete on
+         its own, and packing-list.js retries once if no hints exist. */
+      (async () => {
+        try {
+          const token = await Auth.getTokenAsync();
+          if (!token) return;
+          await fetch('/api/packing-hints', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: JSON.stringify({
+              tripId,
+              destination,
+              country: selectedDestinationCountry || '',
+              fromDate: tripData.fromDate || '',
+              toDate: tripData.toDate || '',
+              travelers: tripData.travelers || 1,
+              activityCategories: tripData.activityCategories || [],
+              weatherTags: weatherTags || [],
+            }),
+          });
+        } catch (e) {}
+      })();
 
       pushNotification('trip', tr('newTrip.tripCreatedNotification', { destination }), destination);
       window.top.location.href = 'tripPreview.html';

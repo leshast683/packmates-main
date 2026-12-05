@@ -83,7 +83,7 @@ function _couldEverSuggestForList(item) {
    extreme to prove it's reachable at all. (Robe's `suggest: p => false`
    is correctly still unreachable either way - it's deliberately
    disabled, not a bug.) */
-const _ALL_P = { hot:true, cold:true, beach:true, gym:true, business:true, hiking:true, camping:true, rainy:true, swimming:true, ski:true, snowy:true, windy:true, citySightseeing:true, dining:true, nightOut:true, baby:true, themePark:true, festival:true, roadTrip:true, cruise:true, isInternational:true, springAllergy:true, sarongDest:true };
+const _ALL_P = { hot:true, cold:true, freezing:true, beach:true, gym:true, business:true, hiking:true, camping:true, rainy:true, swimming:true, ski:true, snowy:true, windy:true, citySightseeing:true, dining:true, nightOut:true, baby:true, themePark:true, festival:true, roadTrip:true, cruise:true, isInternational:true, springAllergy:true, sarongDest:true };
 const _ALL_P_FALSE = Object.fromEntries(Object.keys(_ALL_P).map(k => [k, false]));
 function _couldEverSuggest(item, gender) {
     return item.suggest(_ALL_P, gender) || item.suggest(_ALL_P_FALSE, gender);
@@ -398,16 +398,10 @@ function buildItemRow(cat, name, isCustom) {
         ? '<span class="pl-gender-badge pl-gender-badge--female">♀</span>'
         : '';
 
-    /* Why this quantity, or why this item was added. Model output: the
-       server already strips < > ' " ` ; but it gets escaped again here —
-       the same belt-and-braces treatment tripPreview.html gives the
-       destination brief. Only shown while the user hasn't overridden the
-       quantity themselves; once they have, the reason is about a number
-       that's no longer on screen. */
-    const whyText = aiAdded ? aiAdded.why : (stored ? null : hintReasonFor(cat, name, aiHints));
-    const whyChip = whyText
-        ? `<span class="packing-tag packing-tag--ai" title="${escapeHtml(whyText)}">✨ ${escapeHtml(whyText)}</span>`
-        : '';
+    /* The AI's reason for a quantity used to render as a purple chip on
+       every adjusted row. In practice that was a wall of truncated purple
+       text down the whole list — the numbers are the useful part, the
+       justification is noise. Hints still apply; they just apply quietly. */
     article.innerHTML = `
         <button class="packing-check${packed ? ' packing-check--checked' : ''}" aria-label="${packed ? tr('pack.markUnpacked') : tr('pack.markPacked')}"></button>
         <div class="pl-item-icon-wrap"${iconStyle}>${iconSvg}</div>
@@ -424,7 +418,6 @@ function buildItemRow(cat, name, isCustom) {
             <div class="packing-item-meta">
                 ${genderBadge}<span class="packing-tag">${escapeHtml(tCategory(cat))}</span>
                 <span class="packing-status ${packed ? 'packing-status--packed' : 'packing-status--not-packed'}">${packed ? tr('pack.status.packed') : tr('pack.status.unpacked')}</span>
-                ${whyChip}
             </div>
         </div>`;
 
@@ -1039,75 +1032,29 @@ document.getElementById('collabRefreshBtn')?.addEventListener('click', async e =
    as it was, and only an explicit button press ever surfaces an error.
    ═══════════════════════════════════════════════════════════════ */
 
-const AI_BTN_ID = 'aiRefineBtn';
+/* No button: the list should simply arrive refined. newTrip.html kicks a
+   refinement off the moment a trip is saved, so by the time anyone opens
+   the packing list the row is usually already there. loadAiHints() below
+   then just reads it.
 
-function _aiToast(msg) {
-    if (typeof showToast === 'function') { showToast(msg); return; }
-    const el = document.createElement('div');
-    el.textContent = msg;
-    el.style.cssText = 'position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#243746;color:#fff;padding:10px 16px;border-radius:10px;font-size:0.82rem;z-index:9999;box-shadow:0 6px 20px rgba(0,0,0,0.18);max-width:80vw;text-align:center;';
-    document.body.appendChild(el);
-    setTimeout(() => el.remove(), 3200);
-}
+   Opening a list with no hints (a trip created before this existed) or
+   with hints generated from inputs the user has since edited triggers one
+   silent refinement here. Silent is the point - the user didn't ask for
+   it, so a failure must cost them nothing and say nothing. The server's
+   10/hr per-user rate limit is what stops this becoming chatty. */
+let _aiRefineTried = false;
 
-/* Reflects state onto the button: nothing generated yet, hints that are
-   still valid, or hints generated before the trip was edited. */
-function _renderAiButton() {
-    const btn = document.getElementById(AI_BTN_ID);
-    if (!btn) return;
-    if (!tripData.id) { btn.style.display = 'none'; return; }
-    btn.style.display = '';
-    btn.disabled = false;
-    btn.textContent = aiHints
-        ? (aiHintsStale ? tr('pack.ai.refresh') : tr('pack.ai.again'))
-        : tr('pack.ai.refine');
-    btn.classList.toggle('pl-ai-btn--stale', !!aiHintsStale);
-}
+async function refineWithAi({ silent = true } = {}) {
+    if (!tripData.id || _aiRefineTried) return;
+    _aiRefineTried = true;
 
-async function loadAiHints() {
-    if (!tripData.id) return;
-    try {
-        // Same client handle initRealtimeCollab() uses — `_pm_sbLoaded` is the
-        // promise auth.js resolves once the Supabase SDK is up.
-        if (typeof window._pm_sbLoaded === 'undefined') return;
-        const client = await window._pm_sbLoaded;
-        if (!client) return;
-        const { data, error } = await client
-            .from('trip_packing_hints')
-            .select('payload,inputs_hash')
-            .eq('trip_id', tripData.id)
-            .maybeSingle();
-        if (error || !data) return;
-        aiHints = data.payload || null;
-        // Hints are keyed to the trip they were generated from. If the user
-        // has since changed the dates, destination, headcount or activities,
-        // they're describing a different trip - keep showing them (stale
-        // numbers beat none) but offer a refresh. A time-based TTL would
-        // miss this entirely, which is how DestinationBriefService ends up
-        // serving a brief for dates the user already changed.
-        aiHintsStale = !!data.inputs_hash && data.inputs_hash !== hintsInputsHash(tripData);
-        renderList();
-        updateCounts();
-    } catch (e) {
-        /* silent by design - the list is already correct without hints */
-    } finally {
-        _renderAiButton();
-    }
-}
-
-async function refineWithAi() {
-    const btn = document.getElementById(AI_BTN_ID);
-    if (!tripData.id || (btn && btn.disabled)) return;
-    if (btn) { btn.disabled = true; btn.textContent = tr('pack.ai.working'); }
-
-    // The brief fetch in tripPreview.html learned this the hard way: without
-    // an abort the button can spin forever on a dead connection.
+    // Without an abort this can hang on a dead connection forever; the
+    // brief fetch in tripPreview.html learned the same lesson.
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 20000);
-
     try {
         const token = await Auth.getTokenAsync();
-        if (!token) throw new Error('no session');
+        if (!token) return;
         const res = await fetch('/api/packing-hints', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
@@ -1123,24 +1070,47 @@ async function refineWithAi() {
             }),
             signal: ctrl.signal,
         });
+        if (!res.ok) return;
         const body = await res.json().catch(() => ({}));
-        if (!res.ok) { _aiToast(body.error || tr('pack.ai.failed')); return; }
-
-        aiHints = body.payload || null;
+        if (!body.payload) return;
+        aiHints = body.payload;
         aiHintsStale = false;
         renderList();
         updateCounts();
-
-        const changed = Object.keys(aiHints?.qty || {}).length + (aiHints?.added?.length || 0);
-        _aiToast(changed ? tr('pack.ai.done', { count: changed }) : tr('pack.ai.noChanges'));
     } catch (e) {
-        _aiToast(tr('pack.ai.failed'));
+        /* silent by design - the deterministic list is already correct */
     } finally {
         clearTimeout(timer);
-        _renderAiButton();
     }
 }
 
-document.getElementById(AI_BTN_ID)?.addEventListener('click', refineWithAi);
-_renderAiButton();
+async function loadAiHints() {
+    if (!tripData.id) return;
+    try {
+        // Same client handle initRealtimeCollab() uses — `_pm_sbLoaded` is the
+        // promise auth.js resolves once the Supabase SDK is up.
+        if (typeof window._pm_sbLoaded === 'undefined') return;
+        const client = await window._pm_sbLoaded;
+        if (!client) return;
+        const { data, error } = await client
+            .from('trip_packing_hints')
+            .select('payload,inputs_hash')
+            .eq('trip_id', tripData.id)
+            .maybeSingle();
+        if (!error && data) {
+            aiHints = data.payload || null;
+            // Hints are keyed to the trip they were generated from. If the
+            // dates, destination, headcount or activities changed since,
+            // they describe a different trip - keep showing them (stale
+            // numbers beat none) and quietly regenerate below.
+            aiHintsStale = !!data.inputs_hash && data.inputs_hash !== hintsInputsHash(tripData);
+            renderList();
+            updateCounts();
+        }
+        if (!aiHints || aiHintsStale) refineWithAi();
+    } catch (e) {
+        /* silent by design - the list is already correct without hints */
+    }
+}
+
 loadAiHints();

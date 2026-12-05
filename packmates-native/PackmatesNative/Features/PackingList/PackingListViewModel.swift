@@ -58,10 +58,7 @@ final class PackingListViewModel {
     /// Hints were generated before the trip was edited — still shown, but
     /// the button offers a refresh.
     private(set) var aiHintsStale = false
-    private(set) var isRefining = false
-    /// Surfaced only when the user pressed the button themselves; an
-    /// automatic load that fails stays silent.
-    var aiToast: String?
+    private var didTryRefine = false
 
     private let packingStateRepository = PackingStateRepository()
     private let tripRepository = TripRepository()
@@ -291,40 +288,33 @@ final class PackingListViewModel {
 
     /// Reads whatever the server already stored for this trip. A plain
     /// RLS-guarded SELECT — no model call, no serverless invocation — so
-    /// opening a packing list costs nothing. Silent on every failure.
+    /// opening a packing list normally costs nothing.
+    ///
+    /// NewTripViewModel starts a refinement the moment a trip is created,
+    /// so the row is usually already there. A trip created before this
+    /// existed, or one whose dates/activities were edited since, gets one
+    /// silent refinement here instead.
     func loadAiHints() async {
-        guard let result = await hintsService.load(
-            tripId: trip.id,
-            currentInputsHash: PackingListEngine.hintsInputsHash(trip: trip)
-        ) else { return }
-        aiHints = result.hints
-        aiHintsStale = result.isStale
-        rebuildList(liveWeather: nil)
+        let currentHash = PackingListEngine.hintsInputsHash(trip: trip)
+        if let result = await hintsService.load(tripId: trip.id, currentInputsHash: currentHash) {
+            aiHints = result.hints
+            aiHintsStale = result.isStale
+            rebuildList(liveWeather: nil)
+        }
+        if aiHints == nil || aiHintsStale { await refineWithAi() }
     }
 
-    /// The generating call, only ever triggered by the user tapping the
-    /// button. On any failure the list is left exactly as it was and the
-    /// only consequence is a toast.
-    func refineWithAi() async {
-        guard !isRefining else { return }
-        isRefining = true
-        defer { isRefining = false }
-        do {
-            let hints = try await hintsService.refine(trip: trip)
-            aiHints = hints
-            aiHintsStale = false
-            rebuildList(liveWeather: nil)
-            let changed = hints.qty.count + hints.added.count
-            aiToast = changed > 0
-                ? LanguageManager.shared.tr("pack.ai.done", ["count": String(changed)])
-                : LanguageManager.shared.tr("pack.ai.noChanges")
-        } catch let PackingHintsService.RefineError.server(msg) where !msg.isEmpty {
-            // The endpoint's messages are already user-facing (rate limit
-            // with a retry time, "Not your trip."), so show them verbatim.
-            aiToast = msg
-        } catch {
-            aiToast = LanguageManager.shared.tr("pack.ai.failed")
-        }
+    /// Generates hints. Nobody asked for this directly — it runs on the
+    /// user's behalf — so every failure is swallowed and the list simply
+    /// stays as the deterministic engine produced it. Once per screen; the
+    /// server's 10/hr per-user limit is the real backstop.
+    private func refineWithAi() async {
+        guard !didTryRefine else { return }
+        didTryRefine = true
+        guard let hints = try? await hintsService.refine(trip: trip) else { return }
+        aiHints = hints
+        aiHintsStale = false
+        rebuildList(liveWeather: nil)
     }
 
     func togglePacked(_ item: DisplayItem) {

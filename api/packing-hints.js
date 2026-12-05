@@ -165,7 +165,7 @@ Rules:
 - Leave an item out entirely if its current quantity is already reasonable. Changing nothing is a valid answer.
 - Quantities are for all ${tripData.travelers} travellers combined.
 - "why" must be under 80 characters, specific to this trip, and must not restate the number.
-- Suggest at most ${MAX_ADDED} "added" items that this specific destination needs and a generic list would miss (plug/socket type, cultural dress requirements, cash customs, altitude, local hazards). Nothing generic like "toothbrush". If nothing is genuinely destination-specific, return an empty array.
+- "added" is for things the catalogue cannot contain: plug/socket type, cultural dress requirements, cash customs, altitude, specific local hazards. Prefer FEWER - zero, one or two is the normal answer, ${MAX_ADDED} is the hard maximum. An empty array is a good answer and is better than padding with anything merely plausible or generic. Only include an item a well-travelled friend would actually think to mention about THIS destination.
 - Each added item MUST pick "icon" from exactly this list: ${ICON_KEYS}
 - Quantities must be integers from 1 to ${MAX_QTY}.
 

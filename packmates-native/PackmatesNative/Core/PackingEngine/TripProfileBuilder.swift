@@ -91,6 +91,7 @@ enum TripProfileBuilder {
         // to false — "no known weather hazard" — rather than guessing,
         // when there's no real data to go on at all.
         var hot = false, cold = false, snowy = false, rainy = false, windy = false
+        var freezing = false
 
         // Real forecast, captured once at trip creation (NewTripViewModel
         // via OpenMeteoClient.fetchWeather/weatherToTags) for the trip's
@@ -102,6 +103,7 @@ enum TripProfileBuilder {
             hot = input.weatherTags.contains("warm")
             cold = input.weatherTags.contains("cold")
             snowy = input.weatherTags.contains("snow")
+            freezing = input.weatherTags.contains("freeze")
             rainy = input.weatherTags.contains("rain")
             windy = input.weatherTags.contains("wind")
         }
@@ -142,6 +144,12 @@ enum TripProfileBuilder {
         // instead of repeating `|| p.snowy`, and no item has to guess at the
         // forecast. The reverse implication is exactly the bug that put snow
         // boots and hand warmers on a 45-63°F rain-only Lisbon trip.
+        // Snow on the ground means hands-and-ears cold whatever the
+        // thermometer says — and it keeps every trip saved before the
+        // `freeze` tag existed behaving exactly as it did.
+        if snowy { freezing = true }
+        // Freezing implies cold; cold does not imply freezing.
+        if freezing { cold = true }
         if snowy { cold = true }
 
         // Activities can modify the weather profile.
@@ -167,7 +175,7 @@ enum TripProfileBuilder {
         let springAllergy = month.map { $0 >= 3 && $0 <= 5 } ?? false
 
         return TripProfile(
-            hot: hot, cold: cold, snowy: snowy, rainy: rainy, windy: windy,
+            hot: hot, cold: cold, freezing: freezing, snowy: snowy, rainy: rainy, windy: windy,
             beach: beach, ski: ski, hiking: hiking, camping: camping, swimming: swimming,
             gym: gym, business: business, nightOut: nightOut, baby: baby,
             themePark: themePark, festival: festival, roadTrip: roadTrip,

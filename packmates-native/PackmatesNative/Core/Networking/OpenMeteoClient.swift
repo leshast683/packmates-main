@@ -115,13 +115,27 @@ enum OpenMeteoClient {
 
         var components: URLComponents
         if tripStart <= cutoff {
+            /* Clamp the end to the cutoff as well. Only the START was
+               checked, so a trip beginning inside the 15-day forecast
+               window but ending outside it (say today+12 to today+16)
+               asked for an end_date Open-Meteo rejects with a 400:
+                 "Parameter 'end_date' is out of allowed range"
+               That failure was silent and expensive: no weatherTags were
+               saved for the trip at all, so its packing list had no cold,
+               rain, snow or wind flags and quietly behaved as though the
+               forecast were unknown. Forecasting the in-range part of the
+               trip is far better than forecasting none of it. */
+            let tripEnd = isoDateFormatter.date(from: endDate)
+            let safeEnd = (tripEnd.map { $0 > cutoff } ?? false)
+                ? isoDateFormatter.string(from: cutoff)
+                : endDate
             components = URLComponents(string: "https://api.open-meteo.com/v1/forecast")!
             components.queryItems = [
                 URLQueryItem(name: "latitude", value: String(latitude)),
                 URLQueryItem(name: "longitude", value: String(longitude)),
                 URLQueryItem(name: "hourly", value: "temperature_2m,precipitation_probability,precipitation,rain,snowfall,wind_speed_10m"),
                 URLQueryItem(name: "start_date", value: startDate),
-                URLQueryItem(name: "end_date", value: endDate),
+                URLQueryItem(name: "end_date", value: safeEnd),
             ]
         } else {
             guard let end = isoDateFormatter.date(from: endDate) else { return nil }

@@ -40,18 +40,10 @@ struct PackingListView: View {
         }
         .background(Brand.bg)
         .toolbar(.hidden, for: .navigationBar)
-        .alert(
-            viewModel.aiToast ?? "",
-            isPresented: Binding(
-                get: { viewModel.aiToast != nil },
-                set: { if !$0 { viewModel.aiToast = nil } }
-            )
-        ) {
-            Button(language.tr("pack.close")) { viewModel.aiToast = nil }
-        }
         .task { await viewModel.load() }
         // Separate from load(): reading stored hints is a plain SELECT that
-        // must never delay or block the list itself appearing.
+        // must never delay or block the list itself appearing. It also
+        // refines once, silently, if this trip has none yet.
         .task { await viewModel.loadAiHints() }
         .task {
             if let userId = try? await supabase.auth.session.user.id {
@@ -76,7 +68,6 @@ struct PackingListView: View {
                 }
                 filtersAndSearch
                 adaptedBadgesRow
-                refineButton.frame(maxWidth: .infinity, alignment: .center)
                 categorySections
                 emptyStateIfNeeded
                 finishBar
@@ -285,45 +276,6 @@ struct PackingListView: View {
             : language.tr(category.translationKey)
     }
 
-    /// Asks /api/packing-hints to tune quantities for this trip and name a
-    /// few things the destination specifically needs. Entirely optional —
-    /// the list below is already complete without it, and a failure leaves
-    /// it untouched.
-    private var refineButton: some View {
-        Button {
-            Task { await viewModel.refineWithAi() }
-        } label: {
-            HStack(spacing: 6) {
-                if viewModel.isRefining {
-                    ProgressView().controlSize(.mini).tint(Brand.aiAccent)
-                }
-                Text(refineButtonTitle)
-                    .font(.montserrat(.semibold, size: 12))
-            }
-            .foregroundStyle(viewModel.aiHintsStale ? Color(hex: "9a6b12") : Brand.aiAccent)
-            .padding(.horizontal, 16).padding(.vertical, 8)
-            .background(
-                (viewModel.aiHintsStale ? Color(hex: "e6a82a") : Brand.aiAccent).opacity(0.09),
-                in: Capsule()
-            )
-            .overlay(
-                Capsule().stroke(
-                    (viewModel.aiHintsStale ? Color(hex: "e6a82a") : Brand.aiAccent).opacity(0.3),
-                    lineWidth: 1
-                )
-            )
-        }
-        .buttonStyle(.plain)
-        .disabled(viewModel.isRefining)
-        .opacity(viewModel.isRefining ? 0.6 : 1)
-    }
-
-    private var refineButtonTitle: String {
-        if viewModel.isRefining { return language.tr("pack.ai.working") }
-        if viewModel.aiHints == nil { return language.tr("pack.ai.refine") }
-        return language.tr(viewModel.aiHintsStale ? "pack.ai.refresh" : "pack.ai.again")
-    }
-
     private func itemRow(_ item: PackingListViewModel.DisplayItem) -> some View {
         HStack(spacing: 12) {
             Button { viewModel.togglePacked(item) } label: {
@@ -364,15 +316,6 @@ struct PackingListView: View {
                             (item.packed ? Brand.green : Color(hex: "f59e0b")).opacity(0.12),
                             in: RoundedRectangle(cornerRadius: 5)
                         )
-                }
-                // Why this quantity, or why this destination needs this item.
-                // Model output — server-sanitised and rendered as plain text.
-                if let reason = item.reason, !reason.isEmpty {
-                    Text("✨ \(reason)")
-                        .font(.montserrat(size: 10))
-                        .foregroundStyle(Brand.aiAccent)
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
 
