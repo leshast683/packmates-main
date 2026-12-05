@@ -107,7 +107,7 @@ const AI_ONLY_ICON_KEYS = [
   // Socks (or Sweater AND Fleece Sweater) is the same item twice — but
   // they're still a sensible "take them if you're worried about the cold",
   // which is exactly what the Just in case shelf is for.
-  'thermal_socks', 'fleece_sweater', 'fleece_vest',
+  'thermal_socks', 'fleece_sweater', 'fleece_vest', 'hand_warmers',
 ];
 
 const byIconKey = {};

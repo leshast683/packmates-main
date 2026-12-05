@@ -1123,7 +1123,13 @@ async function loadAiHints() {
             // dates, destination, headcount or activities changed since,
             // they describe a different trip - keep showing them (stale
             // numbers beat none) and quietly regenerate below.
-            aiHintsStale = !!data.inputs_hash && data.inputs_hash !== hintsInputsHash(tripData);
+            /* Stale for either reason: the trip changed since these were
+               generated, OR the payload predates the current shape (see
+               HINTS_PAYLOAD_VERSION). The second case is why a trip that
+               already had hints never grew a Just in case section — its
+               inputs_hash still matched perfectly. */
+            aiHintsStale = (!!data.inputs_hash && data.inputs_hash !== hintsInputsHash(tripData))
+                || hintsPayloadOutdated(aiHints);
             renderList();
             updateCounts();
         }

@@ -11,7 +11,8 @@
  * Kept separate from the endpoint so it can be unit-tested directly with
  * hostile fixtures — no HTTP, no network, no API key.
  */
-const { ITEM_DB, getItemKey, AI_HINT_CATEGORY, AI_MAYBE_CATEGORY } = require('../lib/packing-items.js');
+const { ITEM_DB, getItemKey, AI_HINT_CATEGORY, AI_MAYBE_CATEGORY,
+        HINTS_PAYLOAD_VERSION } = require('../lib/packing-items.js');
 
 /* The icon vocabulary an AI-added item may choose from. NOT every
    PACKING_ICONS key: native can only draw the ones with a bundled imageset,
@@ -62,7 +63,7 @@ const CATALOGUE_NAMES = new Set(
 function validateHints(raw, suggestedKeys) {
     const allowed = new Set(suggestedKeys || []);
     const dropped = [];
-    const out = { v: 1, qty: {}, added: [], maybe: [] };
+    const out = { v: HINTS_PAYLOAD_VERSION, qty: {}, added: [], maybe: [] };
 
     /* ── Quantity adjustments ──────────────────────────────────────── */
     const rawQty = (raw && typeof raw.qty === 'object' && raw.qty) || {};

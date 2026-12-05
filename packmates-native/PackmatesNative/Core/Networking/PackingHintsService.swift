@@ -44,12 +44,19 @@ actor PackingHintsService {
             let shared: Bool?
             let why: String?
         }
+        /// Shape version of the stored payload. Absent on rows written
+        /// before versioning, which decode as nil and count as outdated.
+        var v: Int?
         var qty: [String: QtyHint] = [:]
         var added: [AddedItem] = []
         /// "Just in case" — optional, rendered in its own section below
         /// everything the trip actually requires.
         var maybe: [AddedItem] = []
     }
+
+    /// Must match HINTS_PAYLOAD_VERSION in lib/packing-items.js. Bumped
+    /// whenever the payload gains or changes a field.
+    static let payloadVersion = 2
 
     struct Result: Sendable, Equatable {
         let hints: Hints
@@ -83,8 +90,13 @@ actor PackingHintsService {
                 .execute()
                 .value
             guard let row = rows.first else { return nil }
-            let stale = (row.inputs_hash.map { $0 != currentInputsHash }) ?? false
-            return Result(hints: row.payload, isStale: stale)
+            /* Stale for either reason: the trip changed since these were
+               generated, OR the payload predates the current shape. The
+               second case is why a trip that already had hints never grew
+               a Just in case section — its inputs_hash still matched. */
+            let inputsChanged = (row.inputs_hash.map { $0 != currentInputsHash }) ?? false
+            let outdatedShape = (row.payload.v ?? 1) < Self.payloadVersion
+            return Result(hints: row.payload, isStale: inputsChanged || outdatedShape)
         } catch {
             // No row, no network, no session — all "render the list as-is".
             return nil

@@ -354,7 +354,6 @@ enum ItemDatabase {
         (.snowyWeather, [
             PackingItem(name: "Scarf", suggest: { p, _ in p.snowy }),
             PackingItem(name: "Snow Boots", suggest: { p, _ in p.snowy }),
-            PackingItem(name: "Hand Warmers", suggest: { p, _ in p.snowy }),
             PackingItem(name: "Thermal Underwear", suggest: { p, _ in p.snowy }),
             PackingItem(name: "Heavy Puffer Jacket", suggest: { p, _ in p.snowy }),
         ]),

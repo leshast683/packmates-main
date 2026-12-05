@@ -17,7 +17,7 @@ const { checkRateLimit } = require('./_rate-limit');
 const { validateHints, strip, MAX_ADDED, MAX_MAYBE, MAX_QTY } = require('./_packing-hints-validate');
 const {
   buildTripProfile, getSuggestedItemKeys, defaultQtyFor,
-  hintsInputsHash, tripDays, ITEM_DB,
+  hintsInputsHash, tripDays, ITEM_DB, HINTS_PAYLOAD_VERSION,
 } = require('../lib/packing-items.js');
 /* Same list the validator enforces — only icons BOTH clients can draw.
    Offering the model anything else would just produce items that get
@@ -227,7 +227,7 @@ Rules:
      see different quantities, which is the failure this storage model
      exists to prevent. */
   const payload = {
-    v: 1, qty: validated.qty, added: validated.added, maybe: validated.maybe,
+    v: HINTS_PAYLOAD_VERSION, qty: validated.qty, added: validated.added, maybe: validated.maybe,
     generatedAt: new Date().toISOString(),
   };
   const inputsHash = hintsInputsHash(tripData);
