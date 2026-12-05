@@ -365,10 +365,15 @@ function buildItemRow(cat, name, isCustom) {
     const aiAdded = cat === AI_HINT_CATEGORY
         ? hintAddedItems(aiHints).find(a => a.name === name)
         : null;
-    const state   = itemState[key] || {
-        packed: false,
-        qty: aiAdded ? aiAdded.qty : defaultQty(dbItem, cat),
-    };
+    /* Math.max(1, ...) because a quantity of 0 is meaningless on a packing
+       list and must never render. Neither +/- button can produce one (both
+       floor at 1), but itemState is persisted, shared with the native app
+       and merged from other trip members, so a stored 0 from any older
+       client would otherwise show as "x0" forever. */
+    const stored  = itemState[key];
+    const state   = stored
+        ? { packed: stored.packed, qty: Math.max(1, stored.qty || 1) }
+        : { packed: false, qty: aiAdded ? aiAdded.qty : defaultQty(dbItem, cat) };
     const packed  = state.packed;
 
     const article = document.createElement('article');
@@ -399,7 +404,7 @@ function buildItemRow(cat, name, isCustom) {
        destination brief. Only shown while the user hasn't overridden the
        quantity themselves; once they have, the reason is about a number
        that's no longer on screen. */
-    const whyText = aiAdded ? aiAdded.why : (itemState[key] ? null : hintReasonFor(cat, name, aiHints));
+    const whyText = aiAdded ? aiAdded.why : (stored ? null : hintReasonFor(cat, name, aiHints));
     const whyChip = whyText
         ? `<span class="packing-tag packing-tag--ai" title="${escapeHtml(whyText)}">✨ ${escapeHtml(whyText)}</span>`
         : '';
@@ -541,8 +546,10 @@ function renderList() {
                 if (!_couldEverSuggestForList(item)) return false;
                 const key = getItemKey(cat, item.name);
                 // Essentials & Electronics always count as suggested even if dismissed
-                const alwaysCat = ALWAYS_SUGGEST_CATS.has(cat);
-                const isSugg = _suggestForList(item, profile) && (!dismissed.has(key) || alwaysCat);
+                // Every category is deletable now — see ALWAYS_SUGGEST_CATS in
+                // lib/packing-items.js. This used to OR in `alwaysCat`, which
+                // kept a deleted Passport or Laptop on the list.
+                const isSugg = _suggestForList(item, profile) && !dismissed.has(key);
                 if (!isSugg) return showAllItems || !!currentSearch;
                 // Deduplicate suggested items by name across categories
                 const normName = item.name.toLowerCase().trim();
@@ -552,7 +559,7 @@ function renderList() {
             })
             .map(item => ({
                 name: item.name,
-                isSuggested: _suggestForList(item, profile) && (!dismissed.has(getItemKey(cat, item.name)) || ALWAYS_SUGGEST_CATS.has(cat))
+                isSuggested: _suggestForList(item, profile) && !dismissed.has(getItemKey(cat, item.name))
             }));
 
         if (!entries.length) return;

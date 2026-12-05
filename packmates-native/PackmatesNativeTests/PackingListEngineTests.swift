@@ -12,16 +12,22 @@ struct PackingListEngineTests {
         ))
     }
 
-    @Test("Essentials/Electronics are suggested even when dismissed")
-    func alwaysSuggestCategoriesIgnoreDismissal() {
+    @Test("Essentials/Electronics can be deleted like any other category")
+    func alwaysSuggestCategoriesHonorDismissal() {
+        // Previously these two ignored `dismissed` entirely, so the ✕ on a
+        // Passport or a Laptop recorded the deletion and then re-suggested
+        // the item regardless — a button that silently did nothing.
         let profile = Self.hawaiiProfile()
         let dismissed: Set<String> = [
             PackingListEngine.itemKey(.essentials, "ID"),
             PackingListEngine.itemKey(.electronics, "Laptop"),
         ]
         let keys = PackingListEngine.suggestedItemKeys(profile: profile, userGender: "", dismissed: dismissed)
-        #expect(keys.contains(PackingListEngine.itemKey(.essentials, "ID")))
-        #expect(keys.contains(PackingListEngine.itemKey(.electronics, "Laptop")))
+        #expect(!keys.contains(PackingListEngine.itemKey(.essentials, "ID")))
+        #expect(!keys.contains(PackingListEngine.itemKey(.electronics, "Laptop")))
+        // ...and nothing else in those categories is affected.
+        #expect(keys.contains(PackingListEngine.itemKey(.essentials, "Cash")))
+        #expect(keys.contains(PackingListEngine.itemKey(.electronics, "Camera")))
     }
 
     @Test("dismissing an item in a non-always-suggest category hides it")
@@ -92,5 +98,39 @@ struct PackingListEngineTests {
 
         #expect(coldKeys.contains(PackingListEngine.itemKey(.clothing, "Jeans")))
         #expect(!hotKeys.contains(PackingListEngine.itemKey(.clothing, "Jeans")))
+    }
+
+    @Test("every category is deletable, including Essentials and Electronics")
+    func dismissalHonoredForAllCategories() {
+        // These two were exempt from `dismissed`, so tapping ✕ on a Passport
+        // or a Laptop recorded the dismissal and re-suggested the item
+        // anyway — a delete button that silently did nothing.
+        let profile = Self.hawaiiProfile()
+        let cases: [(PackingCategory, String)] = [
+            (.essentials, "Passport"),
+            (.electronics, "Laptop"),
+            (.toiletries, "Razor"),
+            (.clothing, "Socks"),
+        ]
+        for (category, name) in cases {
+            let key = PackingListEngine.itemKey(category, name)
+            let before = PackingListEngine.suggestedItemKeys(profile: profile, userGender: "male", dismissed: [])
+            guard before.contains(key) else { continue }   // not suggested on this fixture
+            let after = PackingListEngine.suggestedItemKeys(profile: profile, userGender: "male", dismissed: [key])
+            #expect(!after.contains(key), "\(key) survived being deleted")
+        }
+    }
+
+    @Test("deleting one item doesn't remove any other")
+    func dismissalIsScoped() {
+        let profile = Self.hawaiiProfile()
+        // Cash, not Passport: Hawaii is domestic, so isInternational is
+        // false and Passport is never suggested on this fixture — deleting
+        // it would be a no-op and the test would prove nothing.
+        let key = PackingListEngine.itemKey(.essentials, "Cash")
+        let before = PackingListEngine.suggestedItemKeys(profile: profile, userGender: "male", dismissed: [])
+        let after = PackingListEngine.suggestedItemKeys(profile: profile, userGender: "male", dismissed: [key])
+        #expect(after.count == before.count - 1)
+        #expect(Set(before).subtracting(after) == [key])
     }
 }

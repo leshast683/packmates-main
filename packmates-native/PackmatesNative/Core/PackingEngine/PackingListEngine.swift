@@ -6,8 +6,15 @@ import Foundation
 /// again independently drift on what counts as suggested; this is the
 /// single Swift equivalent for the native app.
 enum PackingListEngine {
-    /// Essentials and Electronics are always suggested — cannot be
-    /// dismissed.
+    /// Categories suggested on every trip, regardless of weather or
+    /// activities.
+    ///
+    /// This used to also mean "cannot be deleted": suggestedItemKeys
+    /// ignored `dismissed` for them, so tapping ✕ on a Passport or a
+    /// Laptop recorded the dismissal and then re-suggested the item
+    /// anyway. The delete button was right there and silently did
+    /// nothing. Every category is deletable now; being universal is a
+    /// separate question from whether the user may remove one.
     static let alwaysSuggestCategories: Set<PackingCategory> = [.essentials, .electronics]
 
     /// Sentinel passed as `userGender` to union male+female suggestions —
@@ -78,9 +85,7 @@ enum PackingListEngine {
         for (category, items) in ItemDatabase.all {
             for item in items {
                 guard suggested(item, profile: profile, userGender: userGender) else { continue }
-                if !alwaysSuggestCategories.contains(category), dismissed.contains(itemKey(category, item.name)) {
-                    continue
-                }
+                if dismissed.contains(itemKey(category, item.name)) { continue }
                 let normName = item.name.lowercased().trimmingCharacters(in: .whitespaces)
                 if seenNames.contains(normName) { continue }
                 seenNames.insert(normName)

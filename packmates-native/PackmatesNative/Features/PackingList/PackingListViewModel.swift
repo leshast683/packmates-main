@@ -241,13 +241,21 @@ final class PackingListViewModel {
             let parts = key.components(separatedBy: "::")
             guard parts.count == 2, let category = PackingCategory(rawValue: parts[0]) else { continue }
             let name = parts[1]
-            let state = itemState[key] ?? ItemState(qty: defaultQty(category: category, name: name))
+            // max(1,) because a quantity of 0 is meaningless on a packing
+            // list and must never reach the UI. Neither +/- button can
+            // produce one (both floor at 1), but itemState is persisted,
+            // shared between web and native, and merged from other trip
+            // members — so a stored 0 from any older client would otherwise
+            // render as "x0" forever with no way to tell where it came from.
+            let stored = itemState[key]
+            let state = stored.map { ItemState(packed: $0.packed, qty: max(1, $0.qty)) }
+                ?? ItemState(qty: defaultQty(category: category, name: name))
             let isCustom = (customItems[category.rawValue] ?? []).contains(name)
             if grouped[category] == nil { order.append(category) }
             // The reason is about the adjusted number, so it's dropped once
             // the user has set their own quantity — at that point it's
             // explaining a figure that's no longer on screen.
-            let reason = itemState[key] == nil ? aiHints?.qty[key]?.why : nil
+            let reason = stored == nil ? aiHints?.qty[key]?.why : nil
             grouped[category, default: []].append(
                 DisplayItem(key: key, category: category, name: name, packed: state.packed,
                             qty: state.qty, isCustom: isCustom, reason: reason)
