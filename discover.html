@@ -1412,16 +1412,18 @@
       }
     })();
 
-    /* Preload traveler cover photos into browser cache so modal shows instantly */
-    TRAVELERS.forEach(async t => {
-      const cacheKey = 'tp_cover_' + t.avatar;
-      let url = getDestCache(cacheKey);
-      if (!url) {
-        url = await fetchDestPhoto(t.coverDest);
-        if (url) setDestCache(cacheKey, url);
-      }
-      if (url) { const img = new Image(); img.src = url; }
-    });
+    /* Preload traveler cover photos into browser cache so modal shows instantly.
+
+       This used to warm the cache with fetchDestPhoto(t.coverDest) Pexels
+       URLs — one network round-trip per traveler, every page load — but
+       openTravelerModal() stopped reading those when covers moved to the
+       local TRAVELER_COVER_PHOTOS list. So it was preloading images nothing
+       would ever display, while the covers that ARE displayed went
+       unpreloaded: the exact opposite of its purpose, at the cost of N
+       requests a view. Preloading the real list instead is both correct and
+       free. (t.coverDest itself is still used elsewhere and by the native
+       app, so the field stays.) */
+    TRAVELER_COVER_PHOTOS.forEach(src => { const img = new Image(); img.src = src; });
 
     /* ── Before You Go static fallbacks (shown when AI API not yet configured) ── */
     const BRIEF_FALLBACK = {

@@ -1,1 +1,13 @@
 ios-app
+
+# Full-resolution source photos for img/traveler-covers/ — 13 files, ~160 MB,
+# 2-29 MB each and up to 8256px wide. Nothing serves them: the site only ever
+# loads the 1000px-wide resizes in img/traveler-covers/ (2.3 MB for all 13).
+# They're untracked, so a git-integration deploy never saw them, but
+# `vercel deploy` from the CLI uploads the working directory and was shipping
+# all 160 MB every time.
+#
+# Glob rather than the literal path because the folder name ends in a space
+# ("img/community /"), which a trailing-space-stripping ignore pattern can't
+# express without escaping.
+img/community*/
