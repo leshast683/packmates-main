@@ -86,12 +86,21 @@ for (const [cat, items] of Object.entries(ITEM_DB)) {
    lib/icon-asset-keys.json for the server-side validator. That way the model
    is only ever offered icons BOTH clients can draw.
 
-   Deliberately read-only: it resolves names by hand rather than calling
-   assetNameFor, because that function REGISTERS whatever it resolves into
-   assetSources, and every entry there gets copied into Assets.xcassets.
-   Running it over all 259 icons would bundle artwork for icons no item
-   uses. An icon only qualifies here if the ITEM_DB pass above already
-   bundled it, so this adds exactly zero bytes to the app. */
+   It resolves names by hand rather than calling assetNameFor, because that
+   function REGISTERS whatever it resolves into assetSources and everything
+   there gets copied into Assets.xcassets — running it over all 259 icons
+   would bundle artwork for icons no item uses. So an icon qualifies only
+   if the ITEM_DB pass above already bundled it, with one deliberate
+   exception below. */
+
+/* Icons with no ITEM_DB entry that are bundled anyway, because the AI
+   "Just in case" section can surface these items even though the
+   deterministic engine never suggests them. Without this they'd be dropped
+   as unreferenced and the model would have no icon to choose for exactly
+   the items that section exists to cover. Keep it short — every entry is
+   real bytes in the app. */
+const AI_ONLY_ICON_KEYS = ['leather_jacket', 'denim_jacket', 'bomber_jacket'];
+
 const byIconKey = {};
 for (const [iconKey, svg] of Object.entries(PACKING_ICONS)) {
   if (typeof svg !== 'string') continue;
@@ -99,7 +108,13 @@ for (const [iconKey, svg] of Object.entries(PACKING_ICONS)) {
   const remote = svg.match(/href="(https:[^"]+)"/);
   const assetName = local ? local[1]
     : (remote ? REMOTE_NAME_MAP[remote[1].split('/').pop()] : null);
-  if (assetName && assetSources.has(assetName)) byIconKey[iconKey] = assetName;
+  if (!assetName) continue;
+  // An AI-only icon isn't referenced by any item, so register its source
+  // here or nothing would copy it into the asset catalog.
+  if (!assetSources.has(assetName) && AI_ONLY_ICON_KEYS.includes(iconKey) && local) {
+    assetSources.set(assetName, path.join(REPO, 'img', local[1] + '.png'));
+  }
+  if (assetSources.has(assetName)) byIconKey[iconKey] = assetName;
 }
 
 // ── Write asset catalog imagesets ──────────────────────────────────────

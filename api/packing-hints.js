@@ -14,7 +14,7 @@
  * costs no function invocation and no model call.
  */
 const { checkRateLimit } = require('./_rate-limit');
-const { validateHints, strip, MAX_ADDED, MAX_QTY } = require('./_packing-hints-validate');
+const { validateHints, strip, MAX_ADDED, MAX_MAYBE, MAX_QTY } = require('./_packing-hints-validate');
 const {
   buildTripProfile, getSuggestedItemKeys, defaultQtyFor,
   hintsInputsHash, tripDays, ITEM_DB,
@@ -166,12 +166,14 @@ Rules:
 - Quantities are for all ${tripData.travelers} travellers combined.
 - "why" must be under 80 characters, specific to this trip, and must not restate the number.
 - "added" is for things the catalogue cannot contain: plug/socket type, cultural dress requirements, cash customs, altitude, specific local hazards. Prefer FEWER - zero, one or two is the normal answer, ${MAX_ADDED} is the hard maximum. An empty array is a good answer and is better than padding with anything merely plausible or generic. Only include an item a well-travelled friend would actually think to mention about THIS destination.
-- Each added item MUST pick "icon" from exactly this list: ${ICON_KEYS}
+- "maybe" is the "Just in case" shelf: optional nice-to-haves, not things the trip requires. Style pieces (a leather, denim or bomber jacket), a second pair of shoes, something for a weather turn that probably won't happen. At most ${MAX_MAYBE}, fewer is better, and an empty array is fine. Never repeat anything from "added".
+- Each item in "added" and "maybe" MUST pick "icon" from exactly this list: ${ICON_KEYS}
 - Quantities must be integers from 1 to ${MAX_QTY}.
 
 {
   "qty": { "Category::Item": { "qty": 8, "why": "short reason" } },
-  "added": [ { "name": "Short Name", "icon": "icon_key", "qty": 1, "shared": true, "why": "short reason" } ]
+  "added": [ { "name": "Short Name", "icon": "icon_key", "qty": 1, "shared": true, "why": "short reason" } ],
+  "maybe": [ { "name": "Leather Jacket", "icon": "leather_jacket", "qty": 1, "why": "short reason" } ]
 }`;
 
   /* ── Claude call ─────────────────────────────────────────────────── */
@@ -220,7 +222,10 @@ Rules:
      member reads identical hints — two members of a shared trip can never
      see different quantities, which is the failure this storage model
      exists to prevent. */
-  const payload = { v: 1, qty: validated.qty, added: validated.added, generatedAt: new Date().toISOString() };
+  const payload = {
+    v: 1, qty: validated.qty, added: validated.added, maybe: validated.maybe,
+    generatedAt: new Date().toISOString(),
+  };
   const inputsHash = hintsInputsHash(tripData);
 
   try {

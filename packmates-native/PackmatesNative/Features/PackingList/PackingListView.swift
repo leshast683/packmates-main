@@ -251,7 +251,7 @@ struct PackingListView: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(categoryTitle(category).uppercased())
                 .font(.montserrat(.bold, size: 10.5)).tracking(1.2)
-                .foregroundStyle(category == .aiSuggested ? Brand.aiAccent : Brand.textSecondary)
+                .foregroundStyle(category == .aiSuggested || category == .aiMaybe ? Brand.aiAccent : Brand.textSecondary)
             .padding(.horizontal, 14).padding(.vertical, 11)
             .background(Brand.bg)
             .overlay(alignment: .bottom) { Rectangle().fill(Brand.border).frame(height: 1) }
@@ -271,9 +271,14 @@ struct PackingListView: View {
     /// The AI section's header carries the destination ("For Lisbon"), so it
     /// interpolates rather than using the bare key every other category does.
     private func categoryTitle(_ category: PackingCategory) -> String {
-        category == .aiSuggested
-            ? language.tr("pack.ai.sectionTitle", ["destination": viewModel.trip.destination])
-            : language.tr(category.translationKey)
+        switch category {
+        case .aiSuggested:
+            language.tr("pack.ai.sectionTitle", ["destination": viewModel.trip.destination])
+        case .aiMaybe:
+            language.tr("pack.ai.maybeTitle")
+        default:
+            language.tr(category.translationKey)
+        }
     }
 
     private func itemRow(_ item: PackingListViewModel.DisplayItem) -> some View {
@@ -354,7 +359,7 @@ struct PackingListView: View {
     /// (getItemGender(cat, name) || getIconGenderMark(name, userGender)) -
     /// nil for a custom item or one suggested to everyone.
     private func itemGender(for item: PackingListViewModel.DisplayItem) -> Gender? {
-        guard !item.isCustom, item.category != .aiSuggested else { return nil }
+        guard !item.isCustom, item.category != .aiSuggested, item.category != .aiMaybe else { return nil }
         return PackingListEngine.itemGender(category: item.category, name: item.name)
             ?? PackingListEngine.iconGenderMark(name: item.name, userGender: viewModel.userGender)
     }

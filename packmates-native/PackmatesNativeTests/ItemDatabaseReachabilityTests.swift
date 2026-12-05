@@ -29,9 +29,39 @@ struct ItemDatabaseReachabilityTests {
     static let allFalseProfile = TripProfile()
     static let genders: [Gender] = ["male", "female", "nonbinary"]
 
+    /// Each flag true on its own, so a mixed condition like Coat's
+    /// `cold && !freezing` is reachable: all-true fails its `!freezing`
+    /// half and all-false fails its `cold` half, so the two extremes alone
+    /// report such an item as permanently unsuggestable. The web app uses
+    /// the same probe to decide what to RENDER, so a false negative there
+    /// hides the item on exactly the trips it belongs on.
+    static let singleFlagProfiles: [TripProfile] = {
+        var out: [TripProfile] = []
+        let setters: [(inout TripProfile) -> Void] = [
+            { $0.hot = true }, { $0.cold = true }, { $0.freezing = true; $0.cold = true },
+            { $0.snowy = true; $0.freezing = true; $0.cold = true },
+            { $0.rainy = true }, { $0.windy = true },
+            { $0.beach = true; $0.hot = true; $0.swimming = true },
+            { $0.ski = true; $0.cold = true }, { $0.hiking = true }, { $0.camping = true },
+            { $0.swimming = true }, { $0.gym = true }, { $0.business = true },
+            { $0.nightOut = true }, { $0.baby = true }, { $0.themePark = true },
+            { $0.festival = true }, { $0.roadTrip = true }, { $0.citySightseeing = true },
+            { $0.dining = true }, { $0.cruise = true }, { $0.isInternational = true },
+            { $0.springAllergy = true }, { $0.sarongDest = true },
+        ]
+        for apply in setters {
+            var p = TripProfile()
+            apply(&p)
+            out.append(p)
+        }
+        return out
+    }()
+
     static func couldEverBeSuggested(_ item: PackingItem) -> Bool {
         genders.contains { gender in
-            item.suggest(allTrueProfile, gender) || item.suggest(allFalseProfile, gender)
+            item.suggest(allTrueProfile, gender)
+                || item.suggest(allFalseProfile, gender)
+                || singleFlagProfiles.contains { item.suggest($0, gender) }
         }
     }
 

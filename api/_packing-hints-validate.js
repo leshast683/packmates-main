@@ -11,7 +11,7 @@
  * Kept separate from the endpoint so it can be unit-tested directly with
  * hostile fixtures — no HTTP, no network, no API key.
  */
-const { ITEM_DB, getItemKey, AI_HINT_CATEGORY } = require('../lib/packing-items.js');
+const { ITEM_DB, getItemKey, AI_HINT_CATEGORY, AI_MAYBE_CATEGORY } = require('../lib/packing-items.js');
 
 /* The icon vocabulary an AI-added item may choose from. NOT every
    PACKING_ICONS key: native can only draw the ones with a bundled imageset,
@@ -26,6 +26,7 @@ const ICON_KEYS = new Set(require('../lib/icon-asset-keys.json'));
    translate it for display ("For Lisbon"), and it must never collide with a
    catalogue category or with ALWAYS_SUGGEST_CATS. */
 const AI_CATEGORY = AI_HINT_CATEGORY;
+const MAYBE_CATEGORY = AI_MAYBE_CATEGORY;
 
 /* Deliberately small. An added item is one the 315-item catalogue can't
    contain — a socket type, a dress code, a cash custom — and there are
@@ -33,6 +34,7 @@ const AI_CATEGORY = AI_HINT_CATEGORY;
    model has started padding with things that are merely plausible, which
    is exactly the "too many items" complaint this feature exists to avoid. */
 const MAX_ADDED     = 3;
+const MAX_MAYBE     = 4;   // "Just in case" — optional, so a short shelf
 const MAX_WHY_LEN   = 80;
 const MAX_NAME_LEN  = 40;
 const MAX_QTY       = 99;
@@ -60,7 +62,7 @@ const CATALOGUE_NAMES = new Set(
 function validateHints(raw, suggestedKeys) {
     const allowed = new Set(suggestedKeys || []);
     const dropped = [];
-    const out = { v: 1, qty: {}, added: [] };
+    const out = { v: 1, qty: {}, added: [], maybe: [] };
 
     /* ── Quantity adjustments ──────────────────────────────────────── */
     const rawQty = (raw && typeof raw.qty === 'object' && raw.qty) || {};
@@ -81,25 +83,34 @@ function validateHints(raw, suggestedKeys) {
         kept++;
     }
 
-    /* ── Destination-specific added items ──────────────────────────── */
-    const rawAdded = Array.isArray(raw && raw.added) ? raw.added : [];
+    /* ── Item buckets: required extras, then optional "just in case" ── */
     const seen = new Set();
-    for (const entry of rawAdded) {
-        if (out.added.length >= MAX_ADDED) { dropped.push('added:over-limit'); break; }
+    validateItems(raw && raw.added, out.added, MAX_ADDED, AI_CATEGORY, 'added', seen, dropped);
+    validateItems(raw && raw.maybe, out.maybe, MAX_MAYBE, MAYBE_CATEGORY, 'maybe', seen, dropped);
+
+    return { ...out, dropped };
+}
+
+/* Shared by `added` and `maybe` — identical rules, different bucket, and a
+   shared `seen` set so the same item can't appear in both. */
+function validateItems(rawList, out, max, category, label, seen, dropped) {
+    const entries = Array.isArray(rawList) ? rawList : [];
+    for (const entry of entries) {
+        if (out.length >= max) { dropped.push(`${label}:over-limit`); break; }
 
         const name = strip(entry && entry.name, MAX_NAME_LEN);
-        if (!name) { dropped.push('added:empty-name'); continue; }
+        if (!name) { dropped.push(`${label}:empty-name`); continue; }
 
         const norm = name.toLowerCase();
-        if (CATALOGUE_NAMES.has(norm)) { dropped.push(`added:${name}:duplicates-catalogue`); continue; }
-        if (seen.has(norm))            { dropped.push(`added:${name}:duplicate`); continue; }
+        if (CATALOGUE_NAMES.has(norm)) { dropped.push(`${label}:${name}:duplicates-catalogue`); continue; }
+        if (seen.has(norm))            { dropped.push(`${label}:${name}:duplicate`); continue; }
 
         // No artwork exists for an arbitrary icon name, and both clients
         // resolve icons from this exact key set, so anything outside it
         // would render as a broken slot on web or nothing at all on native.
         const icon = String((entry && entry.icon) || '').trim();
         if (!ICON_KEYS.has(icon)) {
-            dropped.push(`added:${name}:bad-icon:${icon.slice(0, 24)}`);
+            dropped.push(`${label}:${name}:bad-icon:${icon.slice(0, 24)}`);
             continue;
         }
 
@@ -107,20 +118,18 @@ function validateHints(raw, suggestedKeys) {
         const qty = (Number.isInteger(qtyNum) && qtyNum >= 1 && qtyNum <= MAX_QTY) ? qtyNum : 1;
 
         seen.add(norm);
-        out.added.push({
+        out.push({
             name,
             icon,
             qty,
             shared: entry && entry.shared === true,
             why: strip(entry && entry.why, MAX_WHY_LEN),
-            key: getItemKey(AI_CATEGORY, name),
+            key: getItemKey(category, name),
         });
     }
-
-    return { ...out, dropped };
 }
 
 module.exports = {
-    validateHints, strip, AI_CATEGORY,
-    MAX_ADDED, MAX_WHY_LEN, MAX_NAME_LEN, MAX_QTY, MAX_QTY_HINTS,
+    validateHints, strip, AI_CATEGORY, MAYBE_CATEGORY,
+    MAX_ADDED, MAX_MAYBE, MAX_WHY_LEN, MAX_NAME_LEN, MAX_QTY, MAX_QTY_HINTS,
 };

@@ -86,7 +86,18 @@ function _couldEverSuggestForList(item) {
 const _ALL_P = { hot:true, cold:true, freezing:true, beach:true, gym:true, business:true, hiking:true, camping:true, rainy:true, swimming:true, ski:true, snowy:true, windy:true, citySightseeing:true, dining:true, nightOut:true, baby:true, themePark:true, festival:true, roadTrip:true, cruise:true, isInternational:true, springAllergy:true, sarongDest:true };
 const _ALL_P_FALSE = Object.fromEntries(Object.keys(_ALL_P).map(k => [k, false]));
 function _couldEverSuggest(item, gender) {
-    return item.suggest(_ALL_P, gender) || item.suggest(_ALL_P_FALSE, gender);
+    if (item.suggest(_ALL_P, gender) || item.suggest(_ALL_P_FALSE, gender)) return true;
+    /* The two extremes above cover positive conditions and AND-of-negations
+       (Jeans' `!hot && !beach`), but NOT a mixed one like Coat's
+       `cold && !freezing`: all-true fails on `!freezing`, all-false fails
+       on `cold`. Such an item looked permanently unsuggestable and was
+       filtered out of the list entirely — on a trip where it was exactly
+       the right thing to pack. Probing each flag on its own catches that
+       whole shape. */
+    for (const f of Object.keys(_ALL_P)) {
+        if (item.suggest({ ..._ALL_P_FALSE, [f]: true }, gender)) return true;
+    }
+    return false;
 }
 function getItemGender(cat, name) {
     const item = (ITEM_DB[cat] || []).find(i => i.name === name);
@@ -364,6 +375,8 @@ function buildItemRow(cat, name, isCustom) {
     // from the stored hint rather than the catalogue.
     const aiAdded = cat === AI_HINT_CATEGORY
         ? hintAddedItems(aiHints).find(a => a.name === name)
+        : cat === AI_MAYBE_CATEGORY
+        ? hintMaybeItems(aiHints).find(a => a.name === name)
         : null;
     /* Math.max(1, ...) because a quantity of 0 is meaningless on a packing
        list and must never render. Neither +/- button can produce one (both
@@ -567,18 +580,25 @@ function renderList() {
        which items the engine suggested and which a model proposed — and so
        they can never be caught by the dedupe-by-name pass above or by
        ALWAYS_SUGGEST_CATS. */
-    const added = hintAddedItems(aiHints)
-        .filter(a => !dismissed.has(getItemKey(AI_HINT_CATEGORY, a.name)))
-        .filter(a => !currentSearch || a.name.toLowerCase().includes(currentSearch))
-        .filter(a => !finished || itemState[getItemKey(AI_HINT_CATEGORY, a.name)]?.packed);
-    if (added.length) {
+    const aiSection = (cat, items, title, tag) => {
+        const visible = items
+            .filter(a => !dismissed.has(getItemKey(cat, a.name)))
+            .filter(a => !currentSearch || a.name.toLowerCase().includes(currentSearch))
+            .filter(a => !finished || itemState[getItemKey(cat, a.name)]?.packed);
+        if (!visible.length) return;
         const section = document.createElement('div');
         section.className = 'packing-category-section';
-        const label = tr('pack.ai.sectionTitle', { destination: tripData.destination || '' });
-        section.innerHTML = `<div class="packing-category-header">${escapeHtml(label)} <span style="font-size:0.6rem;font-weight:500;color:#7c5cff;text-transform:none;letter-spacing:0;">${tr('pack.ai.label')}</span></div>`;
-        added.forEach(a => section.appendChild(buildItemRow(AI_HINT_CATEGORY, a.name, false)));
+        section.innerHTML = `<div class="packing-category-header">${escapeHtml(title)} <span style="font-size:0.6rem;font-weight:500;color:#7c5cff;text-transform:none;letter-spacing:0;">${tag}</span></div>`;
+        visible.forEach(a => section.appendChild(buildItemRow(cat, a.name, false)));
         body.appendChild(section);
-    }
+    };
+    aiSection(AI_HINT_CATEGORY, hintAddedItems(aiHints),
+        tr('pack.ai.sectionTitle', { destination: tripData.destination || '' }), tr('pack.ai.label'));
+    /* "Just in case" last, after every required category — it's the
+       optional shelf, so it must never sit above something you actually
+       need to pack. */
+    aiSection(AI_MAYBE_CATEGORY, hintMaybeItems(aiHints),
+        tr('pack.ai.maybeTitle'), tr('pack.ai.maybeLabel'));
 
     // Custom-added items
     Object.entries(customItems).forEach(([cat, names]) => {

@@ -265,18 +265,24 @@ final class PackingListViewModel {
            proposed — and so they can't be caught by the dedupe-by-name pass
            in suggestedItemKeys or by alwaysSuggestCategories. */
         var aiKeys: [String] = []
-        for added in aiHints?.added ?? [] {
-            let key = PackingListEngine.itemKey(.aiSuggested, added.name)
-            if dismissed.contains(key) { continue }
-            let state = itemState[key] ?? ItemState(qty: max(1, added.qty))
-            if grouped[.aiSuggested] == nil { order.append(.aiSuggested) }
-            aiKeys.append(key)
-            grouped[.aiSuggested, default: []].append(
-                DisplayItem(key: key, category: .aiSuggested, name: added.name,
-                            packed: state.packed, qty: state.qty, isCustom: false,
-                            reason: added.why, aiIcon: added.icon)
-            )
+        func appendAIItems(_ items: [PackingHintsService.Hints.AddedItem], into category: PackingCategory) {
+            for item in items {
+                let key = PackingListEngine.itemKey(category, item.name)
+                if dismissed.contains(key) { continue }
+                let state = itemState[key] ?? ItemState(qty: max(1, item.qty))
+                if grouped[category] == nil { order.append(category) }
+                aiKeys.append(key)
+                grouped[category, default: []].append(
+                    DisplayItem(key: key, category: category, name: item.name,
+                                packed: state.packed, qty: state.qty, isCustom: false,
+                                reason: item.why, aiIcon: item.icon)
+                )
+            }
         }
+        appendAIItems(aiHints?.added ?? [], into: .aiSuggested)
+        // "Just in case" last, after every required category — it's the
+        // optional shelf and must never sit above something you need.
+        appendAIItems(aiHints?.maybe ?? [], into: .aiMaybe)
 
         itemsByCategory = order.map { ($0, grouped[$0] ?? []) }
         let allKeys = keys + aiKeys

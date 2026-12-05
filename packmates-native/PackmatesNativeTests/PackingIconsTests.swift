@@ -26,7 +26,14 @@ struct PackingIconsTests {
     func knownFixesReflected() {
         #expect(PackingIcons.assetName(category: .rainyWeather, name: "Umbrella", gender: "") == "icon_item_umbrella")
         #expect(PackingIcons.assetName(category: .themePark, name: "Crossbody Bag", gender: "") == "icon_item_crossbody_bag")
-        #expect(PackingIcons.assetName(category: .clothing, name: "Denim Jacket", gender: "male") == "icon_item_denim_jacket")
+        // Denim Jacket is no longer in ITEM_DB (the deterministic list stopped
+        // suggesting style jackets), so it has no `lookup` entry — but the AI
+        // "Just in case" section can still surface it, which is exactly why
+        // generate_icon_assets.js keeps its artwork bundled via
+        // AI_ONLY_ICON_KEYS. Assert through the path that still serves it.
+        #expect(PackingIconNames.byIconKey["denim_jacket"] == "icon_item_denim_jacket")
+        #expect(PackingIconNames.byIconKey["leather_jacket"] != nil)
+        #expect(PackingIconNames.byIconKey["bomber_jacket"] != nil)
     }
 
     @Test("gendered accessory items resolve to different assets for male vs female")

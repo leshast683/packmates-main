@@ -67,10 +67,18 @@ enum PackingCategory: String, CaseIterable {
     /// PackingListViewModel appends its items explicitly.
     case aiSuggested = "__ai__"
 
+    /// "Just in case" — optional nice-to-haves the AI offers rather than
+    /// things the trip requires (a leather or denim jacket, a spare pair of
+    /// shoes). Same display-bucket status as `aiSuggested`: no
+    /// ItemDatabase.all entry, never in suggestedItemKeys.
+    case aiMaybe = "__maybe__"
+
     /// Categories a user may file a custom item under. `allCases` would offer
     /// the AI sentinel in the picker, which isn't somewhere anyone should be
     /// able to put their own item.
-    static var userSelectable: [PackingCategory] { allCases.filter { $0 != .aiSuggested } }
+    static var userSelectable: [PackingCategory] {
+        allCases.filter { $0 != .aiSuggested && $0 != .aiMaybe }
+    }
 
     var translationKey: String {
         switch self {
@@ -103,6 +111,7 @@ enum PackingCategory: String, CaseIterable {
         // Rendered with the destination interpolated ("For Lisbon"), so the
         // view passes a variable rather than using this key bare.
         case .aiSuggested: "pack.ai.sectionTitle"
+        case .aiMaybe: "pack.ai.maybeTitle"
         }
     }
 }
@@ -174,7 +183,6 @@ enum ItemDatabase {
             PackingItem(name: "Glasses Case", suggest: { _, _ in true }),
         ]),
         (.clothing, [
-            PackingItem(name: "Denim Jacket", suggest: { p, _ in p.citySightseeing || p.nightOut }),
             PackingItem(name: "T-Shirts", per: .day, suggest: { _, _ in true }),
             PackingItem(name: "Tank Tops", per: .day, suggest: { p, _ in p.hot || p.beach || p.gym }),
             PackingItem(name: "Long Sleeve Shirts", per: .day, suggest: { p, _ in !p.hot || p.hiking || p.camping }),
@@ -194,7 +202,7 @@ enum ItemDatabase {
             PackingItem(name: "Dress", suggest: { p, g in g != "male" && (p.hot || p.beach || (p.business && !p.cold)) }),
             PackingItem(name: "Sarong", suggest: { p, g in g != "male" && p.sarongDest }),
             PackingItem(name: "Rain Jacket", suggest: { p, _ in p.rainy || p.hiking || p.camping }),
-            PackingItem(name: "Coat", suggest: { p, _ in p.cold || p.snowy }),
+            PackingItem(name: "Coat", suggest: { p, _ in p.cold && !p.freezing }),
             PackingItem(name: "Underwear", per: .day, suggest: { _, _ in true }),
             PackingItem(name: "Sports Bra", per: .day, suggest: { p, g in g != "male" && (p.gym || p.beach || p.hiking || p.swimming) }),
             PackingItem(name: "Socks", per: .day, suggest: { _, _ in true }),
@@ -204,7 +212,6 @@ enum ItemDatabase {
             PackingItem(name: "Gloves", suggest: { p, _ in p.ski }),
             PackingItem(name: "Beanie", suggest: { p, _ in p.cold || p.snowy || p.ski }),
             PackingItem(name: "Wool Socks", per: .day, suggest: { p, _ in p.cold || p.snowy || p.ski || p.hiking }),
-            PackingItem(name: "Leather Jacket", suggest: { p, _ in !p.beach && !p.gym && !p.hiking && !p.hot }),
             PackingItem(name: "Beret", suggest: { _, g in g != "male" }),
             PackingItem(name: "Bra", per: .day, suggest: { _, g in g != "male" }),
             PackingItem(name: "Tracksuit", suggest: { p, _ in p.gym || p.camping }),
@@ -223,7 +230,7 @@ enum ItemDatabase {
             PackingItem(name: "Flip Flops", suggest: { p, _ in p.beach || p.swimming }),
             PackingItem(name: "Pool Slides", suggest: { p, _ in p.swimming }),
             PackingItem(name: "Loafers", suggest: { p, _ in p.business || (!p.hiking && !p.beach && !p.cold) }),
-            PackingItem(name: "Boots", suggest: { p, _ in p.cold || p.hiking }),
+            PackingItem(name: "Boots", suggest: { p, _ in p.cold && !p.freezing }),
             PackingItem(name: "Platform Boots", suggest: { p, g in g != "male" && !p.beach }),
             PackingItem(name: "Heels", suggest: { p, g in g != "male" && !p.cold }),
             PackingItem(name: "Ballet Flats", suggest: { p, g in g != "male" && !p.hiking && !p.cold }),
@@ -345,7 +352,6 @@ enum ItemDatabase {
             PackingItem(name: "Portable Fan", shared: true, suggest: { p, _ in p.hot }),
         ]),
         (.snowyWeather, [
-            PackingItem(name: "Thermal Socks", per: .day, suggest: { p, _ in p.snowy }),
             PackingItem(name: "Scarf", suggest: { p, _ in p.snowy }),
             PackingItem(name: "Snow Boots", suggest: { p, _ in p.snowy }),
             PackingItem(name: "Hand Warmers", suggest: { p, _ in p.snowy }),
@@ -362,18 +368,14 @@ enum ItemDatabase {
         // builder sets `cold` when the forecast says snow — so these still
         // fire on a snowy trip without each rule repeating `|| p.snowy`.
         (.coldWeather, [
-            PackingItem(name: "Warm Boots", suggest: { p, _ in p.freezing }),
+            PackingItem(name: "Warm Boots", suggest: { p, _ in p.freezing && !p.snowy }),
             PackingItem(name: "Beanie", suggest: { p, _ in p.cold }),
             PackingItem(name: "Ear Muffs", suggest: { p, _ in p.freezing }),
             PackingItem(name: "Scarf", suggest: { p, _ in p.cold }),
             PackingItem(name: "Heavy Coat", suggest: { p, _ in p.freezing }),
             PackingItem(name: "Wool Socks", suggest: { p, _ in p.cold }),
             PackingItem(name: "Thermal Underwear", suggest: { p, _ in p.freezing }),
-            PackingItem(name: "Fleece Sweater", suggest: { p, _ in p.cold }),
-            PackingItem(name: "Bomber Jacket", suggest: { p, _ in p.cold }),
             PackingItem(name: "Hoodie", suggest: { p, _ in p.cold }),
-            PackingItem(name: "Fleece Vest", suggest: { p, _ in p.cold }),
-            PackingItem(name: "Puffer Vest", suggest: { p, _ in p.cold }),
             PackingItem(name: "Mittens", suggest: { p, _ in p.freezing }),
         ]),
         (.nightOut, [

@@ -46,6 +46,9 @@ actor PackingHintsService {
         }
         var qty: [String: QtyHint] = [:]
         var added: [AddedItem] = []
+        /// "Just in case" — optional, rendered in its own section below
+        /// everything the trip actually requires.
+        var maybe: [AddedItem] = []
     }
 
     struct Result: Sendable, Equatable {
