@@ -40,7 +40,19 @@ struct PackingListView: View {
         }
         .background(Brand.bg)
         .toolbar(.hidden, for: .navigationBar)
+        .alert(
+            viewModel.aiToast ?? "",
+            isPresented: Binding(
+                get: { viewModel.aiToast != nil },
+                set: { if !$0 { viewModel.aiToast = nil } }
+            )
+        ) {
+            Button(language.tr("pack.close")) { viewModel.aiToast = nil }
+        }
         .task { await viewModel.load() }
+        // Separate from load(): reading stored hints is a plain SELECT that
+        // must never delay or block the list itself appearing.
+        .task { await viewModel.loadAiHints() }
         .task {
             if let userId = try? await supabase.auth.session.user.id {
                 LastTripStore.set(viewModel.trip.id, userId: userId)
@@ -64,6 +76,7 @@ struct PackingListView: View {
                 }
                 filtersAndSearch
                 adaptedBadgesRow
+                refineButton.frame(maxWidth: .infinity, alignment: .center)
                 categorySections
                 emptyStateIfNeeded
                 finishBar
@@ -245,8 +258,9 @@ struct PackingListView: View {
 
     private func categoryCard(category: PackingCategory, items: [PackingListViewModel.DisplayItem]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(language.tr(category.translationKey).uppercased())
-                .font(.montserrat(.bold, size: 10.5)).tracking(1.2).foregroundStyle(Brand.textSecondary)
+            Text(categoryTitle(category).uppercased())
+                .font(.montserrat(.bold, size: 10.5)).tracking(1.2)
+                .foregroundStyle(category == .aiSuggested ? Brand.aiAccent : Brand.textSecondary)
             .padding(.horizontal, 14).padding(.vertical, 11)
             .background(Brand.bg)
             .overlay(alignment: .bottom) { Rectangle().fill(Brand.border).frame(height: 1) }
@@ -261,6 +275,53 @@ struct PackingListView: View {
         .background(Brand.surface, in: RoundedRectangle(cornerRadius: 14))
         .overlay(RoundedRectangle(cornerRadius: 14).stroke(Brand.border, lineWidth: 1.5))
         .clipShape(RoundedRectangle(cornerRadius: 14))
+    }
+
+    /// The AI section's header carries the destination ("For Lisbon"), so it
+    /// interpolates rather than using the bare key every other category does.
+    private func categoryTitle(_ category: PackingCategory) -> String {
+        category == .aiSuggested
+            ? language.tr("pack.ai.sectionTitle", ["destination": viewModel.trip.destination])
+            : language.tr(category.translationKey)
+    }
+
+    /// Asks /api/packing-hints to tune quantities for this trip and name a
+    /// few things the destination specifically needs. Entirely optional —
+    /// the list below is already complete without it, and a failure leaves
+    /// it untouched.
+    private var refineButton: some View {
+        Button {
+            Task { await viewModel.refineWithAi() }
+        } label: {
+            HStack(spacing: 6) {
+                if viewModel.isRefining {
+                    ProgressView().controlSize(.mini).tint(Brand.aiAccent)
+                }
+                Text(refineButtonTitle)
+                    .font(.montserrat(.semibold, size: 12))
+            }
+            .foregroundStyle(viewModel.aiHintsStale ? Color(hex: "9a6b12") : Brand.aiAccent)
+            .padding(.horizontal, 16).padding(.vertical, 8)
+            .background(
+                (viewModel.aiHintsStale ? Color(hex: "e6a82a") : Brand.aiAccent).opacity(0.09),
+                in: Capsule()
+            )
+            .overlay(
+                Capsule().stroke(
+                    (viewModel.aiHintsStale ? Color(hex: "e6a82a") : Brand.aiAccent).opacity(0.3),
+                    lineWidth: 1
+                )
+            )
+        }
+        .buttonStyle(.plain)
+        .disabled(viewModel.isRefining)
+        .opacity(viewModel.isRefining ? 0.6 : 1)
+    }
+
+    private var refineButtonTitle: String {
+        if viewModel.isRefining { return language.tr("pack.ai.working") }
+        if viewModel.aiHints == nil { return language.tr("pack.ai.refine") }
+        return language.tr(viewModel.aiHintsStale ? "pack.ai.refresh" : "pack.ai.again")
     }
 
     private func itemRow(_ item: PackingListViewModel.DisplayItem) -> some View {
@@ -304,6 +365,15 @@ struct PackingListView: View {
                             in: RoundedRectangle(cornerRadius: 5)
                         )
                 }
+                // Why this quantity, or why this destination needs this item.
+                // Model output — server-sanitised and rendered as plain text.
+                if let reason = item.reason, !reason.isEmpty {
+                    Text("✨ \(reason)")
+                        .font(.montserrat(size: 10))
+                        .foregroundStyle(Brand.aiAccent)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
 
             Spacer()
@@ -341,7 +411,7 @@ struct PackingListView: View {
     /// (getItemGender(cat, name) || getIconGenderMark(name, userGender)) -
     /// nil for a custom item or one suggested to everyone.
     private func itemGender(for item: PackingListViewModel.DisplayItem) -> Gender? {
-        guard !item.isCustom else { return nil }
+        guard !item.isCustom, item.category != .aiSuggested else { return nil }
         return PackingListEngine.itemGender(category: item.category, name: item.name)
             ?? PackingListEngine.iconGenderMark(name: item.name, userGender: viewModel.userGender)
     }
@@ -364,9 +434,14 @@ struct PackingListView: View {
 
     @ViewBuilder
     private func iconView(for item: PackingListViewModel.DisplayItem) -> some View {
-        let assetName = item.isCustom
-            ? PackingIcons.assetNameForCustomItem(item.name)
-            : PackingIcons.assetName(category: item.category, name: item.name, gender: viewModel.userGender)
+        // An AI-added item has no ItemDatabase entry, so PackingIconNames.lookup
+        // ("Category::Name::Gender") can't resolve it. The server made the model
+        // pick a PACKING_ICONS key from the set that has bundled artwork on BOTH
+        // clients, so byIconKey always hits.
+        let assetName = item.aiIcon.flatMap { PackingIconNames.byIconKey[$0] }
+            ?? (item.isCustom
+                ? PackingIcons.assetNameForCustomItem(item.name)
+                : PackingIcons.assetName(category: item.category, name: item.name, gender: viewModel.userGender))
         if let assetName, let uiImage = UIImage(named: assetName) {
             Image(uiImage: uiImage).resizable().scaledToFit()
         } else {
@@ -436,7 +511,7 @@ struct PackingListView: View {
                 Section(language.tr("pack.itemName")) {
                     TextField(language.tr("pack.itemNamePlaceholder"), text: $viewModel.newCustomItemName)
                     Picker(language.tr("pack.category"), selection: $viewModel.newCustomItemCategory) {
-                        ForEach(PackingCategory.allCases, id: \.self) { category in
+                        ForEach(PackingCategory.userSelectable, id: \.self) { category in
                             Text(language.tr(category.translationKey)).tag(category)
                         }
                     }

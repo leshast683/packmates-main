@@ -60,6 +60,18 @@ enum PackingCategory: String, CaseIterable {
     case dining = "Dining"
     case cruise = "Cruise"
 
+    /// Not a catalogue category: the bucket AI-added, destination-specific
+    /// items are grouped under for display. Raw value matches web's
+    /// AI_HINT_CATEGORY so both clients key the same stored hints. It has no
+    /// ItemDatabase.all entry and never appears in suggestedItemKeys —
+    /// PackingListViewModel appends its items explicitly.
+    case aiSuggested = "__ai__"
+
+    /// Categories a user may file a custom item under. `allCases` would offer
+    /// the AI sentinel in the picker, which isn't somewhere anyone should be
+    /// able to put their own item.
+    static var userSelectable: [PackingCategory] { allCases.filter { $0 != .aiSuggested } }
+
     var translationKey: String {
         switch self {
         case .essentials: "pack.category.essentials"
@@ -88,6 +100,9 @@ enum PackingCategory: String, CaseIterable {
         case .citySightseeing: "pack.category.citySightseeing"
         case .dining: "pack.category.dining"
         case .cruise: "pack.category.cruise"
+        // Rendered with the destination interpolated ("For Lisbon"), so the
+        // view passes a variable rather than using this key bare.
+        case .aiSuggested: "pack.ai.sectionTitle"
         }
     }
 }

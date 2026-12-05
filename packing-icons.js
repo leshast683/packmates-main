@@ -570,3 +570,11 @@ function getItemIcon(name, cat, gender) {
   if (n.includes('food') && !n.includes('pouch'))         return PACKING_ICONS.food;
   return PACKING_ICONS[CAT_FALLBACK_ICONS[cat]] || PACKING_ICONS.generic;
 }
+
+/* Node export — inert in a browser (no `module`), same rationale as the
+   guard at the end of lib/packing-items.js. api/packing-hints.js needs
+   the key set to validate the icon an AI-added item asks for: anything
+   outside it has no artwork on either client and is rejected. */
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { PACKING_ICONS, getItemIcon };
+}

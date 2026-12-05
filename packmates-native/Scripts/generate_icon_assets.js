@@ -22,7 +22,7 @@ const REMOTE_SOURCES_DIR = path.join(SCRIPTS_DIR, 'remote_icon_sources');
 const itemsSrc = fs.readFileSync(path.join(REPO, 'lib/packing-items.js'), 'utf8');
 const { ITEM_DB } = new Function(itemsSrc + '; return { ITEM_DB };')();
 const iconsSrc = fs.readFileSync(path.join(REPO, 'packing-icons.js'), 'utf8');
-const { getItemIcon } = new Function(iconsSrc + '; return { getItemIcon };')();
+const { getItemIcon, PACKING_ICONS } = new Function(iconsSrc + '; return { getItemIcon, PACKING_ICONS };')();
 
 // A handful of item icons are hosted on Vercel Blob instead of bundled as
 // local img/*.png files. Re-hosted locally here (pre-downsized from their
@@ -74,6 +74,34 @@ for (const [cat, items] of Object.entries(ITEM_DB)) {
   }
 }
 
+/* ── Icon keys usable by AI-added items ──────────────────────────────────
+   An AI-added item has no ITEM_DB entry, so /api/packing-hints makes the
+   model choose an icon by PACKING_ICONS key and rejects anything else. Web
+   can render any of those 259 keys straight from the object, but native can
+   only render the ones that actually resolve to a bundled imageset — so the
+   two clients would silently disagree for any key that doesn't.
+
+   The intersection is computed here, where the SVG -> asset mapping already
+   lives, and written out for both consumers: byIconKey for native, and
+   lib/icon-asset-keys.json for the server-side validator. That way the model
+   is only ever offered icons BOTH clients can draw.
+
+   Deliberately read-only: it resolves names by hand rather than calling
+   assetNameFor, because that function REGISTERS whatever it resolves into
+   assetSources, and every entry there gets copied into Assets.xcassets.
+   Running it over all 259 icons would bundle artwork for icons no item
+   uses. An icon only qualifies here if the ITEM_DB pass above already
+   bundled it, so this adds exactly zero bytes to the app. */
+const byIconKey = {};
+for (const [iconKey, svg] of Object.entries(PACKING_ICONS)) {
+  if (typeof svg !== 'string') continue;
+  const local = svg.match(/href="img\/([^"]+)\.png"/);
+  const remote = svg.match(/href="(https:[^"]+)"/);
+  const assetName = local ? local[1]
+    : (remote ? REMOTE_NAME_MAP[remote[1].split('/').pop()] : null);
+  if (assetName && assetSources.has(assetName)) byIconKey[iconKey] = assetName;
+}
+
 // ── Write asset catalog imagesets ──────────────────────────────────────
 for (const entry of fs.readdirSync(ASSETS_DIR)) {
   if (entry.startsWith('icon_')) fs.rmSync(path.join(ASSETS_DIR, entry), { recursive: true, force: true });
@@ -121,12 +149,28 @@ enum PackingIconNames {
     static let lookup: [String: String] = [
 ${entries.join('\n')}
     ]
+
+    /// Keyed by packing-icons.js's own PACKING_ICONS key — the vocabulary
+    /// /api/packing-hints makes the model pick from for an AI-added item,
+    /// which has no ITEM_DB entry and so can't be resolved via \`lookup\`.
+    /// Only keys with a real bundled imageset appear here; the server
+    /// validates against the same set (lib/icon-asset-keys.json) so it can
+    /// never hand either client an icon the other one can't draw.
+    static let byIconKey: [String: String] = [
+${Object.entries(byIconKey).sort().map(([k, v]) => `        "${k}": "icon_${v}",`).join('\n')}
+    ]
 }
 `;
 
 fs.mkdirSync(path.dirname(OUT_SWIFT), { recursive: true });
 fs.writeFileSync(OUT_SWIFT, swift);
 
+// Shared with api/_packing-hints-validate.js — see byIconKey above.
+const OUT_KEYS = path.join(REPO, 'lib/icon-asset-keys.json');
+fs.writeFileSync(OUT_KEYS, JSON.stringify(Object.keys(byIconKey).sort(), null, 2) + '\n');
+
+console.log('Icon keys offered to AI items:', Object.keys(byIconKey).length,
+            'of', Object.keys(PACKING_ICONS).length, 'PACKING_ICONS keys');
 console.log('Unique assets copied:', copiedCount);
 console.log('Lookup entries written:', entries.length);
 console.log('Entries with no asset (fallback):', Object.values(lookup).filter(v => v === null).length);

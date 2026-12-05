@@ -169,6 +169,14 @@
         <span class="pl-progress-pct" id="progressPct">0%</span>
       </div>
     </div>
+    <!-- Asks /api/packing-hints to tune quantities and name a few things this
+         destination specifically needs. Hidden until packing-list.js decides
+         it applies (a saved trip); never required — the list below is already
+         complete and correct without it. -->
+    <div class="pl-ai-wrap">
+      <button class="pl-ai-btn" id="aiRefineBtn" style="display:none" data-i18n="pack.ai.refine">✨ Refine my list</button>
+    </div>
+
     <div id="dismissedBar" style="display:none;font-size:.72rem;color:#888;text-align:center;margin:-6px 0 10px;padding:0 20px;">
       <span id="dismissedCount"></span> <span data-i18n="pack.itemsHidden">items hidden</span> &mdash; <button onclick="restoreDismissed()" style="background:none;border:none;color:#7cc63e;font-size:.72rem;cursor:pointer;padding:0;font-family:inherit;text-decoration:underline;" data-i18n="pack.restoreAll">restore all</button>
     </div>

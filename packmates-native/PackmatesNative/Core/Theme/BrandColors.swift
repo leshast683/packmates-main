@@ -18,4 +18,10 @@ enum Brand {
     static let textSecondary = Color(hex: "3d5a70")
     static let textTertiary = Color(hex: "7a9aad")
     static let border = Color(hex: "d8e5ee")
+    /// AI-derived content (refine button, quantity reasons, the
+    /// destination-items section). Purple rather than the app's green so a
+    /// model-suggested number is always visually distinguishable from the
+    /// deterministic engine's own output. Matches .pl-ai-btn /
+    /// .packing-tag--ai in packing-list.css.
+    static let aiAccent = Color(hex: "6b4bd6")
 }

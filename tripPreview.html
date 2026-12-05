@@ -1707,7 +1707,23 @@
                         <button class="panel-dismiss" data-key="${key}" title="Remove" style="width:16px;height:16px;border-radius:50%;border:none;background:#fdecea;cursor:pointer;color:#c0392b;font-size:0.65rem;display:inline-flex;align-items:center;justify-content:center;padding:0;flex-shrink:0;">✕</button>`;
                     row.querySelector('.packingPanelCheck').addEventListener('click', () => {
                         const wasPacked = !!itemState[key]?.packed;
-                        itemState[key] = { packed: !wasPacked, qty: itemState[key]?.qty || 1 };
+                        /* This panel has no +/- controls, so checking an item
+                           here is the moment its quantity gets frozen into
+                           itemState — and it was being frozen at 1, throwing
+                           away the traveler/trip-length default that
+                           packing-list.js has always applied at the same
+                           moment (its own togglePacked uses defaultQty). A
+                           2-person, 5-day trip's T-Shirts went to x1 if you
+                           happened to tick them here rather than on the full
+                           list. Both pages share one itemState, so the wrong
+                           number then showed up on both.
+                           AI quantity hints are deliberately not consulted
+                           here: this panel never loads them, and the engine
+                           default is the right floor to freeze at. */
+                        itemState[key] = {
+                            packed: !wasPacked,
+                            qty: itemState[key]?.qty || defaultQtyFor(item, tripData),
+                        };
                         _savePackState();
                         renderPackingPanel();
                         updateProgress();

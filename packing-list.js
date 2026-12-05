@@ -16,9 +16,24 @@ const profile     = buildTripProfile(tripData);
 // undefined for a custom (user-typed) item, which falls back to the
 // traveler-count guess same as before - there's no way to know if a
 // custom item is meant to be shared.
-function defaultQty(item) {
-    return defaultQtyFor(item, tripData);
+// `cat` is needed because AI quantity hints are keyed "Category::Name"
+// (see aiHints below); without it an adjusted quantity can't be looked up.
+// hintedQtyFor falls straight back to defaultQtyFor when there's no hint,
+// so a trip that was never refined behaves exactly as before.
+function defaultQty(item, cat) {
+    if (!item) return defaultQtyFor(item, tripData);
+    return hintedQtyFor(item, tripData, cat, aiHints);
 }
+
+/* ── AI hints ────────────────────────────────────────────────────────
+   Quantity adjustments and destination-specific items from
+   /api/packing-hints, stored once per trip in trip_packing_hints and read
+   by every member, so a shared trip can't show two people different
+   numbers. Null until loadAiHints() resolves — and null is a perfectly
+   good steady state: no refinement, a failed fetch and an offline client
+   all render the deterministic list unchanged. */
+let aiHints      = null;
+let aiHintsStale = false;   // trip edited since the hints were generated
 const userGender  = (() => { try { return (Auth?.getSession?.()?.gender) || JSON.parse(localStorage.getItem('pm_session') || 'null')?.gender || 'nonbinary'; } catch { return 'nonbinary'; } })();
 /* A SOLO trip's suggested set should reflect the one person actually
    packing it - their own gender, same as always. A trip genuinely
@@ -345,14 +360,27 @@ let currentSearch  = '';
 function buildItemRow(cat, name, isCustom) {
     const key     = getItemKey(cat, name);
     const dbItem  = isCustom ? null : (ITEM_DB[cat] || []).find(i => i.name === name);
-    const state   = itemState[key] || { packed: false, qty: defaultQty(dbItem) };
+    // An AI-added item has no ITEM_DB entry, so its quantity and icon come
+    // from the stored hint rather than the catalogue.
+    const aiAdded = cat === AI_HINT_CATEGORY
+        ? hintAddedItems(aiHints).find(a => a.name === name)
+        : null;
+    const state   = itemState[key] || {
+        packed: false,
+        qty: aiAdded ? aiAdded.qty : defaultQty(dbItem, cat),
+    };
     const packed  = state.packed;
 
     const article = document.createElement('article');
     article.className = `packing-item${packed ? ' packing-item--packed' : ''}`;
     article.dataset.status = packed ? 'packed' : 'not-packed';
 
-    const iconSvg = getItemIcon(name, cat, userGender);
+    // getItemIcon's ~280 substring rules only know catalogue names, so an
+    // AI-added item would fall through to the generic fallback. The server
+    // made the model pick an icon from PACKING_ICONS and rejected anything
+    // outside that set, so this key is always real artwork.
+    const iconSvg = (aiAdded && PACKING_ICONS[aiAdded.icon])
+        || getItemIcon(name, cat, userGender);
     const itemGender = isCustom ? null : (getItemGender(cat, name) || getIconGenderMark(name, userGender));
     const iconStyle = itemGender === 'male'
         ? ' style="background:rgba(59,130,246,0.12);border-color:rgba(59,130,246,0.25);"'
@@ -363,6 +391,17 @@ function buildItemRow(cat, name, isCustom) {
         ? '<span class="pl-gender-badge pl-gender-badge--male">♂</span>'
         : itemGender === 'female'
         ? '<span class="pl-gender-badge pl-gender-badge--female">♀</span>'
+        : '';
+
+    /* Why this quantity, or why this item was added. Model output: the
+       server already strips < > ' " ` ; but it gets escaped again here —
+       the same belt-and-braces treatment tripPreview.html gives the
+       destination brief. Only shown while the user hasn't overridden the
+       quantity themselves; once they have, the reason is about a number
+       that's no longer on screen. */
+    const whyText = aiAdded ? aiAdded.why : (itemState[key] ? null : hintReasonFor(cat, name, aiHints));
+    const whyChip = whyText
+        ? `<span class="packing-tag packing-tag--ai" title="${escapeHtml(whyText)}">✨ ${escapeHtml(whyText)}</span>`
         : '';
     article.innerHTML = `
         <button class="packing-check${packed ? ' packing-check--checked' : ''}" aria-label="${packed ? tr('pack.markUnpacked') : tr('pack.markPacked')}"></button>
@@ -380,13 +419,14 @@ function buildItemRow(cat, name, isCustom) {
             <div class="packing-item-meta">
                 ${genderBadge}<span class="packing-tag">${escapeHtml(tCategory(cat))}</span>
                 <span class="packing-status ${packed ? 'packing-status--packed' : 'packing-status--not-packed'}">${packed ? tr('pack.status.packed') : tr('pack.status.unpacked')}</span>
+                ${whyChip}
             </div>
         </div>`;
 
     // Toggle packed - both the checkbox and the item's own icon do this,
     // so packing an item doesn't require aiming for the smaller checkbox.
     const togglePacked = () => {
-        const cur = itemState[key] || { packed: false, qty: defaultQty(dbItem) };
+        const cur = itemState[key] || { packed: false, qty: aiAdded ? aiAdded.qty : defaultQty(dbItem, cat) };
         cur.packed = !cur.packed;
         itemState[key] = cur;
         saveState();
@@ -415,7 +455,7 @@ function buildItemRow(cat, name, isCustom) {
     article.querySelectorAll('.qty-btn').forEach(btn => {
         btn.addEventListener('click', e => {
             e.stopPropagation();
-            const cur = itemState[btn.dataset.key] || { packed: false, qty: defaultQty(dbItem) };
+            const cur = itemState[btn.dataset.key] || { packed: false, qty: aiAdded ? aiAdded.qty : defaultQty(dbItem, cat) };
             cur.qty = Math.max(1, (cur.qty || 1) + parseInt(btn.dataset.delta));
             itemState[btn.dataset.key] = cur;
             saveState();
@@ -521,6 +561,24 @@ function renderList() {
         const section = buildCategorySection(cat, entries);
         if (section) body.appendChild(section);
     });
+
+    /* AI-added, destination-specific items. Rendered in their own section
+       rather than mixed into a catalogue category so it's always obvious
+       which items the engine suggested and which a model proposed — and so
+       they can never be caught by the dedupe-by-name pass above or by
+       ALWAYS_SUGGEST_CATS. */
+    const added = hintAddedItems(aiHints)
+        .filter(a => !dismissed.has(getItemKey(AI_HINT_CATEGORY, a.name)))
+        .filter(a => !currentSearch || a.name.toLowerCase().includes(currentSearch))
+        .filter(a => !finished || itemState[getItemKey(AI_HINT_CATEGORY, a.name)]?.packed);
+    if (added.length) {
+        const section = document.createElement('div');
+        section.className = 'packing-category-section';
+        const label = tr('pack.ai.sectionTitle', { destination: tripData.destination || '' });
+        section.innerHTML = `<div class="packing-category-header">${escapeHtml(label)} <span style="font-size:0.6rem;font-weight:500;color:#7c5cff;text-transform:none;letter-spacing:0;">${tr('pack.ai.label')}</span></div>`;
+        added.forEach(a => section.appendChild(buildItemRow(AI_HINT_CATEGORY, a.name, false)));
+        body.appendChild(section);
+    }
 
     // Custom-added items
     Object.entries(customItems).forEach(([cat, names]) => {
@@ -952,3 +1010,130 @@ document.getElementById('collabRefreshBtn')?.addEventListener('click', async e =
     try { await _syncSharedPackState(); } catch (err) {}
     setTimeout(() => btn.classList.remove('pl-collab-refresh--spinning'), 700);
 });
+
+/* ═══════════════════════════════════════════════════════════════
+   AI PACKING HINTS
+
+   The engine sets quantities from trip length and headcount alone, which
+   is all it can know - not the climate, not whether there's laundry, not
+   that a business trip needs a fresh shirt a day. /api/packing-hints asks
+   a model to adjust the ones that are actually wrong and to name a few
+   things this specific destination needs that a generic catalogue can't
+   contain (socket type, dress codes, cash customs).
+
+   Stored once per trip in trip_packing_hints and read by every member, so
+   two people on a shared trip can never see different quantities - the
+   failure mode behind the reported "107 items vs 124". Generation goes
+   through the endpoint; reading is a plain RLS-guarded SELECT, so opening
+   a list costs nothing.
+
+   Everything here degrades to silence. No hints, a failed request, an
+   expired session or no network all leave the deterministic list exactly
+   as it was, and only an explicit button press ever surfaces an error.
+   ═══════════════════════════════════════════════════════════════ */
+
+const AI_BTN_ID = 'aiRefineBtn';
+
+function _aiToast(msg) {
+    if (typeof showToast === 'function') { showToast(msg); return; }
+    const el = document.createElement('div');
+    el.textContent = msg;
+    el.style.cssText = 'position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#243746;color:#fff;padding:10px 16px;border-radius:10px;font-size:0.82rem;z-index:9999;box-shadow:0 6px 20px rgba(0,0,0,0.18);max-width:80vw;text-align:center;';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3200);
+}
+
+/* Reflects state onto the button: nothing generated yet, hints that are
+   still valid, or hints generated before the trip was edited. */
+function _renderAiButton() {
+    const btn = document.getElementById(AI_BTN_ID);
+    if (!btn) return;
+    if (!tripData.id) { btn.style.display = 'none'; return; }
+    btn.style.display = '';
+    btn.disabled = false;
+    btn.textContent = aiHints
+        ? (aiHintsStale ? tr('pack.ai.refresh') : tr('pack.ai.again'))
+        : tr('pack.ai.refine');
+    btn.classList.toggle('pl-ai-btn--stale', !!aiHintsStale);
+}
+
+async function loadAiHints() {
+    if (!tripData.id) return;
+    try {
+        // Same client handle initRealtimeCollab() uses — `_pm_sbLoaded` is the
+        // promise auth.js resolves once the Supabase SDK is up.
+        if (typeof window._pm_sbLoaded === 'undefined') return;
+        const client = await window._pm_sbLoaded;
+        if (!client) return;
+        const { data, error } = await client
+            .from('trip_packing_hints')
+            .select('payload,inputs_hash')
+            .eq('trip_id', tripData.id)
+            .maybeSingle();
+        if (error || !data) return;
+        aiHints = data.payload || null;
+        // Hints are keyed to the trip they were generated from. If the user
+        // has since changed the dates, destination, headcount or activities,
+        // they're describing a different trip - keep showing them (stale
+        // numbers beat none) but offer a refresh. A time-based TTL would
+        // miss this entirely, which is how DestinationBriefService ends up
+        // serving a brief for dates the user already changed.
+        aiHintsStale = !!data.inputs_hash && data.inputs_hash !== hintsInputsHash(tripData);
+        renderList();
+        updateCounts();
+    } catch (e) {
+        /* silent by design - the list is already correct without hints */
+    } finally {
+        _renderAiButton();
+    }
+}
+
+async function refineWithAi() {
+    const btn = document.getElementById(AI_BTN_ID);
+    if (!tripData.id || (btn && btn.disabled)) return;
+    if (btn) { btn.disabled = true; btn.textContent = tr('pack.ai.working'); }
+
+    // The brief fetch in tripPreview.html learned this the hard way: without
+    // an abort the button can spin forever on a dead connection.
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 20000);
+
+    try {
+        const token = await Auth.getTokenAsync();
+        if (!token) throw new Error('no session');
+        const res = await fetch('/api/packing-hints', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: JSON.stringify({
+                tripId: tripData.id,
+                destination: tripData.destination || '',
+                country: tripData.destinationCountry || '',
+                fromDate: tripData.fromDate || '',
+                toDate: tripData.toDate || '',
+                travelers: tripData.travelers || 1,
+                activityCategories: tripData.activityCategories || [],
+                weatherTags: tripData.weatherTags || [],
+            }),
+            signal: ctrl.signal,
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) { _aiToast(body.error || tr('pack.ai.failed')); return; }
+
+        aiHints = body.payload || null;
+        aiHintsStale = false;
+        renderList();
+        updateCounts();
+
+        const changed = Object.keys(aiHints?.qty || {}).length + (aiHints?.added?.length || 0);
+        _aiToast(changed ? tr('pack.ai.done', { count: changed }) : tr('pack.ai.noChanges'));
+    } catch (e) {
+        _aiToast(tr('pack.ai.failed'));
+    } finally {
+        clearTimeout(timer);
+        _renderAiButton();
+    }
+}
+
+document.getElementById(AI_BTN_ID)?.addEventListener('click', refineWithAi);
+_renderAiButton();
+loadAiHints();

@@ -72,6 +72,7 @@
 		6B676EEA6193B72A348707A1 /* afternoon.png in Resources */ = {isa = PBXBuildFile; fileRef = EDCFB33FF6DA854E06FBDC9B /* afternoon.png */; };
 		6BE4E3940CC099DCE3115BD1 /* ProfileRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85D1371707CDF84D5E1B3F35 /* ProfileRepositoryTests.swift */; };
 		6BEBCD967A5242F171BD86CF /* TripProfileBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9E41F2C188B934E07EA0122 /* TripProfileBuilderTests.swift */; };
+		427D8B2D33CF322DA80FF2FA /* PackingHintsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A31F3847C24111A405B231A9 /* PackingHintsTests.swift */; };
 		6C40407A0A809DD0FA874B1F /* HomeBentoCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62F54BCD234AC927DC2F4678 /* HomeBentoCards.swift */; };
 		711795AED6B095F347843D2B /* PasswordResetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 503007C63FE59E4A80D77907 /* PasswordResetTests.swift */; };
 		72E68B431DD3EE2CFF1DB96F /* Translations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4669051068792FBFD7BEE06C /* Translations.swift */; };
@@ -109,6 +110,7 @@
 		9E9E884DFCE95A646E3F5613 /* banff.jpg in Resources */ = {isa = PBXBuildFile; fileRef = C030CC5FC7581E983CB75E50 /* banff.jpg */; };
 		9F470F5BCF88CA6AE816EA8F /* destinations.json in Resources */ = {isa = PBXBuildFile; fileRef = 405DE677CDA2EEEB8D97C888 /* destinations.json */; };
 		A5E2227EAE1F078EB9948F77 /* DestinationBriefService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1E8BC52E3F725BE50B79FC2 /* DestinationBriefService.swift */; };
+		E97A5AA1E26087ED49CA88E8 /* PackingHintsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05D74AA1D1C71B1D144E22D0 /* PackingHintsService.swift */; };
 		BA605EA34B315818A9FF868B /* ContactSupportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 354D50CCA3B8AB98D118F466 /* ContactSupportService.swift */; };
 		A62308DE1E8ACB43E7C82149 /* WeatherService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C2BF42A44961D14EC1CBCCF /* WeatherService.swift */; };
 		9FC93DF3C36B8E5BC3DAF870 /* TempUnitManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87461FDA7827B626C12A56F4 /* TempUnitManager.swift */; };
@@ -320,6 +322,7 @@
 		A789AC54F492E3DF7AF7E8EB /* AuthServiceBehaviorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthServiceBehaviorTests.swift; sourceTree = "<group>"; };
 		A90D9F2077417A6CD023ADA8 /* travelers.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = travelers.json; sourceTree = "<group>"; };
 		A9E41F2C188B934E07EA0122 /* TripProfileBuilderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripProfileBuilderTests.swift; sourceTree = "<group>"; };
+		A31F3847C24111A405B231A9 /* PackingHintsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackingHintsTests.swift; sourceTree = "<group>"; };
 		AD5814EB8851EBEE199E5733 /* TabBarShape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabBarShape.swift; sourceTree = "<group>"; };
 		ADE717ED907019B2672C4424 /* TripProfileBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripProfileBuilder.swift; sourceTree = "<group>"; };
 		B0ADF31459BA1674850AE7BE /* Montserrat-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Montserrat-Medium.ttf"; sourceTree = "<group>"; };
@@ -351,6 +354,7 @@
 		DE629FB9EA19BCB4BF299993 /* morning.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = morning.png; sourceTree = "<group>"; };
 		E0DC727C545A1CA83CBB4C43 /* NotificationCenterService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationCenterService.swift; sourceTree = "<group>"; };
 		E1E8BC52E3F725BE50B79FC2 /* DestinationBriefService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DestinationBriefService.swift; sourceTree = "<group>"; };
+		05D74AA1D1C71B1D144E22D0 /* PackingHintsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackingHintsService.swift; sourceTree = "<group>"; };
 		354D50CCA3B8AB98D118F466 /* ContactSupportService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactSupportService.swift; sourceTree = "<group>"; };
 		E43AF994A6E85DCC8F79C417 /* SessionPersistenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionPersistenceTests.swift; sourceTree = "<group>"; };
 		E4F4B10CE42B5A14718EE1BF /* OpenMeteoClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenMeteoClient.swift; sourceTree = "<group>"; };
@@ -561,6 +565,7 @@
 				243C3F9E9D8E276F069A96F5 /* SocialEventsManagerTests.swift */,
 				3C4EBA454C84690979CF792A /* SupabaseConnectivityTests.swift */,
 				A9E41F2C188B934E07EA0122 /* TripProfileBuilderTests.swift */,
+				A31F3847C24111A405B231A9 /* PackingHintsTests.swift */,
 				4EEE1389B38CCBD680AD001C /* WeatherChangeNotificationTests.swift */,
 			);
 			path = PackmatesNativeTests;
@@ -700,6 +705,7 @@
 				00CF609C836B55D0E1D4DC4C /* BadgeLevelsService.swift */,
 				85E4BA102FFB932AEE4E7125 /* Config.swift */,
 				E1E8BC52E3F725BE50B79FC2 /* DestinationBriefService.swift */,
+				05D74AA1D1C71B1D144E22D0 /* PackingHintsService.swift */,
 				354D50CCA3B8AB98D118F466 /* ContactSupportService.swift */,
 				52BDBFA1D9D041453CB503A1 /* DeviceTokenRepository.swift */,
 				5BD2E6565A7C021DD4EB2CF1 /* DiscoverContentLoader.swift */,
@@ -1055,6 +1061,7 @@
 				36039E47A6CF12B8D1679DFE /* DashboardWeatherService.swift in Sources */,
 				B302D4EC1B294AA2799C6A25 /* Debouncer.swift in Sources */,
 				A5E2227EAE1F078EB9948F77 /* DestinationBriefService.swift in Sources */,
+				E97A5AA1E26087ED49CA88E8 /* PackingHintsService.swift in Sources */,
 				5D5FF59242EF57BBAC518A16 /* DeviceTokenRepository.swift in Sources */,
 				F6E2FC1B1AEC35E054FD36D1 /* DiscoverContentLoader.swift in Sources */,
 				BD430F339A516977223A9837 /* DiscoverModels.swift in Sources */,
@@ -1155,6 +1162,7 @@
 				BA86402B7A48BA4398B9395E /* SocialEventsManagerTests.swift in Sources */,
 				FCEE3E01BC3D6E5F9D849BCF /* SupabaseConnectivityTests.swift in Sources */,
 				6BEBCD967A5242F171BD86CF /* TripProfileBuilderTests.swift in Sources */,
+				427D8B2D33CF322DA80FF2FA /* PackingHintsTests.swift in Sources */,
 				DA6E03290ECCF2E9199F4C71 /* WeatherChangeNotificationTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

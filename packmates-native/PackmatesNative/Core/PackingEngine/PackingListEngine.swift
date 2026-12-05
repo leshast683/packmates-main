@@ -20,6 +20,42 @@ enum PackingListEngine {
         "\(category.rawValue)::\(name)"
     }
 
+    /// Category AI-added packing hints live in — matches web's
+    /// AI_HINT_CATEGORY ('__ai__') in lib/packing-items.js. A sentinel
+    /// rather than a readable name so each client can translate it for
+    /// display ("For Lisbon") without the server picking a language.
+    static let aiHintCategory = "__ai__"
+
+    /// Port of hintsInputsHash() in lib/packing-items.js. Identifies the
+    /// trip inputs a set of AI hints was generated from, so a client can
+    /// tell "still valid" from "the trip was edited since".
+    ///
+    /// This MUST agree with the JS character for character: the hash is
+    /// written by the server (which runs the JS) and compared here. Any
+    /// divergence wouldn't error, it would just mark every trip's hints
+    /// permanently stale, so the pieces that are easy to get subtly wrong
+    /// are pinned deliberately:
+    ///   - `.utf16` matches JS charCodeAt, which yields UTF-16 code units,
+    ///     not Unicode scalars — they differ for emoji and anything else
+    ///     outside the BMP, which a destination name can contain.
+    ///   - `&*` matches JS's implicit mod-2^32 truncation when `^` coerces
+    ///     its operand with ToInt32.
+    static func hintsInputsHash(trip: Trip) -> String {
+        let parts = [
+            trip.destination.lowercased().trimmingCharacters(in: .whitespacesAndNewlines),
+            (trip.destinationCountry ?? "").lowercased().trimmingCharacters(in: .whitespacesAndNewlines),
+            trip.fromDate ?? "",
+            trip.toDate ?? "",
+            String(trip.travelers),
+            trip.activityCategories.sorted().joined(separator: ","),
+            trip.weatherTags.sorted().joined(separator: ","),
+        ].joined(separator: "|")
+
+        var h: UInt32 = 5381
+        for unit in parts.utf16 { h = (h &* 33) ^ UInt32(unit) }
+        return String(h, radix: 36)
+    }
+
     private static func suggested(_ item: PackingItem, profile: TripProfile, userGender: Gender) -> Bool {
         userGender == sharedListGender
             ? (item.suggest(profile, "male") || item.suggest(profile, "female"))

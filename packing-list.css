@@ -1121,3 +1121,58 @@ body > main {
   .pl-finish-btn { align-self: flex-end; }
   .pl-finish-fixed-bar { margin-bottom: calc(8px + env(safe-area-inset-bottom)); }
 }
+
+/* ── AI refinement ──────────────────────────────────────────────────
+   The "Refine my list" button and the "why" chip beside an adjusted
+   quantity. Purple rather than the app's green so an AI-derived number
+   is visually distinct from the deterministic engine's own output —
+   the user should always be able to tell which is which at a glance. */
+.pl-ai-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 0 20px;
+  margin: -2px 0 12px;
+}
+.pl-ai-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: inherit;
+  font-size: .76rem;
+  font-weight: 600;
+  color: #6b4bd6;
+  background: rgba(124, 92, 255, 0.08);
+  border: 1px solid rgba(124, 92, 255, 0.28);
+  border-radius: 999px;
+  padding: 7px 16px;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, opacity .15s ease;
+}
+.pl-ai-btn:hover:not(:disabled) { background: rgba(124, 92, 255, 0.14); }
+.pl-ai-btn:disabled { opacity: .55; cursor: default; }
+/* Hints generated before the trip was edited — still shown, but flagged. */
+.pl-ai-btn--stale {
+  color: #9a6b12;
+  background: rgba(230, 168, 42, 0.1);
+  border-color: rgba(230, 168, 42, 0.35);
+}
+.packing-tag--ai {
+  background: rgba(124, 92, 255, 0.1);
+  color: #6b4bd6;
+  /* These reasons are one short sentence, but they're model output and a
+     long one must not blow out the row — the meta line already wraps. */
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-color-scheme: dark) {
+  .pl-ai-btn {
+    color: #b9a4ff;
+    background: rgba(124, 92, 255, 0.14);
+    border-color: rgba(124, 92, 255, 0.34);
+  }
+  .pl-ai-btn--stale { color: #e8be6a; background: rgba(230, 168, 42, 0.14); }
+  .packing-tag--ai  { color: #b9a4ff; background: rgba(124, 92, 255, 0.16); }
+}

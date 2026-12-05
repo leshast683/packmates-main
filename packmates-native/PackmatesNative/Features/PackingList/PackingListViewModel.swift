@@ -11,6 +11,13 @@ final class PackingListViewModel {
         var packed: Bool
         var qty: Int
         var isCustom: Bool
+        /// Short "why" from an AI hint — either why this quantity was
+        /// adjusted or why this destination needs this item. Model output:
+        /// already server-sanitised, still rendered as plain text only.
+        var reason: String?
+        /// PACKING_ICONS key for an AI-added item, which has no ItemDatabase
+        /// entry and so can't be resolved through PackingIconNames.lookup.
+        var aiIcon: String?
         var id: String { key }
     }
 
@@ -37,6 +44,24 @@ final class PackingListViewModel {
     /// just realtime presence) confirms someone else is actually on this
     /// trip — mirrors web's mutable `listGender` in packing-list.js.
     private var listGender: Gender = ""
+
+    /* ── AI hints ─────────────────────────────────────────────────────
+       Quantity adjustments and destination-specific items from
+       /api/packing-hints, stored once per trip and read by every member so
+       a shared trip can't show two people different numbers.
+
+       nil is a perfectly good steady state: no refinement, a failed fetch
+       and an offline client all render the deterministic list unchanged.
+       Nothing here is ever required for the list to be correct. */
+    private let hintsService = PackingHintsService()
+    private(set) var aiHints: PackingHintsService.Hints?
+    /// Hints were generated before the trip was edited — still shown, but
+    /// the button offers a refresh.
+    private(set) var aiHintsStale = false
+    private(set) var isRefining = false
+    /// Surfaced only when the user pressed the button themselves; an
+    /// automatic load that fails stays silent.
+    var aiToast: String?
 
     private let packingStateRepository = PackingStateRepository()
     private let tripRepository = TripRepository()
@@ -70,7 +95,18 @@ final class PackingListViewModel {
         return max(1, min(60, nights + 1))
     }
 
+    /// The deterministic default, overridden by an AI quantity hint when one
+    /// exists for this exact item. Mirrors web's hintedQtyFor(): the formula
+    /// below stays the floor, so no hints / a failed refine / an offline
+    /// client all land on exactly the same number as before the feature.
+    ///
+    /// Only ever decides the DEFAULT. The instant the user taps +/- or checks
+    /// the item, itemState[key] exists and wins permanently — their own
+    /// choice is never overwritten by a later refinement.
     private func defaultQty(category: PackingCategory, name: String) -> Int {
+        if let hint = aiHints?.qty[PackingListEngine.itemKey(category, name)], hint.qty > 0 {
+            return hint.qty
+        }
         if ItemDatabase.isShared(category: category, name: name) { return 1 }
         let travelers = max(1, min(100, trip.travelers))
         switch ItemDatabase.qtyScale(category: category, name: name) {
@@ -208,13 +244,79 @@ final class PackingListViewModel {
             let state = itemState[key] ?? ItemState(qty: defaultQty(category: category, name: name))
             let isCustom = (customItems[category.rawValue] ?? []).contains(name)
             if grouped[category] == nil { order.append(category) }
+            // The reason is about the adjusted number, so it's dropped once
+            // the user has set their own quantity — at that point it's
+            // explaining a figure that's no longer on screen.
+            let reason = itemState[key] == nil ? aiHints?.qty[key]?.why : nil
             grouped[category, default: []].append(
-                DisplayItem(key: key, category: category, name: name, packed: state.packed, qty: state.qty, isCustom: isCustom)
+                DisplayItem(key: key, category: category, name: name, packed: state.packed,
+                            qty: state.qty, isCustom: isCustom, reason: reason)
             )
         }
+
+        /* AI-added, destination-specific items. Appended as their own
+           section rather than merged into a catalogue category, so it stays
+           obvious which items the engine suggested and which a model
+           proposed — and so they can't be caught by the dedupe-by-name pass
+           in suggestedItemKeys or by alwaysSuggestCategories. */
+        var aiKeys: [String] = []
+        for added in aiHints?.added ?? [] {
+            let key = PackingListEngine.itemKey(.aiSuggested, added.name)
+            if dismissed.contains(key) { continue }
+            let state = itemState[key] ?? ItemState(qty: max(1, added.qty))
+            if grouped[.aiSuggested] == nil { order.append(.aiSuggested) }
+            aiKeys.append(key)
+            grouped[.aiSuggested, default: []].append(
+                DisplayItem(key: key, category: .aiSuggested, name: added.name,
+                            packed: state.packed, qty: state.qty, isCustom: false,
+                            reason: added.why, aiIcon: added.icon)
+            )
+        }
+
         itemsByCategory = order.map { ($0, grouped[$0] ?? []) }
-        totalCount = keys.count
-        packedCount = keys.filter { (itemState[$0]?.packed ?? false) }.count
+        let allKeys = keys + aiKeys
+        totalCount = allKeys.count
+        packedCount = allKeys.filter { (itemState[$0]?.packed ?? false) }.count
+    }
+
+    // MARK: AI hints
+
+    /// Reads whatever the server already stored for this trip. A plain
+    /// RLS-guarded SELECT — no model call, no serverless invocation — so
+    /// opening a packing list costs nothing. Silent on every failure.
+    func loadAiHints() async {
+        guard let result = await hintsService.load(
+            tripId: trip.id,
+            currentInputsHash: PackingListEngine.hintsInputsHash(trip: trip)
+        ) else { return }
+        aiHints = result.hints
+        aiHintsStale = result.isStale
+        rebuildList(liveWeather: nil)
+    }
+
+    /// The generating call, only ever triggered by the user tapping the
+    /// button. On any failure the list is left exactly as it was and the
+    /// only consequence is a toast.
+    func refineWithAi() async {
+        guard !isRefining else { return }
+        isRefining = true
+        defer { isRefining = false }
+        do {
+            let hints = try await hintsService.refine(trip: trip)
+            aiHints = hints
+            aiHintsStale = false
+            rebuildList(liveWeather: nil)
+            let changed = hints.qty.count + hints.added.count
+            aiToast = changed > 0
+                ? LanguageManager.shared.tr("pack.ai.done", ["count": String(changed)])
+                : LanguageManager.shared.tr("pack.ai.noChanges")
+        } catch let PackingHintsService.RefineError.server(msg) where !msg.isEmpty {
+            // The endpoint's messages are already user-facing (rate limit
+            // with a retry time, "Not your trip."), so show them verbatim.
+            aiToast = msg
+        } catch {
+            aiToast = LanguageManager.shared.tr("pack.ai.failed")
+        }
     }
 
     func togglePacked(_ item: DisplayItem) {
