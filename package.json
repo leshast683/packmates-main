@@ -4,7 +4,8 @@
   "type": "commonjs",
   "scripts": {
     "test": "vitest run",
-    "test:rls": "node scripts/rls-smoke-test.js"
+    "test:rls": "node scripts/rls-smoke-test.js",
+    "test:parity": "node packmates-native/Scripts/check_parity.js"
   },
   "dependencies": {
     "firebase-admin": "^13.0.0"
