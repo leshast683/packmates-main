@@ -99,7 +99,16 @@ for (const [cat, items] of Object.entries(ITEM_DB)) {
    as unreferenced and the model would have no icon to choose for exactly
    the items that section exists to cover. Keep it short — every entry is
    real bytes in the app. */
-const AI_ONLY_ICON_KEYS = ['leather_jacket', 'denim_jacket', 'bomber_jacket'];
+const AI_ONLY_ICON_KEYS = [
+  // Style jackets — never required, but reasonable to offer.
+  'leather_jacket', 'denim_jacket', 'bomber_jacket',
+  // Warmer variants of something the list already carries. These were
+  // dropped from ITEM_DB because suggesting both Wool Socks AND Thermal
+  // Socks (or Sweater AND Fleece Sweater) is the same item twice — but
+  // they're still a sensible "take them if you're worried about the cold",
+  // which is exactly what the Just in case shelf is for.
+  'thermal_socks', 'fleece_sweater', 'fleece_vest',
+];
 
 const byIconKey = {};
 for (const [iconKey, svg] of Object.entries(PACKING_ICONS)) {

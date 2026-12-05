@@ -196,7 +196,7 @@ enum ItemDatabase {
             PackingItem(name: "Pants", per: .few, suggest: { p, _ in !p.beach || p.business || p.hiking }),
             PackingItem(name: "Chinos", per: .few, suggest: { p, _ in p.business || (!p.hot && !p.beach) }),
             PackingItem(name: "Sweatpants", per: .few, suggest: { p, _ in p.gym || p.camping }),
-            PackingItem(name: "Leggings", per: .few, suggest: { p, _ in p.gym || p.hiking || p.cold }),
+            PackingItem(name: "Leggings", per: .few, suggest: { p, g in g != "male" && (p.gym || p.hiking || p.cold) }),
             PackingItem(name: "Shorts", per: .few, suggest: { p, _ in p.hot || p.beach || p.gym }),
             PackingItem(name: "Skirt", per: .few, suggest: { p, g in g != "male" && (p.hot || p.beach || (p.business && !p.cold)) }),
             PackingItem(name: "Dress", suggest: { p, g in g != "male" && (p.hot || p.beach || (p.business && !p.cold)) }),
