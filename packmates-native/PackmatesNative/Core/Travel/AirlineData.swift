@@ -33,21 +33,21 @@ struct AirlineInfo: Identifiable, Hashable {
 
 enum AirlineData {
     static let all: [AirlineInfo] = [
-        AirlineInfo(name: "American Airlines", iata: "AA", carry: .init(dims: "56×36×23 cm", weight: "No limit"), checked: .init(weight: "23 kg / 50 lbs", fee: "$30")),
+        AirlineInfo(name: "American Airlines", iata: "AA", carry: .init(dims: "56×36×23 cm", weight: "No limit"), checked: .init(weight: "23 kg / 50 lbs", fee: "$45")),
         AirlineInfo(name: "Delta Air Lines", iata: "DL", carry: .init(dims: "56×36×23 cm", weight: "No limit"), checked: .init(weight: "23 kg / 50 lbs", fee: "$45")),
-        AirlineInfo(name: "United Airlines", iata: "UA", carry: .init(dims: "56×35×22 cm", weight: "No limit"), checked: .init(weight: "23 kg / 50 lbs", fee: "$35")),
-        AirlineInfo(name: "Southwest Airlines", iata: "WN", carry: .init(dims: "61×41×25 cm", weight: "No limit"), checked: .init(weight: "23 kg / 50 lbs", fee: "Free ×2")),
-        AirlineInfo(name: "JetBlue", iata: "B6", carry: .init(dims: "56×36×23 cm", weight: "No limit"), checked: .init(weight: "23 kg / 50 lbs", fee: "$35")),
-        AirlineInfo(name: "Alaska Airlines", iata: "AS", carry: .init(dims: "56×36×23 cm", weight: "No limit"), checked: .init(weight: "23 kg / 50 lbs", fee: "$30")),
-        AirlineInfo(name: "Frontier Airlines", iata: "F9", carry: .init(dims: "61×41×25 cm", weight: "No limit"), checked: .init(weight: "23 kg / 50 lbs", fee: "$45+")),
-        AirlineInfo(name: "Air Canada", iata: "AC", carry: .init(dims: "55×40×23 cm", weight: "No limit"), checked: .init(weight: "23 kg / 50 lbs", fee: "CA$30")),
-        AirlineInfo(name: "WestJet", iata: "WS", carry: .init(dims: "53×38×23 cm", weight: "No limit"), checked: .init(weight: "23 kg / 50 lbs", fee: "CA$30")),
+        AirlineInfo(name: "United Airlines", iata: "UA", carry: .init(dims: "56×35×22 cm", weight: "No limit"), checked: .init(weight: "23 kg / 50 lbs", fee: "$45")),
+        AirlineInfo(name: "Southwest Airlines", iata: "WN", carry: .init(dims: "61×41×25 cm", weight: "No limit"), checked: .init(weight: "23 kg / 50 lbs", fee: "$45")),
+        AirlineInfo(name: "JetBlue", iata: "B6", carry: .init(dims: "56×36×23 cm", weight: "No limit"), checked: .init(weight: "23 kg / 50 lbs", fee: "$39+")),
+        AirlineInfo(name: "Alaska Airlines", iata: "AS", carry: .init(dims: "56×36×23 cm", weight: "No limit"), checked: .init(weight: "23 kg / 50 lbs", fee: "$45")),
+        AirlineInfo(name: "Frontier Airlines", iata: "F9", carry: .init(dims: "61×41×25 cm", weight: "No limit"), checked: .init(weight: "23 kg / 50 lbs", fee: "$35+")),
+        AirlineInfo(name: "Air Canada", iata: "AC", carry: .init(dims: "55×40×23 cm", weight: "No limit"), checked: .init(weight: "23 kg / 50 lbs", fee: "CA$45")),
+        AirlineInfo(name: "WestJet", iata: "WS", carry: .init(dims: "56×36×23 cm", weight: "No limit"), checked: .init(weight: "23 kg / 50 lbs", fee: "CA$45")),
         AirlineInfo(name: "British Airways", iata: "BA", carry: .init(dims: "56×45×25 cm", weight: "No limit"), checked: .init(weight: "23 kg / 50 lbs", fee: "Included")),
         // Free small bag is 40×30×20 cm with no stated weight limit — the
         // 10 kg allowance is for the paid Priority & 2 Cabin Bags upgrade,
         // not the free one (same correction made to the website's data).
         AirlineInfo(name: "Ryanair", iata: "FR", carry: .init(dims: "40×30×20 cm", weight: "No limit"), checked: .init(weight: "20 kg / 44 lbs", fee: "€25+")),
-        AirlineInfo(name: "EasyJet", iata: "U2", carry: .init(dims: "56×45×25 cm", weight: "No limit"), checked: .init(weight: "23 kg / 50 lbs", fee: "£26+")),
+        AirlineInfo(name: "EasyJet", iata: "U2", carry: .init(dims: "45×36×20 cm", weight: "15 kg"), checked: .init(weight: "23 kg / 50 lbs", fee: "£9.49+")),
         AirlineInfo(name: "Wizz Air", iata: "W6", carry: .init(dims: "40×30×20 cm", weight: "No limit"), checked: .init(weight: "20 kg / 44 lbs", fee: "€24+")),
         AirlineInfo(name: "Lufthansa", iata: "LH", carry: .init(dims: "55×40×23 cm", weight: "8 kg"), checked: .init(weight: "23 kg / 50 lbs", fee: "Included")),
         AirlineInfo(name: "Air France", iata: "AF", carry: .init(dims: "55×35×25 cm", weight: "12 kg"), checked: .init(weight: "23 kg / 50 lbs", fee: "Included")),

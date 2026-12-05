@@ -1,8 +1,11 @@
-/* Packmates AI — Airline baggage data */
+/* Packmates AI — Airline baggage data
+   Fees/allowances for the US, Canadian and easyJet entries verified
+   against carrier + industry sources in December 2026. The remaining
+   carriers predate that check and have not been re-verified. */
 const PACKMATES_AIRLINES = [
   { name: 'American Airlines',  iata: 'AA', region: 'US',
     carry:   { dims: '56×36×23 cm', weight: 'No limit' },
-    checked: { weight: '23 kg / 50 lbs', fee: '$30' } },
+    checked: { weight: '23 kg / 50 lbs', fee: '$45' } },
 
   { name: 'Delta Air Lines',    iata: 'DL', region: 'US',
     carry:   { dims: '56×36×23 cm', weight: 'No limit' },
@@ -10,31 +13,31 @@ const PACKMATES_AIRLINES = [
 
   { name: 'United Airlines',    iata: 'UA', region: 'US',
     carry:   { dims: '56×35×22 cm', weight: 'No limit' },
-    checked: { weight: '23 kg / 50 lbs', fee: '$35' } },
+    checked: { weight: '23 kg / 50 lbs', fee: '$45' } },
 
   { name: 'Southwest Airlines', iata: 'WN', region: 'US',
     carry:   { dims: '61×41×25 cm', weight: 'No limit' },
-    checked: { weight: '23 kg / 50 lbs', fee: 'Free ×2' } },
+    checked: { weight: '23 kg / 50 lbs', fee: '$45' } },
 
   { name: 'JetBlue',            iata: 'B6', region: 'US',
     carry:   { dims: '56×36×23 cm', weight: 'No limit' },
-    checked: { weight: '23 kg / 50 lbs', fee: '$35' } },
+    checked: { weight: '23 kg / 50 lbs', fee: '$39+' } },
 
   { name: 'Alaska Airlines',    iata: 'AS', region: 'US',
     carry:   { dims: '56×36×23 cm', weight: 'No limit' },
-    checked: { weight: '23 kg / 50 lbs', fee: '$30' } },
+    checked: { weight: '23 kg / 50 lbs', fee: '$45' } },
 
   { name: 'Frontier Airlines',  iata: 'F9', region: 'US',
     carry:   { dims: '61×41×25 cm', weight: 'No limit' },
-    checked: { weight: '23 kg / 50 lbs', fee: '$45+' } },
+    checked: { weight: '23 kg / 50 lbs', fee: '$35+' } },
 
   { name: 'Air Canada',         iata: 'AC', region: 'CA',
     carry:   { dims: '55×40×23 cm', weight: 'No limit' },
-    checked: { weight: '23 kg / 50 lbs', fee: 'CA$30' } },
+    checked: { weight: '23 kg / 50 lbs', fee: 'CA$45' } },
 
   { name: 'WestJet',            iata: 'WS', region: 'CA',
-    carry:   { dims: '53×38×23 cm', weight: 'No limit' },
-    checked: { weight: '23 kg / 50 lbs', fee: 'CA$30' } },
+    carry:   { dims: '56×36×23 cm', weight: 'No limit' },
+    checked: { weight: '23 kg / 50 lbs', fee: 'CA$45' } },
 
   { name: 'British Airways',    iata: 'BA', region: 'EU',
     carry:   { dims: '56×45×25 cm', weight: 'No limit' },
@@ -48,8 +51,8 @@ const PACKMATES_AIRLINES = [
     checked: { weight: '20 kg / 44 lbs', fee: '€25+' } },
 
   { name: 'EasyJet',            iata: 'U2', region: 'EU',
-    carry:   { dims: '56×45×25 cm', weight: 'No limit' },
-    checked: { weight: '23 kg / 50 lbs', fee: '£26+' } },
+    carry:   { dims: '45×36×20 cm', weight: '15 kg' },
+    checked: { weight: '23 kg / 50 lbs', fee: '£9.49+' } },
 
   { name: 'Wizz Air',           iata: 'W6', region: 'EU',
     carry:   { dims: '40×30×20 cm', weight: 'No limit' },
