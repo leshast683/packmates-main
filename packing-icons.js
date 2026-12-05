@@ -361,9 +361,10 @@ function getItemIcon(name, cat, gender) {
   if (n.includes('makeup kit') || n.includes('makeup palette') || n.includes('makeup')) return PACKING_ICONS.makeup_palette;
   if (n.includes('curling iron'))                         return PACKING_ICONS.curling_iron;
   if (n.includes('hair straightener') || n.includes('flat iron')) return PACKING_ICONS.hair_straightener;
-  // 'Hair Styling Products' is shared by two ITEM_DB entries (Toiletries,
-  // male-only, and the older gender-agnostic Night Out one) - same name,
-  // so the icon has to branch on gender itself rather than category.
+  // 'Hair Styling Products' was removed from ITEM_DB, so this no longer
+  // matches a suggested item - it stays because getItemIcon also resolves
+  // icons for CUSTOM items the user types themselves, and "hair styling
+  // products" is a plausible thing to add by hand.
   if (n.includes('hair styling') || n.includes('hair product'))        return gender === 'male' ? (PACKING_ICONS.hair_styling_male || PACKING_ICONS.hair_styling) : PACKING_ICONS.hair_styling;
   if (n.includes('hair gel') || n.includes('hair wax'))                return PACKING_ICONS.hair_gel;
   if (n.includes('hair tie') || n.includes('hair ties') || n.includes('scrunchie') || n.includes('hair band')) return PACKING_ICONS.hair_ties;

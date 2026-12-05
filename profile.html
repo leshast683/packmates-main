@@ -1033,6 +1033,7 @@
   <div class="toast" id="toast"></div>
 
   <script src="lib/i18n.js"></script>
+  <script src="lib/traveler-covers.js"></script>
   <script src="lib/sync-guard.js"></script>
   <script src="auth.js"></script>
   <script src="notifications.js"></script>
@@ -1892,19 +1893,16 @@
       if (!t) return;
       const m = document.getElementById('pmTravelerModal');
       m.classList.remove('tp-real-mode');
+      /* Preset bundled photo, same list and same per-traveler choice as
+         discover.html's modal (lib/traveler-covers.js). This used to be a
+         live pmFetchDestPhoto() Pexels call keyed off t.coverDest, so the
+         same traveler could show one banner here and a different one in
+         Discover — and showed only the flat gradient until the network
+         answered, or forever if it didn't. */
       const headerBg = document.getElementById('pmTpHeaderBg');
-      headerBg.style.backgroundImage = t.color;
+      headerBg.style.backgroundImage = `url('${travelerCoverPhoto(t.userId || t.avatar)}')`;
       headerBg.style.backgroundSize = 'cover';
       headerBg.style.backgroundPosition = 'center';
-      const cacheKey = 'tp_cover_' + t.avatar;
-      const cached = pmGetDestCache(cacheKey);
-      if (cached) {
-        headerBg.style.backgroundImage = `url('${cached}')`;
-      } else {
-        pmFetchDestPhoto(t.coverDest).then(url => {
-          if (url) { pmSetDestCache(cacheKey, url); headerBg.style.backgroundImage = `url('${url}')`; headerBg.style.backgroundSize = 'cover'; headerBg.style.backgroundPosition = 'center'; }
-        });
-      }
       m.querySelector('.tp-avatar').style.background = t.color;
       m.querySelector('.tp-avatar').textContent = t.avatar;
       m.querySelector('.tp-name').textContent = t.name;
@@ -1979,8 +1977,14 @@
     function openRealPackmateModal(p, color) {
       const m = document.getElementById('pmTravelerModal');
       m.classList.add('tp-real-mode');
+      /* Same preset photo set as every other traveler banner. This showed a
+         flat gradient before, which was the only banner in the app that
+         wasn't a photo — and Discover already gives a real traveler a photo
+         via the same shared chooser, so a real packmate looked different
+         depending on which screen you opened them from. `color` stays as
+         the avatar circle's background below. */
       const headerBg = document.getElementById('pmTpHeaderBg');
-      headerBg.style.backgroundImage = color;
+      headerBg.style.backgroundImage = `url('${travelerCoverPhoto(p.user_id || p.name)}')`;
       headerBg.style.backgroundSize = 'cover';
       headerBg.style.backgroundPosition = 'center';
       const avatarEl = m.querySelector('.tp-avatar');

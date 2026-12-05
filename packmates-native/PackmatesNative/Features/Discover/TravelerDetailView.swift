@@ -12,9 +12,7 @@ struct TravelerDetailView: View {
     var onClose: (() -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
 
-    @State private var coverPhotoURL: String?
     @State private var language = LanguageManager.shared
-    private let pexels = PexelsService()
 
     /// Real users: first name + last initial only ("Simon G."), never
     /// their full real last name, even in the expanded profile view.
@@ -111,17 +109,18 @@ struct TravelerDetailView: View {
                 .padding(.bottom, 24)
             }
         }
-        .task { coverPhotoURL = await pexels.photoURL(for: traveler.coverDest) }
     }
 
     private var header: some View {
         ZStack {
-            if let coverPhotoURL, let url = URL(string: coverPhotoURL) {
-                AsyncImage(url: url) { image in
-                    image.resizable().scaledToFill()
-                } placeholder: {
-                    gradient(traveler.color)
-                }
+            // Preset bundled photo, chosen by the same stable key and the
+            // same hash the website uses (TravelerCovers / lib/traveler-
+            // covers.js), so a traveler's banner is identical in both. This
+            // was an AsyncImage over a per-traveler Pexels fetch: a network
+            // round-trip every time a profile was opened, showing the flat
+            // gradient until it answered and forever if it didn't.
+            if let cover = TravelerCovers.image(for: traveler.followKey) {
+                Image(uiImage: cover).resizable().scaledToFill()
             } else {
                 gradient(traveler.color)
             }

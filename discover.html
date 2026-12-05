@@ -764,6 +764,7 @@
 
   <script src="packing-icons.js"></script>
   <script src="lib/i18n.js"></script>
+  <script src="lib/traveler-covers.js"></script>
   <script src="lib/sync-guard.js"></script>
   <script src="auth.js"></script>
   <script src="notifications.js"></script>
@@ -1157,21 +1158,17 @@
       });
     }
 
-    /* Rotating static cover photos for every traveler's profile header
-       (img/traveler-covers/) - replaces the old per-traveler live Pexels
-       fetch (fetchDestPhoto/getDestCache), which depended on a network
-       call succeeding and only ever showed the gradient fallback until
-       it did. idx % length keeps the same traveler always landing on the
-       same photo across opens, while different travelers land on
-       different ones as idx increases - exactly "rotate between users". */
-    const TRAVELER_COVER_PHOTOS = Array.from({ length: 13 }, (_, i) => `img/traveler-covers/traveler_cover_${i + 1}.jpg`);
+    /* Cover photos and the per-traveler choice live in
+       lib/traveler-covers.js, shared with profile.html (which renders the
+       same modal) and ported to Swift for the app, so one traveler gets
+       one banner everywhere. */
 
     /* ── Traveler Modal ── */
     async function openTravelerModal(idx) {
       const t = TRAVELERS[idx];
       const m = document.getElementById('travelerModal');
       const headerBg = document.getElementById('tpHeaderBg');
-      headerBg.style.backgroundImage = `url('${TRAVELER_COVER_PHOTOS[idx % TRAVELER_COVER_PHOTOS.length]}')`;
+      headerBg.style.backgroundImage = `url('${travelerCoverPhoto(_followKey(t))}')`;
       headerBg.style.backgroundSize = 'cover';
       headerBg.style.backgroundPosition = 'center';
       m.querySelector('.tp-avatar').style.background = t.color;
