@@ -67,13 +67,18 @@ extension View {
     func authFieldStyle() -> some View { modifier(AuthFieldStyle()) }
 }
 
-/// Port of login.html's `.field-label`.
+/// Port of standalone.css's `.field-label`: 0.68rem, weight 700,
+/// 0.1em tracking, UPPERCASE, `rgba(255,255,255,0.5)`. The previous
+/// version was semibold 11.5 at 0.75 opacity with no tracking and no
+/// uppercasing, which read noticeably heavier and softer than the web
+/// form it's meant to match.
 struct AuthFieldLabel: View {
     let text: String
     var body: some View {
-        Text(text)
-            .font(.montserrat(.semibold, size: 11.5))
-            .foregroundStyle(.white.opacity(0.75))
+        Text(text.uppercased())
+            .font(.montserrat(.bold, size: 10.9))
+            .tracking(1.1)
+            .foregroundStyle(.white.opacity(0.5))
     }
 }
 
