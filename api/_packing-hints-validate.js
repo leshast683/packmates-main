@@ -11,7 +11,7 @@
  * Kept separate from the endpoint so it can be unit-tested directly with
  * hostile fixtures — no HTTP, no network, no API key.
  */
-const { ITEM_DB, getItemKey, AI_HINT_CATEGORY, AI_MAYBE_CATEGORY,
+const { ITEM_DB, getItemKey, AI_HINT_CATEGORY,
         HINTS_PAYLOAD_VERSION } = require('../lib/packing-items.js');
 
 /* The icon vocabulary an AI-added item may choose from. NOT every
@@ -27,7 +27,6 @@ const ICON_KEYS = new Set(require('../lib/icon-asset-keys.json'));
    translate it for display ("For Lisbon"), and it must never collide with a
    catalogue category or with ALWAYS_SUGGEST_CATS. */
 const AI_CATEGORY = AI_HINT_CATEGORY;
-const MAYBE_CATEGORY = AI_MAYBE_CATEGORY;
 
 /* Deliberately small. An added item is one the 315-item catalogue can't
    contain — a socket type, a dress code, a cash custom — and there are
@@ -87,7 +86,11 @@ function validateHints(raw, suggestedKeys) {
     /* ── Item buckets: required extras, then optional "just in case" ── */
     const seen = new Set();
     validateItems(raw && raw.added, out.added, MAX_ADDED, AI_CATEGORY, 'added', seen, dropped);
-    validateItems(raw && raw.maybe, out.maybe, MAX_MAYBE, MAYBE_CATEGORY, 'maybe', seen, dropped);
+    /* Same key namespace as `added`: both render in one "Just in case"
+       section, so a separate __maybe__ category would only mean two
+       headers saying the same thing. The buckets stay separate on the
+       wire because the prompt asks for them separately. */
+    validateItems(raw && raw.maybe, out.maybe, MAX_MAYBE, AI_CATEGORY, 'maybe', seen, dropped);
 
     return { ...out, dropped };
 }
@@ -131,6 +134,6 @@ function validateItems(rawList, out, max, category, label, seen, dropped) {
 }
 
 module.exports = {
-    validateHints, strip, AI_CATEGORY, MAYBE_CATEGORY,
+    validateHints, strip, AI_CATEGORY,
     MAX_ADDED, MAX_MAYBE, MAX_WHY_LEN, MAX_NAME_LEN, MAX_QTY, MAX_QTY_HINTS,
 };

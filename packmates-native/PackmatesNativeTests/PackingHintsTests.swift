@@ -109,14 +109,11 @@ struct AIHintCategoryTests {
         // ItemDatabase must have no entry for it — it's a display bucket, not
         // a catalogue category, and anything iterating the real DB must skip it.
         #expect(!ItemDatabase.all.contains { $0.0 == .aiSuggested })
-        #expect(!ItemDatabase.all.contains { $0.0 == .aiMaybe })
-        #expect(PackingCategory.aiMaybe.rawValue == "__maybe__")
     }
 
     @Test("never offered as a category the user can file a custom item under")
     func notUserSelectable() {
         #expect(!PackingCategory.userSelectable.contains(.aiSuggested))
-        #expect(!PackingCategory.userSelectable.contains(.aiMaybe))
-        #expect(PackingCategory.userSelectable.count == PackingCategory.allCases.count - 2)
+        #expect(PackingCategory.userSelectable.count == PackingCategory.allCases.count - 1)
     }
 }

@@ -279,10 +279,10 @@ final class PackingListViewModel {
                 )
             }
         }
-        appendAIItems(aiHints?.added ?? [], into: .aiSuggested)
-        // "Just in case" last, after every required category — it's the
-        // optional shelf and must never sit above something you need.
-        appendAIItems(aiHints?.maybe ?? [], into: .aiMaybe)
+        /* One section, last, after every required category: everything the
+           model proposed is "just in case" as far as the user is concerned,
+           and two AI headers in a row only read as clutter. */
+        appendAIItems((aiHints?.added ?? []) + (aiHints?.maybe ?? []), into: .aiSuggested)
 
         itemsByCategory = order.map { ($0, grouped[$0] ?? []) }
         let allKeys = keys + aiKeys

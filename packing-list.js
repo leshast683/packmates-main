@@ -374,9 +374,7 @@ function buildItemRow(cat, name, isCustom) {
     // An AI-added item has no ITEM_DB entry, so its quantity and icon come
     // from the stored hint rather than the catalogue.
     const aiAdded = cat === AI_HINT_CATEGORY
-        ? hintAddedItems(aiHints).find(a => a.name === name)
-        : cat === AI_MAYBE_CATEGORY
-        ? maybeItemsFor(profile, aiHints, dismissed).find(a => a.name === name)
+        ? [...hintAddedItems(aiHints), ...hintMaybeItems(aiHints)].find(a => a.name === name)
         : null;
     /* Math.max(1, ...) because a quantity of 0 is meaningless on a packing
        list and must never render. Neither +/- button can produce one (both
@@ -592,13 +590,16 @@ function renderList() {
         visible.forEach(a => section.appendChild(buildItemRow(cat, a.name, false)));
         body.appendChild(section);
     };
-    aiSection(AI_HINT_CATEGORY, hintAddedItems(aiHints),
-        tr('pack.ai.sectionTitle', { destination: tripData.destination || '' }), tr('pack.ai.label'));
+    /* One section, last, after every required category: everything the
+       model proposed is "just in case" as far as the user is concerned,
+       and two AI headers in a row only read as clutter. */
+    aiSection(AI_HINT_CATEGORY,
+        [...hintAddedItems(aiHints), ...hintMaybeItems(aiHints)],
+        tr('pack.ai.maybeTitle'), tr('pack.ai.label'));
     /* "Just in case" last, after every required category — it's the
        optional shelf, so it must never sit above something you actually
        need to pack. */
-    aiSection(AI_MAYBE_CATEGORY, hintMaybeItems(aiHints),
-        tr('pack.ai.maybeTitle'), tr('pack.ai.maybeLabel'));
+
 
     // Custom-added items
     Object.entries(customItems).forEach(([cat, names]) => {
