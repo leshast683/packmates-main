@@ -102,7 +102,12 @@ final class PackingListViewModel {
             isFinished = state.finished
             let profile = await profileRow
             userGender = profile?.gender ?? ""
-            listGender = userGender
+            // Trust the last known membership for this trip so a returning
+            // member renders the same union the other member sees, instead
+            // of a solo list that only corrects itself once the async
+            // membership fetch below lands (that gap is what made two
+            // people see different item counts for the same list).
+            listGender = Self.cachedIsShared(tripId: trip.id) ? PackingListEngine.sharedListGender : userGender
 
             let liveWeather = await weatherService.liveFlags(for: trip)
             rebuildList(liveWeather: liveWeather)
@@ -129,9 +134,29 @@ final class PackingListViewModel {
     private func upgradeToSharedListGenderIfNeeded(myUserId: UUID) async {
         guard let members = try? await tripRepository.fetchTripMembers(tripId: trip.id) else { return }
         let otherMembers = members.filter { $0.userId != myUserId }
-        guard !otherMembers.isEmpty, listGender != PackingListEngine.sharedListGender else { return }
-        listGender = PackingListEngine.sharedListGender
+        let isShared = !otherMembers.isEmpty
+        Self.cacheIsShared(isShared, tripId: trip.id)
+        let resolved: Gender = isShared ? PackingListEngine.sharedListGender : userGender
+        guard listGender != resolved else { return }
+        listGender = resolved
         rebuildList(liveWeather: nil)
+    }
+
+    /// Last known `trip_members` answer per trip. There is no synchronous
+    /// way to know membership before the very first fetch for a given trip,
+    /// so this makes every load after that one deterministic.
+    private static func sharedKey(_ tripId: String) -> String { "pm_trip_shared_\(tripId)" }
+
+    private static func cachedIsShared(tripId: String) -> Bool {
+        UserDefaults.standard.bool(forKey: sharedKey(tripId))
+    }
+
+    private static func cacheIsShared(_ value: Bool, tripId: String) {
+        if value {
+            UserDefaults.standard.set(true, forKey: sharedKey(tripId))
+        } else {
+            UserDefaults.standard.removeObject(forKey: sharedKey(tripId))
+        }
     }
 
     func stopCollaboration() {
