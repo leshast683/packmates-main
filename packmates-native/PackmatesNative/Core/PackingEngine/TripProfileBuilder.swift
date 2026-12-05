@@ -137,6 +137,13 @@ enum TripProfileBuilder {
         let dining = sel.contains("Dining")
         let cruise = sel.contains("Cruise")
 
+        // Snow implies cold; cold does NOT imply snow. Stating the one true
+        // direction here means Cold Weather items can each just test `cold`
+        // instead of repeating `|| p.snowy`, and no item has to guess at the
+        // forecast. The reverse implication is exactly the bug that put snow
+        // boots and hand warmers on a 45-63°F rain-only Lisbon trip.
+        if snowy { cold = true }
+
         // Activities can modify the weather profile.
         if beach { hot = true }
         // Snow Sports is an activity, not a forecast: it implies cold-weather

@@ -10,20 +10,26 @@ import Foundation
 /// Uses a disposable, clearly-labeled dev test account created for this
 /// purpose. Harmless to leave in the real Supabase project; delete it from
 /// Supabase Auth whenever it's no longer needed.
-@Suite("Supabase connectivity (live)")
+/// Set via the PM_NATIVE_TEST_PASSWORD env var when invoking xcodebuild
+/// (the TEST_RUNNER_ prefix forwards it to the test process). Keeps the
+/// disposable dev account's password out of git history entirely.
+///
+/// nil when unset, which disables the live suite below. It used to be a
+/// `fatalError` instead — that killed the whole test *process*, so running
+/// any unrelated test without these credentials produced a macOS crash
+/// report rather than a skipped suite.
+private let pmLiveTestPassword: String? = {
+    let pw = ProcessInfo.processInfo.environment["PM_NATIVE_TEST_PASSWORD"]
+    return (pw?.isEmpty == false) ? pw : nil
+}()
+
+@Suite("Supabase connectivity (live)", .enabled(if: pmLiveTestPassword != nil,
+       "Set PM_NATIVE_TEST_PASSWORD (via TEST_RUNNER_PM_NATIVE_TEST_PASSWORD) to run live Supabase tests."))
 struct SupabaseConnectivityTests {
     static let testEmail = "native-dev-test@packmatesai.com"
 
-    /// Never hardcode this — set via the PM_NATIVE_TEST_PASSWORD env var
-    /// when invoking xcodebuild (TEST_RUNNER_ prefix forwards it to the
-    /// test process). Keeps the disposable dev account's password out of
-    /// git history entirely.
-    static var testPassword: String {
-        guard let pw = ProcessInfo.processInfo.environment["PM_NATIVE_TEST_PASSWORD"], !pw.isEmpty else {
-            fatalError("Set PM_NATIVE_TEST_PASSWORD (via TEST_RUNNER_PM_NATIVE_TEST_PASSWORD) to run live Supabase tests.")
-        }
-        return pw
-    }
+    /// Only read from inside this suite, which doesn't run without it.
+    static var testPassword: String { pmLiveTestPassword ?? "" }
 
     @Test("sign up or sign in, then select own profile row")
     func authenticatedProfileRoundTrip() async throws {

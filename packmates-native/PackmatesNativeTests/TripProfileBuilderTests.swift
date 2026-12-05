@@ -53,13 +53,16 @@ struct TripProfileBuilderTests {
         #expect(p2.rainy == true)
     }
 
-    @Test("ski destination seeds cold/snowy/ski directly, no month needed")
+    @Test("ski destination seeds cold/ski directly, but never fabricates snow")
     func skiDestination() {
         let input = TripProfileInput(destination: "Aspen", fromDate: nil, destinationCountry: "United States", activityCategories: [], id: nil)
         let p = TripProfileBuilder.build(input)
         #expect(p.ski == true)
         #expect(p.cold == true)
-        #expect(p.snowy == true)
+        // `snowy` is reserved for real snow in the forecast. A ski destination
+        // implies cold-weather gear, not a snow forecast — otherwise a
+        // ski-themed trip gets Snowy Weather items with no snow anywhere.
+        #expect(p.snowy == false)
     }
 
     @Test("Beach activity chip escalates hot even for a non-beach destination")
@@ -70,13 +73,26 @@ struct TripProfileBuilderTests {
         #expect(p.hot == true) // the Beach activity chip forces hot regardless of destination/month
     }
 
-    @Test("Snow Sports activity chip sets ski, cold, and snowy")
+    @Test("Snow Sports activity chip sets ski and cold, but not snowy")
     func snowSportsActivityEscalates() {
         let input = TripProfileInput(destination: "Generic Town", fromDate: "2026-07-10", destinationCountry: "United States", activityCategories: ["Snow Sports"], id: nil)
         let p = TripProfileBuilder.build(input)
         #expect(p.ski == true)
         #expect(p.cold == true)
+        #expect(p.snowy == false)
+    }
+
+    @Test("snow in the forecast implies cold, but cold never implies snow")
+    func snowImpliesCold() {
+        let snowing = TripProfileInput(destination: "Oslo", fromDate: "2027-01-10", destinationCountry: "Norway", activityCategories: [], id: nil, weatherTags: ["snow"])
+        let p = TripProfileBuilder.build(snowing)
         #expect(p.snowy == true)
+        #expect(p.cold == true)   // Cold Weather items test `cold` alone and still fire here.
+
+        let justCold = TripProfileInput(destination: "Lisbon", fromDate: "2026-12-10", destinationCountry: "Portugal", activityCategories: [], id: nil, weatherTags: ["cold", "rain"])
+        let q = TripProfileBuilder.build(justCold)
+        #expect(q.cold == true)
+        #expect(q.snowy == false) // no snow boots / hand warmers on a rain-only trip.
     }
 
     @Test("US destinationCountry means not international")
