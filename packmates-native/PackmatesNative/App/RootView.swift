@@ -1,18 +1,84 @@
 import SwiftUI
+import UIKit
 
 struct RootView: View {
     @Environment(AppState.self) private var appState
     @State private var tabRouter = TabRouter()
+    @State private var language = LanguageManager.shared
+    @State private var showLangSwitchSplash = false
+    @State private var langSwitchCode: String?
 
     var body: some View {
-        switch appState.route {
-        case .loading:
-            SplashView()
-        case .loggedOut:
-            WelcomeView()
-        case .loggedIn:
+        // Base layer behind every branch below, so the very first frame of
+        // a fresh NavigationStack/TabView (before ITS OWN background
+        // modifier has actually painted) never shows the system's default
+        // white for even one frame during a route transition.
+        ZStack {
+            Brand.bg.ignoresSafeArea()
+
+            switch appState.route {
+            case .loading:
+                SplashView()
+            case .loggedOut:
+                WelcomeView()
+            case .loggedIn:
+                LoggedInGate()
+                    .environment(tabRouter)
+            }
+
+            if showLangSwitchSplash, let code = langSwitchCode {
+                LanguageSwitchSplash(code: code)
+                    .transition(.opacity)
+            }
+        }
+        .onChange(of: language.switchAnimationLanguage) { _, newValue in
+            guard let code = newValue else { return }
+            langSwitchCode = code
+            withAnimation(.easeOut(duration: 0.4)) { showLangSwitchSplash = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                withAnimation(.easeOut(duration: 0.4)) { showLangSwitchSplash = false }
+                language.switchAnimationLanguage = nil
+            }
+        }
+    }
+}
+
+/// Port of lib/i18n.js's showLangSwitchSplash() - a full-screen white
+/// overlay with the selected language's badge image, scaling/fading in,
+/// holding briefly, then fading out.
+private struct LanguageSwitchSplash: View {
+    let code: String
+
+    var body: some View {
+        ZStack {
+            Color.white.ignoresSafeArea()
+            if let uiImage = SplashView.bundledImage("lang_\(code)") {
+                Image(uiImage: uiImage)
+                    .resizable().scaledToFit()
+                    .frame(width: 220, height: 220)
+            }
+        }
+    }
+}
+
+/// Gates the first screen a signed-in person sees on AppState.justSignedUp
+/// - matches web's signup.html, which redirects straight to
+/// welcomeTour.html right after registration, rather than checking
+/// profile.tourSeen on every future login. Only ever true for the signup
+/// that just happened in THIS app session, so a returning user (even one
+/// whose tourSeen happens to be false) never sees the tour again.
+private struct LoggedInGate: View {
+    @Environment(AppState.self) private var appState
+    @Environment(TabRouter.self) private var tabRouter
+
+    var body: some View {
+        if appState.justSignedUp {
+            WelcomeTourView(
+                onCreateTrip: { appState.justSignedUp = false; tabRouter.selected = .newTrip },
+                onExplore: { appState.justSignedUp = false; tabRouter.selected = .home }
+            )
+        } else {
             MainTabView()
-                .environment(tabRouter)
         }
     }
 }
@@ -27,13 +93,43 @@ struct RootView: View {
 /// bare system ProgressView on a plain background.
 private struct SplashView: View {
     var body: some View {
-        Brand.navyDeep.ignoresSafeArea()
-            .overlay {
+        GeometryReader { geo in
+            ZStack {
+                if let uiImage = Self.bundledImage("splash_bg") {
+                    Image(uiImage: uiImage)
+                        .resizable().scaledToFill()
+                        .frame(width: geo.size.width, height: geo.size.height)
+                        .clipped()
+                } else {
+                    Brand.navyDeep
+                }
+
+                // Sits just under the "Loading" text baked into splash_bg.jpg
+                // (both the app icon and that word are part of the image
+                // itself, not drawn separately here) - this fraction matches
+                // where that text falls in the source art.
                 ProgressView()
                     .progressViewStyle(.circular)
                     .tint(Brand.green)
-                    .scaleEffect(1.6)
+                    .position(x: geo.size.width / 2, y: geo.size.height * 0.465)
             }
+        }
+        .ignoresSafeArea()
+        .background(Brand.navyDeep)
+    }
+
+    fileprivate static var imageCache: [String: UIImage] = [:]
+
+    fileprivate static func bundledImage(_ name: String) -> UIImage? {
+        if let cached = imageCache[name] { return cached }
+        for ext in ["png", "jpg"] {
+            if let url = Bundle.main.url(forResource: name, withExtension: ext),
+               let data = try? Data(contentsOf: url), let image = UIImage(data: data) {
+                imageCache[name] = image
+                return image
+            }
+        }
+        return nil
     }
 }
 
@@ -118,33 +214,58 @@ private struct NoTripPackingEmptyState: View {
     let onCreateTrip: () -> Void
 
     var body: some View {
-        VStack(spacing: 16) {
-            Image("LaunchIcon")
-                .resizable().scaledToFill()
-                .frame(width: 64, height: 64)
-                .clipShape(RoundedRectangle(cornerRadius: 16))
-                .shadow(radius: 8)
-            VStack(spacing: 6) {
-                Text("No Trip Yet")
-                    .font(.blauerNue(.heavy, size: 20))
-                    .foregroundStyle(.white)
-                Text("Create a trip to get your weather-aware packing list.")
-                    .font(.montserrat(size: 12))
-                    .foregroundStyle(.white.opacity(0.55))
-                    .multilineTextAlignment(.center)
+        ZStack {
+            if let uiImage = Self.bundledImage("packing_empty_bg") {
+                Image(uiImage: uiImage)
+                    .resizable().scaledToFill()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .clipped()
+                    .ignoresSafeArea()
+            } else {
+                Brand.navyDeep.ignoresSafeArea()
             }
-            Button(action: onCreateTrip) {
-                Text("Create a Trip")
-                    .font(.montserrat(.bold, size: 13))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 22).padding(.vertical, 11)
-                    .background(Brand.green, in: RoundedRectangle(cornerRadius: 10))
+
+            VStack(spacing: 16) {
+                Image("LaunchIcon")
+                    .resizable().scaledToFill()
+                    .frame(width: 64, height: 64)
+                    .clipShape(RoundedRectangle(cornerRadius: 16))
+                    .shadow(radius: 8)
+                VStack(spacing: 6) {
+                    Text("No Trip Yet")
+                        .font(.blauerNue(.heavy, size: 20))
+                        .foregroundStyle(.white)
+                    Text("Create a trip to get your weather-aware packing list.")
+                        .font(.montserrat(size: 12))
+                        .foregroundStyle(.white.opacity(0.75))
+                        .multilineTextAlignment(.center)
+                }
+                Button(action: onCreateTrip) {
+                    Text("Create a Trip")
+                        .font(.montserrat(.bold, size: 13))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 22).padding(.vertical, 11)
+                        .background(Brand.green, in: RoundedRectangle(cornerRadius: 10))
+                }
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding(32)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(32)
-        .background(Brand.navyDeep)
+    }
+
+    private static var imageCache: [String: UIImage] = [:]
+
+    private static func bundledImage(_ name: String) -> UIImage? {
+        if let cached = imageCache[name] { return cached }
+        for ext in ["png", "jpg"] {
+            if let url = Bundle.main.url(forResource: name, withExtension: ext),
+               let data = try? Data(contentsOf: url), let image = UIImage(data: data) {
+                imageCache[name] = image
+                return image
+            }
+        }
+        return nil
     }
 }
 

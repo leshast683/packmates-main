@@ -40,6 +40,7 @@ struct LoginView: View {
     @State private var viewModel = LoginViewModel()
     @FocusState private var focusedField: Field?
     @State private var showPassword = false
+    @State private var language = LanguageManager.shared
 
     private enum Field { case email, password }
 
@@ -48,21 +49,21 @@ struct LoginView: View {
             VStack(spacing: 0) {
                 AuthLogo()
 
-                Text("Welcome Back").font(.blauerNue(.bold, size: 24)).foregroundStyle(.white)
-                Text("Sign in to continue your adventure")
+                Text(language.tr("login.welcomeBack")).font(.blauerNue(.bold, size: 24)).foregroundStyle(.white)
+                Text(language.tr("login.subtitle"))
                     .font(.montserrat(size: 12)).foregroundStyle(.white.opacity(0.4))
                     .padding(.bottom, 22)
 
                 if viewModel.showEmailNotConfirmed {
-                    AuthMessage(text: "Please confirm your email before logging in — check your inbox for the confirmation link.")
+                    AuthMessage(text: language.tr("login.confirmEmailFirst"))
                         .padding(.bottom, 14)
                 } else if let message = viewModel.errorMessage {
                     AuthMessage(text: message).padding(.bottom, 14)
                 }
 
                 VStack(alignment: .leading, spacing: 6) {
-                    AuthFieldLabel(text: "Email")
-                    TextField("you@example.com", text: $viewModel.email)
+                    AuthFieldLabel(text: language.tr("login.email"))
+                    TextField(language.tr("login.emailPlaceholder"), text: $viewModel.email)
                         .authFieldStyle()
                         .textContentType(.emailAddress)
                         .keyboardType(.emailAddress)
@@ -75,20 +76,20 @@ struct LoginView: View {
                 .padding(.bottom, 14)
 
                 VStack(alignment: .leading, spacing: 6) {
-                    AuthFieldLabel(text: "Password")
+                    AuthFieldLabel(text: language.tr("login.password"))
                     HStack {
                         Group {
                             if showPassword {
-                                TextField("Enter your password", text: $viewModel.password)
+                                TextField(language.tr("login.passwordPlaceholder"), text: $viewModel.password)
                             } else {
-                                SecureField("Enter your password", text: $viewModel.password)
+                                SecureField(language.tr("login.passwordPlaceholder"), text: $viewModel.password)
                             }
                         }
                         .textContentType(.password)
                         .focused($focusedField, equals: .password)
                         .submitLabel(.go)
                         .onSubmit { Task { await viewModel.submit() } }
-                        Button(showPassword ? "Hide" : "Show") { showPassword.toggle() }
+                        Button(showPassword ? language.tr("login.hide") : language.tr("login.show")) { showPassword.toggle() }
                             .font(.montserrat(.semibold, size: 11)).foregroundStyle(.white.opacity(0.4))
                             .buttonStyle(.plain)
                     }
@@ -98,7 +99,7 @@ struct LoginView: View {
 
                 HStack {
                     Spacer()
-                    NavigationLink("Forgot password?") {
+                    NavigationLink(language.tr("login.forgotPassword")) {
                         ResetPasswordView()
                     }
                     .font(.montserrat(.bold, size: 11.5)).foregroundStyle(Brand.green)
@@ -106,7 +107,7 @@ struct LoginView: View {
                 .padding(.bottom, 20)
 
                 AuthSubmitButton(
-                    title: "Sign In", isLoading: viewModel.isLoading,
+                    title: language.tr("login.signIn"), isLoading: viewModel.isLoading,
                     isDisabled: viewModel.email.isEmpty || viewModel.password.isEmpty
                 ) {
                     Task { await viewModel.submit() }
@@ -114,8 +115,8 @@ struct LoginView: View {
                 .padding(.bottom, 20)
 
                 HStack(spacing: 4) {
-                    Text("Don't have an account?").font(.montserrat(size: 12)).foregroundStyle(.white.opacity(0.4))
-                    NavigationLink("Sign up") { SignupView() }
+                    Text(language.tr("login.noAccount")).font(.montserrat(size: 12)).foregroundStyle(.white.opacity(0.4))
+                    NavigationLink(language.tr("login.signUp")) { SignupView() }
                         .font(.montserrat(.bold, size: 12)).foregroundStyle(Brand.green)
                 }
             }

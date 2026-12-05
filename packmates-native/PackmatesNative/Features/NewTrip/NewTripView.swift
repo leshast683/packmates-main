@@ -21,6 +21,7 @@ struct NewTripView: View {
     @FocusState private var destinationFocused: Bool
     @FocusState private var airlineFocused: Bool
     @State private var editingDateField: EditingDateField?
+    @State private var language = LanguageManager.shared
     let onTripCreated: () -> Void
 
     var body: some View {
@@ -88,8 +89,8 @@ struct NewTripView: View {
 
     private var header: some View {
         VStack(alignment: .center, spacing: 3) {
-            Text("Plan a New Trip").font(.blauerNue(.heavy, size: 20)).foregroundStyle(Brand.textPrimary)
-            Text("Fill in the details and get a smart packing list")
+            Text(language.tr("newTrip.title")).font(.blauerNue(.heavy, size: 20)).foregroundStyle(Brand.textPrimary)
+            Text(language.tr("newTrip.subtitle"))
                 .font(.montserrat(size: 12)).foregroundStyle(Brand.textTertiary)
                 .multilineTextAlignment(.center)
         }
@@ -100,9 +101,9 @@ struct NewTripView: View {
 
     private var tripNameSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            label("Trip Name", suffix: "(optional)")
+            label(language.tr("newTrip.tripName"), suffix: language.tr("newTrip.optional"))
             fieldRow(icon: "briefcase") {
-                TextField("e.g. Sarah's Bachelorette Trip", text: $viewModel.tripName)
+                TextField(language.tr("newTrip.tripNamePlaceholder"), text: $viewModel.tripName)
                     .font(.montserrat(size: 14))
             }
         }
@@ -112,9 +113,9 @@ struct NewTripView: View {
 
     private var destinationSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            label("Destination")
+            label(language.tr("newTrip.destination"))
             fieldRow(icon: "mappin.and.ellipse") {
-                TextField("Where are you going?", text: $viewModel.destination)
+                TextField(language.tr("newTrip.destinationPlaceholder"), text: $viewModel.destination)
                     .font(.montserrat(size: 14))
                     .focused($destinationFocused)
                     .onChange(of: viewModel.destination) { viewModel.destinationChanged() }
@@ -158,9 +159,9 @@ struct NewTripView: View {
 
     private var travelModeSection: some View {
         HStack(spacing: 10) {
-            modeButton(.flying, title: "Flying", iconName: "mode-flying")
-            modeButton(.car, title: "By Car", iconName: "mode-car")
-            modeButton(.train, title: "By Train", iconName: "mode-train")
+            modeButton(.flying, title: language.tr("newTrip.flying"), iconName: "mode-flying")
+            modeButton(.car, title: language.tr("newTrip.byCar"), iconName: "mode-car")
+            modeButton(.train, title: language.tr("newTrip.byTrain"), iconName: "mode-train")
         }
     }
 
@@ -194,9 +195,9 @@ struct NewTripView: View {
 
     private var airlineSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            label("Airline")
+            label(language.tr("newTrip.airline"))
             fieldRow(icon: "airplane") {
-                TextField("Search airline…", text: $viewModel.airlineQuery)
+                TextField(language.tr("newTrip.airlineSearchPlaceholder"), text: $viewModel.airlineQuery)
                     .font(.montserrat(size: 14))
                     .focused($airlineFocused)
                     .onChange(of: viewModel.airlineQuery) {
@@ -216,8 +217,8 @@ struct NewTripView: View {
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(airline.name).font(.montserrat(.medium, size: 13.5)).foregroundStyle(Brand.textPrimary)
                                     HStack(spacing: 5) {
-                                        rulePill("Carry-on \(airline.carry.dims)")
-                                        rulePill("Checked \(airline.checked.weight)")
+                                        rulePill("\(language.tr("newTrip.carryOn")) \(airline.carry.dims)")
+                                        rulePill("\(language.tr("newTrip.checked")) \(airline.checked.weight)")
                                         rulePill(airline.checked.fee)
                                     }
                                 }
@@ -285,8 +286,8 @@ struct NewTripView: View {
 
     private var datesSection: some View {
         HStack(spacing: 12) {
-            dateField(title: "Departure", date: $viewModel.fromDate, field: .from)
-            dateField(title: "Return", date: $viewModel.toDate, field: .to)
+            dateField(title: language.tr("newTrip.departure"), date: $viewModel.fromDate, field: .from)
+            dateField(title: language.tr("newTrip.return"), date: $viewModel.toDate, field: .to)
         }
         .onChange(of: viewModel.fromDate) { viewModel.datesChanged() }
         .onChange(of: viewModel.toDate) { viewModel.datesChanged() }
@@ -305,7 +306,7 @@ struct NewTripView: View {
             .datePickerStyle(.graphical)
             .labelsHidden()
             .padding()
-            .navigationTitle(field == .from ? "Departure" : "Return")
+            .navigationTitle(field == .from ? language.tr("newTrip.departure") : language.tr("newTrip.return"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -351,7 +352,7 @@ struct NewTripView: View {
 
     private var travelersSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            label("Travelers")
+            label(language.tr("newTrip.travelers"))
             HStack(spacing: 0) {
                 counterButton("−") { if viewModel.travelers > 1 { viewModel.travelers -= 1 } }
                 Text("\(viewModel.travelers)")
@@ -380,7 +381,7 @@ struct NewTripView: View {
 
     private var activitiesSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            label("Trip Type & Activities")
+            label(language.tr("newTrip.tripTypeActivities"))
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 5), spacing: 6) {
                 ForEach(NewTripViewModel.activityChipCategories, id: \.self) { category in
                     activityChip(category)
@@ -398,7 +399,7 @@ struct NewTripView: View {
                 if let uiImage = Self.bundledImage(Self.activityIconName(category)) {
                     Image(uiImage: uiImage).resizable().scaledToFit().frame(width: 26, height: 26)
                 }
-                Text(Self.activityLabel(category).uppercased())
+                Text(language.tr(Self.activityLabelKey(category)).uppercased())
                     .font(.montserrat(.bold, size: 7.5)).tracking(0.2)
                     .foregroundStyle(isSelected ? Brand.greenDark : Brand.textSecondary)
                     .multilineTextAlignment(.center)
@@ -437,11 +438,24 @@ struct NewTripView: View {
     /// Short display labels differing from the raw category name (matches
     /// newTrip.html's chip text, e.g. "Business Trip" chip just says
     /// "Business").
-    private static func activityLabel(_ category: PackingCategory) -> String {
+    private static func activityLabelKey(_ category: PackingCategory) -> String {
         switch category {
-        case .businessTrip: "Business"
-        case .citySightseeing: "Sightseeing"
-        default: category.rawValue
+        case .beach: "newTrip.activity.beach"
+        case .hiking: "newTrip.activity.hiking"
+        case .camping: "newTrip.activity.camping"
+        case .swimming: "newTrip.activity.swimming"
+        case .snowSports: "newTrip.activity.snowSports"
+        case .gym: "newTrip.activity.gym"
+        case .businessTrip: "newTrip.activity.business"
+        case .nightOut: "newTrip.activity.nightOut"
+        case .baby: "newTrip.activity.baby"
+        case .themePark: "newTrip.activity.themePark"
+        case .festival: "newTrip.activity.festival"
+        case .roadTrip: "newTrip.activity.roadTrip"
+        case .citySightseeing: "newTrip.activity.sightseeing"
+        case .dining: "newTrip.activity.dining"
+        case .cruise: "newTrip.activity.cruise"
+        default: category.translationKey
         }
     }
 
@@ -449,8 +463,8 @@ struct NewTripView: View {
 
     private var notesSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            label("Notes")
-            TextField("Anything else to remember…", text: $viewModel.notes, axis: .vertical)
+            label(language.tr("newTrip.notes"))
+            TextField(language.tr("newTrip.notesPlaceholder"), text: $viewModel.notes, axis: .vertical)
                 .font(.montserrat(size: 13.5))
                 .lineLimit(4...6)
                 .padding(.horizontal, 16).padding(.vertical, 12)
@@ -475,7 +489,7 @@ struct NewTripView: View {
                     ProgressView().tint(.white)
                 } else {
                     Image(systemName: "checkmark").font(.system(size: 12, weight: .bold))
-                    Text("Create Trip").font(.montserrat(.bold, size: 13))
+                    Text(language.tr("newTrip.createTrip")).font(.montserrat(.bold, size: 13))
                 }
             }
             .foregroundStyle(.white)

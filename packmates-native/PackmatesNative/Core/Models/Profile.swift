@@ -64,6 +64,8 @@ struct Profile: Codable, Sendable, Equatable {
     var tempUnit: String?
     var tourSeen = false
     var favoriteActivities: [String] = []
+    /// Server-managed, read-only - never written back via ProfileUpsertRow.
+    var createdAt: String?
 
     enum CodingKeys: String, CodingKey {
         case name, handle, avatar, gender
@@ -74,5 +76,6 @@ struct Profile: Codable, Sendable, Equatable {
         case tempUnit = "temp_unit"
         case tourSeen = "tour_seen"
         case favoriteActivities = "favorite_activities"
+        case createdAt = "created_at"
     }
 }

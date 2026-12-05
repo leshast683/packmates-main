@@ -5,18 +5,20 @@ struct HomeView: View {
     @Environment(TabRouter.self) private var tabRouter
     @State private var viewModel = HomeViewModel()
     @State private var showingNotifications = false
+    @State private var language = LanguageManager.shared
 
     var body: some View {
         NavigationStack {
             Group {
                 if viewModel.isLoading && viewModel.trips.isEmpty {
-                    ProgressView()
+                    homeLoadingState
                 } else {
                     content
                 }
             }
             .background(Brand.bg)
             .toolbar(.hidden, for: .navigationBar)
+            .toolbarBackground(Brand.bg, for: .navigationBar)
             .sheet(isPresented: $showingNotifications) { NotificationsView() }
             .task { await viewModel.load() }
             .refreshable { await viewModel.load() }
@@ -26,6 +28,23 @@ struct HomeView: View {
                 Text(viewModel.errorMessage ?? "")
             }
         }
+    }
+
+    /// Branded loading state for the ~1s window while trips/profile/
+    /// weather are fetched - a bare system ProgressView on Brand.bg
+    /// (eef1f5, very nearly white) read as a jarring blank/white flash
+    /// right after the splash screen's full-bleed photo, even though it
+    /// technically isn't pure white.
+    private var homeLoadingState: some View {
+        VStack(spacing: 14) {
+            Image("LaunchIcon")
+                .resizable().scaledToFit()
+                .frame(width: 56, height: 56)
+                .clipShape(RoundedRectangle(cornerRadius: 14))
+                .shadow(color: .black.opacity(0.12), radius: 8, y: 3)
+            ProgressView().tint(Brand.green)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     /// Each section below gets an explicit, concrete width (geo.size.width
@@ -66,7 +85,7 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .center) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(viewModel.timeOfDay.greeting)
+                    Text(language.tr(viewModel.timeOfDay.greetingKey))
                         .font(.blauerNue(.heavy, size: 20))
                         .foregroundStyle(Brand.textPrimary)
                     HStack(spacing: 6) {
@@ -167,7 +186,7 @@ struct HomeView: View {
 
     private var popularSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            sectionHeader("Others Also Packed")
+            sectionHeader(language.tr("dash.section.othersPacked"))
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 10) {
                     ForEach(viewModel.popularItems, id: \.name) { item in
@@ -182,7 +201,7 @@ struct HomeView: View {
 
     private var exploreSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            sectionHeader("Explore Destinations")
+            sectionHeader(language.tr("dash.section.explore"))
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 12) {
                     ForEach(viewModel.exploreDestinations) { dest in
@@ -200,7 +219,7 @@ struct HomeView: View {
         Group {
             if !viewModel.trips.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
-                    sectionHeader("Your Trips")
+                    sectionHeader(language.tr("dash.section.yourTrips"))
                     LazyVGrid(columns: [GridItem(.flexible())], spacing: 14) {
                         ForEach(viewModel.sortedTrips) { owned in
                             NavigationLink {
@@ -210,17 +229,11 @@ struct HomeView: View {
                                     owned: owned,
                                     isActive: owned.id == viewModel.currentTrip?.id,
                                     isPast: viewModel.isPast(owned.trip),
-                                    daysLabel: daysLabel(for: owned.trip)
+                                    daysLabel: daysLabel(for: owned.trip),
+                                    onDelete: { Task { await viewModel.deleteOrLeaveTrip(owned) } }
                                 )
                             }
                             .buttonStyle(.plain)
-                            .swipeActions {
-                                Button(role: .destructive) {
-                                    Task { await viewModel.deleteOrLeaveTrip(owned) }
-                                } label: {
-                                    Label("Remove", systemImage: "trash")
-                                }
-                            }
                         }
                     }
                 }
@@ -229,11 +242,11 @@ struct HomeView: View {
     }
 
     private func daysLabel(for trip: Trip) -> String {
-        if viewModel.isPast(trip) { return "past trip" }
+        if viewModel.isPast(trip) { return language.tr("dash.tripCard.pastTripDays") }
         guard let days = viewModel.daysAway(trip) else { return "" }
-        if days > 0 { return "\(days) day\(days == 1 ? "" : "s") away" }
-        if days == 0 { return "today!" }
-        return "underway"
+        if days > 0 { return language.tr("dash.tripCard.daysAway", ["days": "\(days)"]) }
+        if days == 0 { return language.tr("dash.tripCard.today") }
+        return language.tr("dash.tripCard.underway")
     }
 
     private func sectionHeader(_ title: String) -> some View {

@@ -18,12 +18,28 @@ final class AppState {
     private(set) var route: Route = .loading
     let authService = AuthService()
 
+    /// Set by SignupView right after a successful registration - the
+    /// ONLY signal that gates the Welcome Tour (RootView's LoggedInGate),
+    /// matching web's signup.html, which redirects straight to
+    /// welcomeTour.html after signup rather than checking profile.tourSeen
+    /// on every future login. A returning user whose tourSeen happens to
+    /// be false (e.g. an account created before this flag existed) must
+    /// never see the tour just from logging in again.
+    var justSignedUp = false
+
     /// Set before calling `authService.logout()` so the SIGNED_OUT
     /// auth-state event that follows is recognized as expected rather than
     /// treated as an unexpected session expiry.
     private var intentionalSignOut = false
 
     private var authStateTask: Task<Void, Never>?
+
+    /// Splash screen stays up at least this long from app launch, even if
+    /// the session check resolves instantly - purely a branding pacing
+    /// choice (the user asked for it explicitly), not something the app
+    /// actually needs to finish loading.
+    private let launchTime = Date()
+    private let minimumSplashDuration: TimeInterval = 3
 
     func start() {
         authStateTask = Task {
@@ -45,6 +61,12 @@ final class AppState {
     private func handleAuthStateChange(event: AuthChangeEvent, session: Session?) async {
         switch event {
         case .initialSession:
+            // Nothing else runs during the splash hold - a system
+            // permission dialog (push notifications) firing mid-splash
+            // would be exactly the kind of "other thing popping up" this
+            // delay exists to avoid, so language/push setup only starts
+            // once the real app is already on screen.
+            await waitForMinimumSplashDuration()
             route = session != nil ? .loggedIn : .loggedOut
             if let userId = session?.user.id {
                 await loadLanguage(userId: userId)
@@ -62,8 +84,22 @@ final class AppState {
         }
     }
 
+    private func waitForMinimumSplashDuration() async {
+        let remaining = minimumSplashDuration - Date().timeIntervalSince(launchTime)
+        guard remaining > 0 else { return }
+        try? await Task.sleep(nanoseconds: UInt64(remaining * 1_000_000_000))
+    }
+
+    /// Pulls the account's synced display preferences (language + °F/°C)
+    /// in one profile fetch — both are stored per-profile so they follow
+    /// the user across devices, not per-device settings.
     private func loadLanguage(userId: UUID) async {
-        guard let language = try? await ProfileRepository().fetch(userId: userId).language, !language.isEmpty else { return }
-        LanguageManager.shared.currentLanguage = language
+        guard let profile = try? await ProfileRepository().fetch(userId: userId) else { return }
+        if let language = profile.language, !language.isEmpty {
+            LanguageManager.shared.currentLanguage = language
+        }
+        if let tempUnit = profile.tempUnit, !tempUnit.isEmpty {
+            TempUnitManager.shared.selectUnit(tempUnit)
+        }
     }
 }

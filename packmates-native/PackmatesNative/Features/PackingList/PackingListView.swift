@@ -13,14 +13,15 @@ struct PackingListView: View {
     @State private var filter: Filter = .all
     @State private var showingAddItem = false
     @State private var showingShare = false
+    @State private var language = LanguageManager.shared
 
     enum Filter: String, CaseIterable {
         case all, notPacked, packed
-        var title: String {
+        var titleKey: String {
             switch self {
-            case .all: "All"
-            case .notPacked: "To Pack"
-            case .packed: "Packed ✓"
+            case .all: "pack.filter.all"
+            case .notPacked: "pack.filter.toPack"
+            case .packed: "pack.filter.packed"
             }
         }
     }
@@ -109,13 +110,13 @@ struct PackingListView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
-                Text("\(viewModel.trip.destination) – Packing List")
+                Text(language.tr("pack.pageTitle", ["destination": viewModel.trip.destination]))
                     .font(.blauerNue(.heavy, size: 19)).foregroundStyle(Brand.textPrimary)
                     .lineLimit(1).minimumScaleFactor(0.75)
                 Button { showingShare = true } label: {
                     HStack(spacing: 5) {
                         Image(systemName: "person.2.fill").font(.system(size: 9))
-                        Text("Share").font(.montserrat(.bold, size: 11))
+                        Text(language.tr("pack.share")).font(.montserrat(.bold, size: 11))
                     }
                     .foregroundStyle(.white)
                     .padding(.horizontal, 11).padding(.vertical, 6)
@@ -133,7 +134,7 @@ struct PackingListView: View {
                 Button { dismiss() } label: {
                     HStack(spacing: 6) {
                         Image(systemName: "chevron.left").font(.system(size: 10, weight: .bold))
-                        Text("Back to Trip").font(.montserrat(.bold, size: 12))
+                        Text(language.tr("pack.backToTrip")).font(.montserrat(.bold, size: 12))
                     }
                     .foregroundStyle(Brand.textSecondary)
                     .padding(.horizontal, 14).padding(.vertical, 9)
@@ -149,7 +150,7 @@ struct PackingListView: View {
                 } label: {
                     HStack(spacing: 6) {
                         Image(systemName: "plus").font(.system(size: 11, weight: .bold))
-                        Text("Add Item").font(.montserrat(.bold, size: 12))
+                        Text(language.tr("pack.addItem")).font(.montserrat(.bold, size: 12))
                     }
                     .foregroundStyle(.white)
                     .padding(.horizontal, 16).padding(.vertical, 9)
@@ -161,7 +162,7 @@ struct PackingListView: View {
     }
 
     private var headerSubtitle: String {
-        guard viewModel.totalCount > 0 else { return "Loading…" }
+        guard viewModel.totalCount > 0 else { return language.tr("pack.loading") }
         let pct = Int((Double(viewModel.packedCount) / Double(viewModel.totalCount) * 100).rounded())
         return "\(viewModel.packedCount) of \(viewModel.totalCount) packed · \(pct)%"
     }
@@ -180,8 +181,8 @@ struct PackingListView: View {
 
     private var collabLabel: String {
         let others = viewModel.collab.othersPresent
-        if others.count == 1 { return "\(others[0].name) is also packing" }
-        return "\(others.count) others are also packing"
+        if others.count == 1 { return language.tr("pack.collab.oneHere", ["name": others[0].name]) }
+        return language.tr("pack.collab.manyHere", ["count": "\(others.count)"])
     }
 
     // MARK: Filters + search
@@ -193,7 +194,7 @@ struct PackingListView: View {
                     Button {
                         filter = f
                     } label: {
-                        Text(f.title)
+                        Text(language.tr(f.titleKey))
                             .font(.montserrat(.bold, size: 12))
                             .foregroundStyle(filter == f ? .white : Brand.textTertiary)
                             .padding(.horizontal, 14).padding(.vertical, 7)
@@ -208,7 +209,7 @@ struct PackingListView: View {
 
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass").font(.system(size: 13)).foregroundStyle(Brand.textTertiary)
-                TextField("Search items…", text: $searchText).font(.montserrat(size: 13))
+                TextField(language.tr("pack.searchPlaceholder"), text: $searchText).font(.montserrat(size: 13))
             }
             .padding(.horizontal, 12).padding(.vertical, 10)
             .background(Brand.surface, in: RoundedRectangle(cornerRadius: 10))
@@ -244,7 +245,7 @@ struct PackingListView: View {
 
     private func categoryCard(category: PackingCategory, items: [PackingListViewModel.DisplayItem]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(category.rawValue.uppercased())
+            Text(language.tr(category.translationKey).uppercased())
                 .font(.montserrat(.bold, size: 10.5)).tracking(1.2).foregroundStyle(Brand.textSecondary)
             .padding(.horizontal, 14).padding(.vertical, 11)
             .background(Brand.bg)
@@ -287,14 +288,14 @@ struct PackingListView: View {
             .buttonStyle(.plain)
 
             VStack(alignment: .leading, spacing: 3) {
-                Text(item.name)
+                Text(language.itemName(item.name))
                     .font(.montserrat(.medium, size: 13.5))
                     .foregroundStyle(item.packed ? Brand.textTertiary : Brand.textPrimary)
                     .strikethrough(item.packed)
                     .lineLimit(1)
                 HStack(spacing: 6) {
-                    Text("Qty \(item.qty)").font(.montserrat(size: 10.5)).foregroundStyle(Brand.textTertiary)
-                    Text(item.packed ? "PACKED" : "TO PACK")
+                    Text("\(language.tr("pack.quantity")) \(item.qty)").font(.montserrat(size: 10.5)).foregroundStyle(Brand.textTertiary)
+                    Text((item.packed ? language.tr("pack.status.packed") : language.tr("pack.filter.toPack")).uppercased())
                         .font(.montserrat(.bold, size: 8.5)).tracking(0.3)
                         .foregroundStyle(item.packed ? Brand.greenDark : Color(hex: "b45309"))
                         .padding(.horizontal, 6).padding(.vertical, 1.5)
@@ -331,7 +332,7 @@ struct PackingListView: View {
         .contentShape(Rectangle())
         .swipeActions {
             Button(role: .destructive) { viewModel.dismiss(item) } label: {
-                Label("Remove", systemImage: "trash")
+                Label(language.tr("pack.deleteItem"), systemImage: "trash")
             }
         }
     }
@@ -396,9 +397,9 @@ struct PackingListView: View {
     private var finishBar: some View {
         HStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 1) {
-                Text(viewModel.isFinished ? "Packing finished" : "Ready to finish?")
+                Text(viewModel.isFinished ? language.tr("pack.finish.completeTitle") : language.tr("pack.finish.readyTitle"))
                     .font(.blauerNue(.heavy, size: 13.5)).foregroundStyle(Brand.textPrimary)
-                Text(viewModel.isFinished ? "Tap to reopen and keep editing" : "Lock in your progress — you can edit again anytime")
+                Text(viewModel.isFinished ? "Tap to reopen and keep editing" : language.tr("pack.finish.readySub"))
                     .font(.montserrat(size: 10.5)).foregroundStyle(Brand.textTertiary)
                     .lineLimit(2)
             }
@@ -406,7 +407,7 @@ struct PackingListView: View {
             Button { viewModel.toggleFinished() } label: {
                 HStack(spacing: 6) {
                     Image(systemName: "checkmark").font(.system(size: 12, weight: .bold))
-                    Text(viewModel.isFinished ? "Reopen" : "Finish Packing").font(.montserrat(.bold, size: 12))
+                    Text(viewModel.isFinished ? "Reopen" : language.tr("pack.finish.finishBtn")).font(.montserrat(.bold, size: 12))
                 }
                 .foregroundStyle(viewModel.isFinished ? Brand.textSecondary : .white)
                 .padding(.horizontal, 16).padding(.vertical, 11)
@@ -432,23 +433,23 @@ struct PackingListView: View {
     private var addItemSheet: some View {
         NavigationStack {
             Form {
-                Section("Item") {
-                    TextField("e.g. Sneakers", text: $viewModel.newCustomItemName)
-                    Picker("Category", selection: $viewModel.newCustomItemCategory) {
+                Section(language.tr("pack.itemName")) {
+                    TextField(language.tr("pack.itemNamePlaceholder"), text: $viewModel.newCustomItemName)
+                    Picker(language.tr("pack.category"), selection: $viewModel.newCustomItemCategory) {
                         ForEach(PackingCategory.allCases, id: \.self) { category in
-                            Text(category.rawValue).tag(category)
+                            Text(language.tr(category.translationKey)).tag(category)
                         }
                     }
                 }
             }
-            .navigationTitle("Add Item")
+            .navigationTitle(language.tr("pack.addItem"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { showingAddItem = false }
+                    Button(language.tr("profile.deleteModal.cancel")) { showingAddItem = false }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Add") {
+                    Button(language.tr("pack.addItem")) {
                         viewModel.addCustomItem()
                         showingAddItem = false
                     }
@@ -480,7 +481,7 @@ struct PackingListView: View {
     private var shareSheet: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("SHARE PACKING LIST")
+                Text(language.tr("pack.share.modalTitle").uppercased())
                     .font(.montserrat(.bold, size: 15)).tracking(0.5)
                     .foregroundStyle(Brand.textPrimary)
                 Spacer()
@@ -498,7 +499,7 @@ struct PackingListView: View {
                 .font(.system(size: 28)).foregroundStyle(Brand.green)
                 .padding(.bottom, 14)
 
-            Text("Share this link with your travel companions. Anyone with the link can join and pack together in real time.")
+            Text(language.tr("pack.share.desc"))
                 .font(.montserrat(size: 12.5)).foregroundStyle(Brand.textSecondary)
                 .multilineTextAlignment(.center)
                 .padding(.bottom, 20)
@@ -513,25 +514,25 @@ struct PackingListView: View {
             } label: {
                 HStack(spacing: 7) {
                     Image(systemName: "doc.on.doc").font(.system(size: 13, weight: .semibold))
-                    Text("Copy Link").font(.montserrat(.bold, size: 13))
+                    Text(language.tr("pack.share.copy")).font(.montserrat(.bold, size: 13))
                 }
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity).padding(.vertical, 13)
                 .background(Brand.tealA, in: RoundedRectangle(cornerRadius: 10))
             }
             if showingCopiedToast {
-                Text("Link copied!").font(.montserrat(size: 11.5)).foregroundStyle(Brand.green)
+                Text(language.tr("pack.share.copied")).font(.montserrat(size: 11.5)).foregroundStyle(Brand.green)
                     .padding(.top, 6)
             }
 
-            Text("or")
+            Text(language.tr("pack.share.or"))
                 .font(.montserrat(.semibold, size: 11.5)).foregroundStyle(Brand.textTertiary)
                 .padding(.vertical, 12)
 
             ShareLink(item: URL(string: shareURL) ?? URL(string: "https://packmatesai.com")!) {
                 HStack(spacing: 7) {
                     Image(systemName: "square.and.arrow.up").font(.system(size: 13, weight: .semibold))
-                    Text("Share via…").font(.montserrat(.bold, size: 13))
+                    Text(language.tr("pack.share.via")).font(.montserrat(.bold, size: 13))
                 }
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity).padding(.vertical, 13)
@@ -540,7 +541,7 @@ struct PackingListView: View {
 
             HStack(alignment: .top, spacing: 6) {
                 Image(systemName: "info.circle").font(.system(size: 12)).foregroundStyle(Brand.textTertiary)
-                Text("Changes sync live across all devices using the same link.")
+                Text(language.tr("pack.share.syncInfo"))
                     .font(.montserrat(size: 11)).foregroundStyle(Brand.textTertiary)
             }
             .padding(.top, 18)
@@ -566,26 +567,26 @@ struct PackingListView: View {
     private var adaptedBadges: [Badge] {
         let p = viewModel.profile
         var badges: [Badge] = []
-        if p.hot             { badges.append(Badge(bundledIconName: "weather_warm", label: "Warm")) }
-        if p.cold            { badges.append(Badge(bundledIconName: "weather_cold", label: "Cold")) }
-        if p.snowy           { badges.append(Badge(bundledIconName: "weather_snowy", label: "Snowy")) }
-        if p.rainy           { badges.append(Badge(bundledIconName: "weather_rainy", label: "Rainy")) }
-        if p.windy           { badges.append(Badge(bundledIconName: "weather_windy", label: "Windy")) }
-        if p.beach           { badges.append(Badge(bundledIconName: "activity_beach", label: "Beach")) }
-        if p.ski             { badges.append(Badge(bundledIconName: "activity_snowsports", label: "Snow Sports")) }
-        if p.hiking          { badges.append(Badge(bundledIconName: "activity_hiking", label: "Hiking")) }
-        if p.camping         { badges.append(Badge(bundledIconName: "activity_camping", label: "Camping")) }
-        if p.swimming        { badges.append(Badge(bundledIconName: "activity_swimming", label: "Swimming")) }
-        if p.gym             { badges.append(Badge(bundledIconName: "activity_gym", label: "Gym")) }
-        if p.business        { badges.append(Badge(bundledIconName: "activity_business", label: "Business")) }
-        if p.nightOut        { badges.append(Badge(bundledIconName: "activity_nightout", label: "Night Out")) }
-        if p.baby            { badges.append(Badge(bundledIconName: "activity_baby", label: "Baby")) }
-        if p.themePark       { badges.append(Badge(bundledIconName: "activity_themepark", label: "Theme Park")) }
-        if p.festival        { badges.append(Badge(bundledIconName: "activity_festival", label: "Festival")) }
-        if p.roadTrip        { badges.append(Badge(bundledIconName: "activity_roadtrip", label: "Road Trip")) }
-        if p.citySightseeing { badges.append(Badge(bundledIconName: "activity_sightseeing", label: "Sightseeing")) }
-        if p.dining          { badges.append(Badge(bundledIconName: "activity_dining", label: "Dining")) }
-        if p.cruise          { badges.append(Badge(bundledIconName: "activity_cruise", label: "Cruise")) }
+        if p.hot             { badges.append(Badge(bundledIconName: "weather_warm", label: language.tr("pack.badge.warm"))) }
+        if p.cold            { badges.append(Badge(bundledIconName: "weather_cold", label: language.tr("pack.badge.cold"))) }
+        if p.snowy           { badges.append(Badge(bundledIconName: "weather_snowy", label: language.tr("pack.badge.snowy"))) }
+        if p.rainy           { badges.append(Badge(bundledIconName: "weather_rainy", label: language.tr("pack.badge.rainy"))) }
+        if p.windy           { badges.append(Badge(bundledIconName: "weather_windy", label: language.tr("pack.badge.windy"))) }
+        if p.beach           { badges.append(Badge(bundledIconName: "activity_beach", label: language.tr("pack.badge.beach"))) }
+        if p.ski             { badges.append(Badge(bundledIconName: "activity_snowsports", label: language.tr("pack.badge.ski"))) }
+        if p.hiking          { badges.append(Badge(bundledIconName: "activity_hiking", label: language.tr("pack.badge.hiking"))) }
+        if p.camping         { badges.append(Badge(bundledIconName: "activity_camping", label: language.tr("pack.badge.camping"))) }
+        if p.swimming        { badges.append(Badge(bundledIconName: "activity_swimming", label: language.tr("pack.badge.swimming"))) }
+        if p.gym             { badges.append(Badge(bundledIconName: "activity_gym", label: language.tr("pack.badge.gym"))) }
+        if p.business        { badges.append(Badge(bundledIconName: "activity_business", label: language.tr("pack.badge.business"))) }
+        if p.nightOut        { badges.append(Badge(bundledIconName: "activity_nightout", label: language.tr("pack.badge.nightOut"))) }
+        if p.baby            { badges.append(Badge(bundledIconName: "activity_baby", label: language.tr("pack.badge.baby"))) }
+        if p.themePark       { badges.append(Badge(bundledIconName: "activity_themepark", label: language.tr("pack.badge.themePark"))) }
+        if p.festival        { badges.append(Badge(bundledIconName: "activity_festival", label: language.tr("pack.badge.festival"))) }
+        if p.roadTrip        { badges.append(Badge(bundledIconName: "activity_roadtrip", label: language.tr("pack.badge.roadTrip"))) }
+        if p.citySightseeing { badges.append(Badge(bundledIconName: "activity_sightseeing", label: language.tr("pack.badge.sightseeing"))) }
+        if p.dining          { badges.append(Badge(bundledIconName: "activity_dining", label: language.tr("pack.badge.dining"))) }
+        if p.cruise          { badges.append(Badge(bundledIconName: "activity_cruise", label: language.tr("pack.badge.cruise"))) }
         return badges
     }
 
@@ -593,7 +594,7 @@ struct PackingListView: View {
     private var adaptedBadgesRow: some View {
         if !adaptedBadges.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
-                Text("ADAPTED FOR YOUR TRIP")
+                Text(language.tr("pack.adaptedForTrip").uppercased())
                     .font(.montserrat(.heavy, size: 9.5)).tracking(1.1)
                     .foregroundStyle(Brand.textTertiary)
                 FlowLayout(spacing: 6) {

@@ -24,6 +24,8 @@ struct TripOverviewView: View {
     @State private var newActivityName = ""
     @State private var newActivityType = activityTypeOptions[0]
     @State private var showingCopiedToast = false
+    @State private var language = LanguageManager.shared
+    @State private var tempUnit = TempUnitManager.shared
 
     private let tripRepository = TripRepository()
     private let briefService = DestinationBriefService()
@@ -108,7 +110,7 @@ struct TripOverviewView: View {
             } label: {
                 HStack(spacing: 7) {
                     Image(systemName: "bag.fill").font(.system(size: 12))
-                    Text("Full Packing List").font(.montserrat(.bold, size: 13))
+                    Text(language.tr("tripPreview.fullPackingList")).font(.montserrat(.bold, size: 13))
                 }
                 .foregroundStyle(.white)
                 .padding(.horizontal, 16).padding(.vertical, 11)
@@ -133,7 +135,7 @@ struct TripOverviewView: View {
                         Image(systemName: "person.2.fill").font(.system(size: 14)).foregroundStyle(Brand.green)
                             .frame(width: 36, height: 36).background(Brand.green.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Invite Packmates").font(.montserrat(.semibold, size: 11)).foregroundStyle(Brand.textTertiary)
+                            Text(language.tr("tripPreview.invitePackmates")).font(.montserrat(.semibold, size: 11)).foregroundStyle(Brand.textTertiary)
                             Text(inviteCode).font(.montserrat(.bold, size: 14)).foregroundStyle(Brand.textPrimary)
                         }
                     }
@@ -146,7 +148,7 @@ struct TripOverviewView: View {
                             showingCopiedToast = false
                         }
                     } label: {
-                        Text(showingCopiedToast ? "Copied!" : "Copy Link")
+                        Text(showingCopiedToast ? language.tr("tripPreview.copied") : language.tr("tripPreview.copyLink"))
                             .font(.montserrat(.bold, size: 11.5)).foregroundStyle(.white)
                             .padding(.horizontal, 12).padding(.vertical, 8)
                             .background(Brand.tealA, in: RoundedRectangle(cornerRadius: 8))
@@ -171,7 +173,7 @@ struct TripOverviewView: View {
         Group {
             if !members.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("TRIP MEMBERS").font(.montserrat(.heavy, size: 10)).tracking(1).foregroundStyle(Brand.textTertiary)
+                    Text(language.tr("tripPreview.tripMembers").uppercased()).font(.montserrat(.heavy, size: 10)).tracking(1).foregroundStyle(Brand.textTertiary)
                     HStack(spacing: -8) {
                         ForEach(members, id: \.userId) { member in
                             Text((member.name ?? "?").prefix(1).uppercased())
@@ -195,7 +197,7 @@ struct TripOverviewView: View {
     private var itinerarySection: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
-                Text("TRIP ITINERARY").font(.montserrat(.heavy, size: 10)).tracking(1.2).foregroundStyle(Brand.textTertiary)
+                Text(language.tr("tripPreview.tripItinerary").uppercased()).font(.montserrat(.heavy, size: 10)).tracking(1.2).foregroundStyle(Brand.textTertiary)
                 Rectangle().fill(Brand.border).frame(height: 1)
             }
 
@@ -206,7 +208,7 @@ struct TripOverviewView: View {
             }
 
             Button { showingAddActivity = true } label: {
-                Text("↳ Add Activity").font(.montserrat(.bold, size: 12)).foregroundStyle(Brand.tealA)
+                Text(language.tr("tripPreview.addActivity")).font(.montserrat(.bold, size: 12)).foregroundStyle(Brand.tealA)
             }
             .buttonStyle(.plain)
         }
@@ -241,7 +243,7 @@ struct TripOverviewView: View {
                     Text(activity.name).font(.montserrat(.semibold, size: 13.5)).foregroundStyle(Brand.textPrimary)
                     HStack(spacing: 5) {
                         Image(systemName: "mappin.and.ellipse").font(.system(size: 10)).foregroundStyle(Brand.textTertiary)
-                        Text(activity.type).font(.montserrat(size: 11)).foregroundStyle(Brand.textTertiary)
+                        Text(Self.typeLabelKey(for: activity.type).map { language.tr($0) } ?? activity.type).font(.montserrat(size: 11)).foregroundStyle(Brand.textTertiary)
                     }
                 }
                 Spacer()
@@ -258,25 +260,25 @@ struct TripOverviewView: View {
     private var addActivitySheet: some View {
         NavigationStack {
             Form {
-                Section("Activity") {
-                    TextField("e.g. Eiffel Tower", text: $newActivityName)
+                Section(language.tr("tripPreview.activityName")) {
+                    TextField(language.tr("tripPreview.activityNamePlaceholder"), text: $newActivityName)
                 }
-                Section("Type") {
-                    Picker("Type", selection: $newActivityType) {
+                Section(language.tr("tripPreview.type")) {
+                    Picker(language.tr("tripPreview.type"), selection: $newActivityType) {
                         ForEach(Self.activityTypeOptions, id: \.label) { option in
-                            Text(option.label).tag(option)
+                            Text(language.tr(option.labelKey)).tag(option)
                         }
                     }
                     .pickerStyle(.navigationLink)
                 }
             }
-            .navigationTitle("Add Activity")
+            .navigationTitle(language.tr("tripPreview.addActivityModalTitle"))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { showingAddActivity = false }
+                    Button(language.tr("profile.deleteModal.cancel")) { showingAddActivity = false }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Add") { addActivity() }
+                    Button(language.tr("tripPreview.add")) { addActivity() }
                         .disabled(newActivityName.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
@@ -312,16 +314,16 @@ struct TripOverviewView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(spacing: 6) {
                         Text("✦").foregroundStyle(Brand.green)
-                        Text("Before You Go").font(.montserrat(.bold, size: 13)).foregroundStyle(Brand.textPrimary)
+                        Text(language.tr("tripPreview.beforeYouGo")).font(.montserrat(.bold, size: 13)).foregroundStyle(Brand.textPrimary)
                         Text("AI").font(.montserrat(.bold, size: 8)).foregroundStyle(.white)
                             .padding(.horizontal, 6).padding(.vertical, 2)
                             .background(Brand.green, in: Capsule())
                     }
                     LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
-                        briefTile(icon: "byg_visa", tint: Color(hex: "7857d2"), label: "Visa", text: brief.visa)
-                        briefTile(icon: "byg_currency", tint: Color(hex: "00a064"), label: "Currency", text: brief.currency)
-                        briefTile(icon: "byg_weather", tint: Color(hex: "d97706"), label: "Weather", text: brief.weather)
-                        briefTile(icon: "byg_safety", tint: Color(hex: "dc3545"), label: "Safety", text: brief.safety)
+                        briefTile(icon: "byg_visa", tint: Color(hex: "7857d2"), label: language.tr("discover.brief.visa"), text: brief.visa)
+                        briefTile(icon: "byg_currency", tint: Color(hex: "00a064"), label: language.tr("discover.brief.currency"), text: brief.currency)
+                        briefTile(icon: "byg_weather", tint: Color(hex: "d97706"), label: language.tr("discover.brief.weather"), text: brief.weather)
+                        briefTile(icon: "byg_safety", tint: Color(hex: "dc3545"), label: language.tr("discover.brief.safety"), text: brief.safety)
                     }
                 }
                 .padding(.horizontal, 16)
@@ -351,14 +353,14 @@ struct TripOverviewView: View {
         Group {
             if let weather, !weather.days.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("WEATHER FORECAST").font(.montserrat(.heavy, size: 10)).tracking(1).foregroundStyle(Brand.textTertiary)
+                    Text(language.tr("tripPreview.sevenDayForecast").uppercased()).font(.montserrat(.heavy, size: 10)).tracking(1).foregroundStyle(Brand.textTertiary)
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
                             ForEach(weather.days.prefix(7), id: \.label) { day in
                                 VStack(spacing: 4) {
                                     Text(day.label).font(.montserrat(size: 10)).foregroundStyle(Brand.textTertiary)
                                     Text(day.icon).font(.system(size: 18))
-                                    Text("\(day.hi)°").font(.montserrat(.semibold, size: 12)).foregroundStyle(Brand.textPrimary)
+                                    Text(tempUnit.formatTemp(day.hi, withUnit: false)).font(.montserrat(.semibold, size: 12)).foregroundStyle(Brand.textPrimary)
                                 }
                                 .frame(width: 58)
                                 .padding(.vertical, 8)
@@ -418,25 +420,33 @@ struct TripOverviewView: View {
 
     struct ActivityTypeOption: Hashable {
         let label: String
+        let labelKey: String
         let icon: String
     }
 
     static let activityTypeOptions: [ActivityTypeOption] = [
-        .init(label: "Sightseeing", icon: "activity_sightseeing"),
-        .init(label: "Dining", icon: "activity_dining"),
-        .init(label: "Beach", icon: "activity_beach"),
-        .init(label: "Hiking", icon: "activity_hiking"),
-        .init(label: "Camping", icon: "activity_camping"),
-        .init(label: "Gym", icon: "activity_gym"),
-        .init(label: "Swimming", icon: "activity_swimming"),
-        .init(label: "Snow Sports", icon: "activity_snowsports"),
-        .init(label: "Business Trip", icon: "activity_business"),
-        .init(label: "Night Out", icon: "activity_nightout"),
-        .init(label: "Baby", icon: "activity_baby"),
-        .init(label: "Theme Park", icon: "activity_themepark"),
-        .init(label: "Festival", icon: "activity_festival"),
-        .init(label: "Road Trip", icon: "activity_roadtrip"),
+        .init(label: "Sightseeing", labelKey: "tripPreview.activity.sightseeing", icon: "activity_sightseeing"),
+        .init(label: "Dining", labelKey: "tripPreview.activity.dining", icon: "activity_dining"),
+        .init(label: "Beach", labelKey: "tripPreview.activity.beach", icon: "activity_beach"),
+        .init(label: "Hiking", labelKey: "tripPreview.activity.hiking", icon: "activity_hiking"),
+        .init(label: "Camping", labelKey: "tripPreview.activity.camping", icon: "activity_camping"),
+        .init(label: "Gym", labelKey: "tripPreview.activity.gym", icon: "activity_gym"),
+        .init(label: "Swimming", labelKey: "tripPreview.activity.swimming", icon: "activity_swimming"),
+        .init(label: "Snow Sports", labelKey: "tripPreview.activity.snowSports", icon: "activity_snowsports"),
+        .init(label: "Business Trip", labelKey: "tripPreview.activity.businessTrip", icon: "activity_business"),
+        .init(label: "Night Out", labelKey: "tripPreview.activity.nightOut", icon: "activity_nightout"),
+        .init(label: "Baby", labelKey: "tripPreview.activity.baby", icon: "activity_baby"),
+        .init(label: "Theme Park", labelKey: "tripPreview.activity.themePark", icon: "activity_themepark"),
+        .init(label: "Festival", labelKey: "tripPreview.activity.festival", icon: "activity_festival"),
+        .init(label: "Road Trip", labelKey: "tripPreview.activity.roadTrip", icon: "activity_roadtrip"),
     ]
+
+    /// Display-only lookup — `activity.type` itself stays the canonical
+    /// English label for storage (matches `defaultActivities`'s "Sightseeing"/
+    /// "Dining" strings), only the rendered text is translated.
+    private static func typeLabelKey(for type: String) -> String? {
+        activityTypeOptions.first { $0.label == type }?.labelKey
+    }
 
     /// Port of tripPreview.html's CITY_DEFAULTS/getDefaultActivities() —
     /// verbatim landmark list per city, falling back to three generic
@@ -498,10 +508,11 @@ struct TripOverviewView: View {
         if let match = cityDefaults.first(where: { d.contains($0.key) || $0.key.contains(d) }) {
             return match.value.map { TripActivity(name: $0, type: "Sightseeing") }
         }
+        let lang = LanguageManager.shared
         return [
-            TripActivity(name: "\(destination) City Center", type: "Sightseeing"),
-            TripActivity(name: "\(destination) Old Town", type: "Sightseeing"),
-            TripActivity(name: "\(destination) Local Market", type: "Dining"),
+            TripActivity(name: lang.tr("tripPreview.defaultActivity.cityCenter", ["destination": destination]), type: "Sightseeing"),
+            TripActivity(name: lang.tr("tripPreview.defaultActivity.oldTown", ["destination": destination]), type: "Sightseeing"),
+            TripActivity(name: lang.tr("tripPreview.defaultActivity.localMarket", ["destination": destination]), type: "Dining"),
         ]
     }
 }

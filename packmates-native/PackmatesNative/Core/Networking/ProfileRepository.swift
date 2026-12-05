@@ -32,6 +32,7 @@ actor ProfileRepository {
         var tempUnit: String?
         var tourSeen: Bool
         var favoriteActivities: [String]
+        var createdAt: String?
 
         enum CodingKeys: String, CodingKey {
             case id, name, handle, avatar, gender
@@ -42,6 +43,7 @@ actor ProfileRepository {
             case tempUnit = "temp_unit"
             case tourSeen = "tour_seen"
             case favoriteActivities = "favorite_activities"
+            case createdAt = "created_at"
         }
     }
 
@@ -118,7 +120,8 @@ actor ProfileRepository {
             pdName: row.pdName, pdEmail: row.pdEmail, pdPhone: row.pdPhone,
             notif: row.notif, privacy: row.privacy, discoverable: row.discoverable,
             bio: row.bio, location: row.location, language: row.language,
-            tempUnit: row.tempUnit, tourSeen: row.tourSeen, favoriteActivities: row.favoriteActivities
+            tempUnit: row.tempUnit, tourSeen: row.tourSeen, favoriteActivities: row.favoriteActivities,
+            createdAt: row.createdAt
         )
     }
 

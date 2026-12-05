@@ -1,5 +1,33 @@
 import Foundation
+import SwiftUI
 import Supabase
+
+struct TravelStyleTag: Identifiable {
+    let id = UUID()
+    let label: String
+    let iconAsset: String
+    let tint: Color
+}
+
+struct ProfileRecentTrip: Identifiable {
+    var id: String { trip.id }
+    let trip: Trip
+    let packed: Int
+    let total: Int
+}
+
+struct TimelineEntry: Identifiable {
+    var id: String { trip.id }
+    let trip: Trip
+    let colorHex: String
+    let iconAsset: String?
+}
+
+struct AIInsight: Identifiable {
+    let id = UUID()
+    let iconAsset: String?
+    let text: String
+}
 
 @MainActor
 @Observable
@@ -13,6 +41,15 @@ final class ProfileViewModel {
     var isDeletingAccount = false
     var statTrips = 0
     var statDestinations = 0
+    var statPackmates = 0
+
+    var heroPhotoURL: String?
+    var packingStreakValue = 0
+    var packingStreakLabel = "Keep it up!"
+    var travelStyleTags: [TravelStyleTag] = []
+    var recentTrips: [ProfileRecentTrip] = []
+    var timelineGroups: [(year: String, entries: [TimelineEntry])] = []
+    var aiInsights: [AIInsight] = []
 
     var currentPassword = ""
     var newPassword = ""
@@ -20,11 +57,24 @@ final class ProfileViewModel {
     var passwordChangeMessage: String?
     var passwordChangeSucceeded = false
 
+    var packmates: [TripRepository.Packmate] = []
+    var isLoadingPackmates = false
+
     private let profileRepository = ProfileRepository()
     private let badgeLevelsService = BadgeLevelsService()
     private let authService = AuthService()
+    private let tripRepository = TripRepository()
     private(set) var userId: UUID?
     private(set) var userEmail: String?
+
+    /// Port of profile.html's openPackmatesModal() — loaded on demand when
+    /// the packmates meta row is actually tapped, not eagerly on every
+    /// profile load.
+    func loadPackmates() async {
+        isLoadingPackmates = true
+        defer { isLoadingPackmates = false }
+        packmates = (try? await tripRepository.fetchMyPackmates()) ?? []
+    }
 
     static let availableLanguages = [
         ("en", "English"), ("es", "Español"), ("uk", "Українська"), ("pt", "Português"),
@@ -45,9 +95,203 @@ final class ProfileViewModel {
         totalItemsPacked = await badgeLevelsService.totalItemsPacked(userId: session.user.id)
         badgeTier = BadgeLevels.tier(for: totalItemsPacked)
 
-        let trips = (try? await TripRepository().fetchTrips()) ?? []
+        let tripRepository = TripRepository()
+        let owned = (try? await tripRepository.fetchTrips()) ?? []
+        let trips = owned.map(\.trip)
         statTrips = trips.count
-        statDestinations = Set(trips.map(\.trip.destination).filter { !$0.isEmpty }).count
+        statDestinations = Set(trips.map(\.destination).filter { !$0.isEmpty }).count
+
+        let packingStateRepository = PackingStateRepository()
+        var states: [String: PackingState] = [:]
+        for t in owned {
+            if let state = try? await packingStateRepository.fetch(tripId: t.id, userId: session.user.id) {
+                states[t.id] = state
+            }
+        }
+
+        heroPhotoURL = Self.mostRelevantTrip(trips)?.imageUrl
+        computePackingStreak(trips: trips)
+        computeTravelStyle(trips: trips)
+        computeRecentTrips(trips: trips, states: states)
+        computeTimeline(trips: trips)
+        computeAIInsights(trips: trips, states: states)
+
+        var packmates = Set<UUID>()
+        for t in owned {
+            if let members = try? await tripRepository.fetchTripMembers(tripId: t.id) {
+                for m in members where m.userId != session.user.id { packmates.insert(m.userId) }
+            }
+        }
+        statPackmates = packmates.count
+    }
+
+    private static let dateOnlyFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateFormat = "yyyy-MM-dd"
+        f.locale = Locale(identifier: "en_US_POSIX")
+        return f
+    }()
+
+    /// Web's "currentTrip" equivalent for the hero photo - the soonest
+    /// upcoming trip, or the most recently created one if none are
+    /// upcoming.
+    private static func mostRelevantTrip(_ trips: [Trip]) -> Trip? {
+        let today = Calendar.current.startOfDay(for: Date())
+        let upcoming = trips
+            .compactMap { t -> (Trip, Date)? in
+                guard let from = t.fromDate, let d = dateOnlyFormatter.date(from: from), d >= today else { return nil }
+                return (t, d)
+            }
+            .sorted { $0.1 < $1.1 }
+        return upcoming.first?.0 ?? trips.last
+    }
+
+    /// Port of profile.html's loadStreakAndLevel() streak calculation.
+    private func computePackingStreak(trips: [Trip]) {
+        if let current = Self.mostRelevantTrip(trips), let from = current.fromDate,
+           let date = Self.dateOnlyFormatter.date(from: from) {
+            let daysTo = Calendar.current.dateComponents([.day], from: Date(), to: date).day ?? 0
+            if daysTo > 0 && daysTo <= 365 {
+                packingStreakValue = daysTo
+                packingStreakLabel = "Days to trip"
+                return
+            }
+        }
+        packingStreakValue = min(trips.count * 7, 99)
+        packingStreakLabel = "Keep it up!"
+    }
+
+    /// Port of profile.html's loadTravelStyle() STYLE_MAP.
+    private func computeTravelStyle(trips: [Trip]) {
+        var counts: [String: Int] = [:]
+        for t in trips {
+            for category in t.activityCategories { counts[category, default: 0] += 1 }
+        }
+        let styleMap: [String: (labelKey: String, icon: String, tint: Color)] = [
+            "Beach": ("profile.travelStyle.beachLover", "activity_beach", Brand.tealA),
+            "Hiking": ("profile.travelStyle.adventureSeeker", "activity_hiking", Color(hex: "ea580c")),
+            "Camping": ("profile.travelStyle.camper", "activity_camping", Brand.green),
+            "Gym": ("profile.travelStyle.fitnessFan", "activity_gym", Color(hex: "2563eb")),
+            "Swimming": ("profile.travelStyle.waterLover", "activity_swimming", Brand.tealA),
+            "Snow Sports": ("profile.travelStyle.snowSeeker", "activity_snowsports", Color(hex: "2563eb")),
+            "Business Trip": ("profile.travelStyle.businessTraveler", "activity_business", Color(hex: "7c3aed")),
+            "Night Out": ("profile.travelStyle.nightExplorer", "activity_nightout", Color(hex: "7c3aed")),
+            "Baby": ("profile.travelStyle.familyTraveler", "activity_baby", Color(hex: "db2777")),
+            "Theme Park": ("profile.travelStyle.thrillSeeker", "activity_themepark", Color(hex: "ea580c")),
+            "Festival": ("profile.travelStyle.festivalGoer", "activity_festival", Color(hex: "db2777")),
+            "Road Trip": ("profile.travelStyle.roadWarrior", "activity_roadtrip", Color(hex: "ea580c")),
+            "City Sightseeing": ("profile.travelStyle.cityExplorer", "activity_sightseeing", Color(hex: "2563eb")),
+            "Dining": ("profile.travelStyle.foodLover", "activity_dining", Color(hex: "db2777")),
+        ]
+        travelStyleTags = counts.sorted { $0.value > $1.value }.prefix(6).compactMap { category, _ in
+            guard let m = styleMap[category] else { return nil }
+            return TravelStyleTag(label: LanguageManager.shared.tr(m.labelKey), iconAsset: m.icon, tint: m.tint)
+        }
+    }
+
+    /// Port of profile.html's loadRecentTrips() - 4 most recent trips with
+    /// their packed/total item counts.
+    private func computeRecentTrips(trips: [Trip], states: [String: PackingState]) {
+        let sorted = trips.sorted { ($0.fromDate ?? "") > ($1.fromDate ?? "") }.prefix(4)
+        recentTrips = sorted.map { t in
+            let itemState = states[t.id]?.itemState ?? [:]
+            let packed = itemState.values.filter(\.packed).count
+            return ProfileRecentTrip(trip: t, packed: packed, total: itemState.count)
+        }
+    }
+
+    /// Port of profile.html's loadTimeline() - grouped by year, newest
+    /// first, with a rotating color per entry and the trip's first
+    /// activity's icon on the timeline dot.
+    private func computeTimeline(trips: [Trip]) {
+        let colors = ["7cc63e", "4a90d9", "e67e22", "9b59b6", "e74c3c", "1abc9c"]
+        let actIcon: [String: String] = [
+            "Beach": "activity_beach", "Hiking": "activity_hiking", "Camping": "activity_camping",
+            "Gym": "activity_gym", "Swimming": "activity_swimming", "Snow Sports": "activity_snowsports",
+            "Business Trip": "activity_business", "Night Out": "activity_nightout", "Baby": "activity_baby",
+            "Theme Park": "activity_themepark", "Festival": "activity_festival", "Road Trip": "activity_roadtrip",
+            "City Sightseeing": "activity_sightseeing", "Dining": "activity_dining",
+        ]
+        let sorted = trips.sorted { ($0.fromDate ?? "") > ($1.fromDate ?? "") }
+        var byYear: [String: [Trip]] = [:]
+        var yearOrder: [String] = []
+        for t in sorted {
+            let year: String
+            if let from = t.fromDate, let d = Self.dateOnlyFormatter.date(from: from) {
+                year = String(Calendar.current.component(.year, from: d))
+            } else {
+                year = "Upcoming"
+            }
+            if byYear[year] == nil { yearOrder.append(year) }
+            byYear[year, default: []].append(t)
+        }
+        var idx = 0
+        timelineGroups = yearOrder.map { year in
+            let entries = (byYear[year] ?? []).map { t -> TimelineEntry in
+                let color = colors[idx % colors.count]
+                idx += 1
+                let firstActivity = t.activityCategories.first
+                return TimelineEntry(trip: t, colorHex: color, iconAsset: firstActivity.flatMap { actIcon[$0] })
+            }
+            return (year, entries)
+        }
+    }
+
+    /// Port of profile.html's loadAiInsights(): "always pack" (most
+    /// frequently packed item), "also pack" (next distinct frequent item),
+    /// "most packed item" (by packed count), "favorite destination" (most
+    /// frequent destination).
+    private func computeAIInsights(trips: [Trip], states: [String: PackingState]) {
+        var itemCounts: [String: Int] = [:]
+        var itemPacked: [String: Int] = [:]
+        for state in states.values {
+            for (name, item) in state.itemState {
+                itemCounts[name, default: 0] += 1
+                if item.packed { itemPacked[name, default: 0] += 1 }
+            }
+        }
+        func cleanName(_ key: String) -> String {
+            let bare = key.components(separatedBy: "::").last ?? key
+            let trimmed = bare.trimmingCharacters(in: .whitespaces)
+            guard let first = trimmed.first else { return trimmed }
+            return first.uppercased() + trimmed.dropFirst()
+        }
+        // Keys are "Category::Name" (same convention as PackingListViewModel's
+        // itemState keys) - prefer the exact category-aware icon lookup over
+        // the free-text substring fallback, since these are always real
+        // ITEM_DB entries, not custom items.
+        func icon(for key: String) -> String? {
+            let parts = key.components(separatedBy: "::")
+            if parts.count == 2, let category = PackingCategory(rawValue: parts[0]),
+               let asset = PackingIcons.assetName(category: category, name: parts[1], gender: profile.gender ?? "") {
+                return asset
+            }
+            return PackingIcons.assetNameForCustomItem(cleanName(key))
+        }
+
+        let sortedPacked = itemPacked.sorted { $0.value > $1.value }
+        let sortedAll = itemCounts.sorted { $0.value > $1.value }
+        var used = Set<String>()
+        var insights: [AIInsight] = []
+
+        let lang = LanguageManager.shared
+        if let always = sortedPacked.first ?? sortedAll.first {
+            used.insert(always.key)
+            insights.append(AIInsight(iconAsset: icon(for: always.key), text: lang.tr("profile.aiInsights.alwaysPack", ["item": cleanName(always.key)])))
+        }
+        if let also = sortedPacked.first(where: { !used.contains($0.key) }) ?? sortedAll.first(where: { !used.contains($0.key) }) {
+            used.insert(also.key)
+            insights.append(AIInsight(iconAsset: icon(for: also.key), text: lang.tr("profile.aiInsights.alsoPack", ["item": cleanName(also.key)])))
+        }
+        if let most = sortedPacked.first(where: { !used.contains($0.key) }) ?? sortedAll.first(where: { !used.contains($0.key) }) {
+            used.insert(most.key)
+            insights.append(AIInsight(iconAsset: icon(for: most.key), text: lang.tr("profile.aiInsights.mostPacked", ["item": cleanName(most.key)])))
+        }
+        let destCounts = Dictionary(grouping: trips.map(\.destination).filter { !$0.isEmpty }, by: { $0 }).mapValues(\.count)
+        if let favorite = destCounts.max(by: { $0.value < $1.value })?.key {
+            insights.append(AIInsight(iconAsset: nil, text: lang.tr("profile.aiInsights.favoriteDestination", ["destination": favorite])))
+        }
+        aiInsights = insights
     }
 
     /// Next tier above the current one, or nil at the top tier — used by

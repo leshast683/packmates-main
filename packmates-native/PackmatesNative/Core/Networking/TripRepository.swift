@@ -160,4 +160,23 @@ actor TripRepository {
             .execute()
             .value
     }
+
+    struct Packmate: Decodable, Sendable, Identifiable {
+        let userId: UUID
+        let name: String?
+        let avatar: String?
+        let sharedTripCount: Int
+        var id: UUID { userId }
+        enum CodingKeys: String, CodingKey { case userId = "user_id", name, avatar, sharedTripCount = "shared_trip_count" }
+    }
+
+    /// Port of profile.html's `_loadRealPackmates()` — everyone you've
+    /// actually shared a trip with, via the same `get_my_packmates` RPC
+    /// (ordered server-side by shared_trip_count desc, then name).
+    func fetchMyPackmates() async throws -> [Packmate] {
+        try await supabase
+            .rpc("get_my_packmates")
+            .execute()
+            .value
+    }
 }

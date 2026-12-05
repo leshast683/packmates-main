@@ -53,14 +53,15 @@ actor NotificationCenterService {
         guard let fromDate = trip.fromDate, let start = Self.utcDateFormatter.date(from: fromDate) else { return }
         let days = Int((start.timeIntervalSinceNow / 86400).rounded())
 
+        let lang = await MainActor.run { LanguageManager.shared.currentLanguage }
         let vars = ["destination": trip.destination]
         switch days {
         case 7:
-            await store.push(type: .reminder, text: Self.format("One week until **{destination}**! Don't forget to start packing.", vars), tripName: trip.name, dedupId: "\(trip.id)_7d")
+            await store.push(type: .reminder, text: I18n.tr("notif.reminder.oneWeek", vars, language: lang), tripName: trip.name, dedupId: "\(trip.id)_7d")
         case 3:
-            await store.push(type: .alert, text: Self.format("Only 3 days until {destination} — start packing now!", vars), tripName: trip.name, dedupId: "\(trip.id)_3d")
+            await store.push(type: .alert, text: I18n.tr("notif.reminder.threeDays", vars, language: lang), tripName: trip.name, dedupId: "\(trip.id)_3d")
         case 1:
-            await store.push(type: .alert, text: Self.format("Tomorrow is the big day! Final packing check for {destination}.", vars), tripName: trip.name, dedupId: "\(trip.id)_1d")
+            await store.push(type: .alert, text: I18n.tr("notif.reminder.tomorrow", vars, language: lang), tripName: trip.name, dedupId: "\(trip.id)_1d")
         default:
             break
         }
@@ -68,13 +69,13 @@ actor NotificationCenterService {
 
     // MARK: - Weather-change alerts (checkWeatherChange())
 
-    private static let weatherCopy: [String: String] = [
-        "rainy": "Your destination weather has changed — rain is now in the forecast for {destination}. We recommend packing an umbrella or rain jacket.",
-        "snowy": "Your destination weather has changed — snow is now in the forecast for {destination}. We recommend packing warm, waterproof layers.",
-        "cold": "Your destination weather has changed — it's turning colder in {destination}. We recommend packing warmer layers.",
-        "hot": "Your destination weather has changed — it's heating up in {destination}. We recommend packing lighter clothing and sunscreen.",
-        "windy": "Your destination weather has changed — it's looking windy in {destination}. We recommend packing a windbreaker.",
-        "rainyOff": "Good news — the forecast for {destination} cleared up! Rain is no longer expected.",
+    private static let weatherCopyKeys: [String: String] = [
+        "rainy": "notif.weather.rainy",
+        "snowy": "notif.weather.snowy",
+        "cold": "notif.weather.cold",
+        "hot": "notif.weather.hot",
+        "windy": "notif.weather.windy",
+        "rainyOff": "notif.weather.rainyOff",
     ]
 
     /// Priority order matches the web app: fire on the first newly-true
@@ -85,6 +86,7 @@ actor NotificationCenterService {
         guard notif.reminders else { return }
         guard let flags = await weatherService.liveFlags(for: trip) else { return }
 
+        let lang = await MainActor.run { LanguageManager.shared.currentLanguage }
         let today = Self.utcDateFormatter.string(from: Date())
         let vars = ["destination": trip.destination]
         let priority: [(String, Bool)] = [
@@ -92,8 +94,8 @@ actor NotificationCenterService {
         ]
         for (key, isTrue) in priority where isTrue {
             let dedupId = "weather_\(trip.id)_\(key)_\(today)"
-            if let template = Self.weatherCopy[key] {
-                let pushed = await store.push(type: .weather, text: Self.format(template, vars), tripName: trip.name, dedupId: dedupId)
+            if let templateKey = Self.weatherCopyKeys[key] {
+                let pushed = await store.push(type: .weather, text: I18n.tr(templateKey, vars, language: lang), tripName: trip.name, dedupId: dedupId)
                 if pushed { return } // one notif max per check
             }
         }
@@ -112,17 +114,17 @@ actor NotificationCenterService {
         ("Liam Brooks", ["Banff", "Patagonia", "Norwegian Fjords", "New Zealand", "Yellowstone"]),
     ]
 
-    private static let botTemplates: [String] = [
-        "**{name}** just added a packing list for {destination}!",
-        "**{name}** completed their trip to {destination} 🎒",
-        "**{name}** is planning a trip to {destination} — want to join?",
-        "**{name}** just landed in {destination} ✈️",
-        "**{name}** packed for {destination} in record time! 🧳",
-        "Your packmate **{name}** is heading to {destination} next week!",
-        "**{name}** discovered a hidden gem in {destination}!",
-        "**{name}** checked off all items for their {destination} trip!",
-        "**{name}** posted a new update from {destination}",
-        "**{name}** shared a packing tip from {destination}!",
+    private static let botTemplateKeys: [String] = [
+        "notif.bot.addedList",
+        "notif.bot.completedTrip",
+        "notif.bot.planning",
+        "notif.bot.landed",
+        "notif.bot.packedFast",
+        "notif.bot.headingNextWeek",
+        "notif.bot.hiddenGem",
+        "notif.bot.checkedOff",
+        "notif.bot.postedUpdate",
+        "notif.bot.sharedTip",
     ]
 
     private static let botHistoryKey = "pm_bot_notif_history"
@@ -140,8 +142,9 @@ actor NotificationCenterService {
 
         guard let bot = Self.botTravelers.randomElement(),
               let dest = bot.dests.randomElement(),
-              let template = Self.botTemplates.randomElement() else { return }
-        let text = Self.format(template, ["name": bot.name, "destination": dest])
+              let templateKey = Self.botTemplateKeys.randomElement() else { return }
+        let lang = await MainActor.run { LanguageManager.shared.currentLanguage }
+        let text = I18n.tr(templateKey, ["name": bot.name, "destination": dest], language: lang)
         await store.push(type: .social, text: text, tripName: nil, dedupId: "bot_\(now.timeIntervalSince1970)")
 
         history.append(now)

@@ -11,17 +11,18 @@ struct NotificationsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var viewModel = NotificationsViewModel()
     @State private var filter: FilterCategory = .all
+    @State private var language = LanguageManager.shared
 
     enum FilterCategory: String, CaseIterable {
         case all, trip, packing, alert, social
 
-        var label: String {
+        var labelKey: String {
             switch self {
-            case .all: "All"
-            case .trip: "Trips"
-            case .packing: "Packing List"
-            case .alert: "System"
-            case .social: "Community"
+            case .all: "notif.filter.all"
+            case .trip: "notif.filter.trips"
+            case .packing: "notif.filter.packingList"
+            case .alert: "notif.filter.system"
+            case .social: "notif.filter.community"
             }
         }
     }
@@ -41,7 +42,7 @@ struct NotificationsView: View {
                 }
             }
             .padding(16)
-            .padding(.bottom, 40)
+            .padding(.bottom, 64)
         }
         .background(Brand.bg)
         .task { await viewModel.runChecksAndLoad() }
@@ -61,8 +62,8 @@ struct NotificationsView: View {
                     Image(systemName: "bell").font(.system(size: 20)).foregroundStyle(Brand.green)
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Notifications").font(.blauerNue(.heavy, size: 19)).foregroundStyle(Brand.textPrimary)
-                    Text("Stay updated with your travel and packing activity")
+                    Text(language.tr("notif.title")).font(.blauerNue(.heavy, size: 19)).foregroundStyle(Brand.textPrimary)
+                    Text(language.tr("notif.subtitle"))
                         .font(.montserrat(size: 10.5)).foregroundStyle(Brand.textTertiary)
                 }
             }
@@ -88,8 +89,8 @@ struct NotificationsView: View {
     private var statsRow: some View {
         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
             unreadStatCard
-            statCard(label: "Today", meta: "New", sub: "Latest updates", count: todayCount, iconTint: Brand.green)
-            statCard(label: "This Week", meta: "This Week", sub: "Recent activity", count: weekCount, iconTint: Brand.green)
+            statCard(label: language.tr("notif.today"), meta: language.tr("notif.newLabel"), sub: language.tr("notif.latestUpdates"), count: todayCount, iconTint: Brand.green)
+            statCard(label: language.tr("notif.thisWeek"), meta: language.tr("notif.thisWeek"), sub: language.tr("notif.recentActivity"), count: weekCount, iconTint: Brand.green)
             allClearCard
         }
     }
@@ -103,8 +104,8 @@ struct NotificationsView: View {
                     .background(.white.opacity(0.22), in: RoundedRectangle(cornerRadius: 10))
                 Text("\(unreadCount)").font(.blauerNue(.heavy, size: 22)).foregroundStyle(.white)
             }
-            Text("Unread").font(.montserrat(.semibold, size: 12)).foregroundStyle(.white.opacity(0.95))
-            Text(unreadCount > 0 ? "You have new updates" : "All caught up")
+            Text(language.tr("notif.stats.unread")).font(.montserrat(.semibold, size: 12)).foregroundStyle(.white.opacity(0.95))
+            Text(unreadCount > 0 ? language.tr("notif.hasNewUpdates") : language.tr("notif.allCaughtUp"))
                 .font(.montserrat(size: 10)).foregroundStyle(.white.opacity(0.7))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -145,8 +146,8 @@ struct NotificationsView: View {
             LinearGradient(colors: [.black.opacity(0.72), .black.opacity(0.25), .clear], startPoint: .leading, endPoint: .trailing)
             VStack(alignment: .leading, spacing: 2) {
                 Image(systemName: "checkmark.circle.fill").font(.system(size: 15)).foregroundStyle(.white)
-                Text("All Clear").font(.montserrat(.bold, size: 13)).foregroundStyle(.white)
-                Text("You're all caught up").font(.montserrat(size: 9.5)).foregroundStyle(.white.opacity(0.75))
+                Text(language.tr("notif.allClear")).font(.montserrat(.bold, size: 13)).foregroundStyle(.white)
+                Text(language.tr("notif.allCaughtUp")).font(.montserrat(size: 9.5)).foregroundStyle(.white.opacity(0.75))
             }
             .padding(12)
         }
@@ -163,7 +164,7 @@ struct NotificationsView: View {
                 HStack(spacing: 6) {
                     ForEach(FilterCategory.allCases, id: \.self) { category in
                         Button { filter = category } label: {
-                            Text(category.label)
+                            Text(language.tr(category.labelKey))
                                 .font(.montserrat(.semibold, size: 11.5))
                                 .foregroundStyle(filter == category ? .white : Brand.textSecondary)
                                 .padding(.horizontal, 13).padding(.vertical, 7)
@@ -178,7 +179,7 @@ struct NotificationsView: View {
                 Button { Task { await viewModel.markAllRead() } } label: {
                     HStack(spacing: 5) {
                         Image(systemName: "checkmark").font(.system(size: 10, weight: .bold))
-                        Text("Mark all as read").font(.montserrat(.semibold, size: 11.5))
+                        Text(language.tr("notif.markAllRead")).font(.montserrat(.semibold, size: 11.5))
                     }
                     .foregroundStyle(Brand.textSecondary)
                     .padding(.horizontal, 12).padding(.vertical, 8)
@@ -235,9 +236,9 @@ struct NotificationsView: View {
         let week = entries.filter { Self.group(for: $0.time) == .week }
         let earlier = entries.filter { Self.group(for: $0.time) == .earlier }
         return [
-            Group(label: "Today", items: today),
-            Group(label: "This Week", items: week),
-            Group(label: "Earlier", items: earlier),
+            Group(label: language.tr("notif.today"), items: today),
+            Group(label: language.tr("notif.thisWeek"), items: week),
+            Group(label: language.tr("notif.earlier"), items: earlier),
         ].filter { !$0.items.isEmpty }
     }
 
@@ -305,8 +306,8 @@ struct NotificationsView: View {
             }
             LinearGradient(colors: [.black.opacity(0.68), .black.opacity(0.18), .clear], startPoint: .leading, endPoint: .trailing)
             VStack(alignment: .leading, spacing: 8) {
-                Text("You're all caught up!").font(.blauerNue(.heavy, size: 19)).foregroundStyle(.white)
-                Text("No notifications right now. We'll let you know when something happens.")
+                Text(language.tr("notif.emptyTitle")).font(.blauerNue(.heavy, size: 19)).foregroundStyle(.white)
+                Text(language.tr("notif.emptySubtitle"))
                     .font(.montserrat(size: 12)).foregroundStyle(.white.opacity(0.75))
                     .frame(maxWidth: 260, alignment: .leading)
             }
@@ -342,19 +343,20 @@ struct NotificationsView: View {
     }
 
     private static func relativeTime(from date: Date) -> String {
+        let lang = LanguageManager.shared
         let seconds = Date().timeIntervalSince(date)
-        if seconds < 60 { return "just now" }
-        if seconds < 3600 { return "\(Int(seconds / 60))m ago" }
+        if seconds < 60 { return lang.tr("notif.time.justNow") }
+        if seconds < 3600 { return lang.tr("notif.time.minutesAgo", ["m": "\(Int(seconds / 60))"]) }
         if seconds < 86400 {
             let hours = Int(seconds / 3600)
-            return hours == 1 ? "1 hour ago" : "\(hours) hours ago"
+            return lang.tr(hours == 1 ? "notif.time.hourSingular" : "notif.time.hourPlural", ["h": "\(hours)"])
         }
         if seconds < 7 * 86400 {
             let days = Int(seconds / 86400)
-            return days == 1 ? "1 day ago" : "\(days) days ago"
+            return lang.tr(days == 1 ? "notif.time.daySingular" : "notif.time.dayPlural", ["d": "\(days)"])
         }
         let weeks = Int(seconds / (7 * 86400))
-        return weeks == 1 ? "1 week ago" : "\(weeks) weeks ago"
+        return lang.tr(weeks == 1 ? "notif.time.weekSingular" : "notif.time.weekPlural", ["w": "\(weeks)"])
     }
 
     private static var imageCache: [String: UIImage] = [:]

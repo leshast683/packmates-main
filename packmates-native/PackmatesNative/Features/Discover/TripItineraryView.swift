@@ -9,9 +9,18 @@ struct TripItineraryView: View {
     @State private var tab = Tab.itinerary
     @State private var brief: DestinationBrief?
     @State private var isLoadingBrief = true
+    @State private var language = LanguageManager.shared
     private let briefService = DestinationBriefService()
 
-    enum Tab: String, CaseIterable { case itinerary = "Itinerary", packing = "Packing List" }
+    enum Tab: CaseIterable {
+        case itinerary, packing
+        var labelKey: String {
+            switch self {
+            case .itinerary: "discover.itineraryTab"
+            case .packing: "discover.packingListTab"
+            }
+        }
+    }
 
     var body: some View {
         ScrollView {
@@ -26,7 +35,7 @@ struct TripItineraryView: View {
                 briefSection
 
                 Picker("", selection: $tab) {
-                    ForEach(Tab.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    ForEach(Tab.allCases, id: \.self) { Text(language.tr($0.labelKey)).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .padding(.horizontal)
@@ -47,11 +56,11 @@ struct TripItineraryView: View {
                 ProgressView().frame(maxWidth: .infinity).padding()
             } else if let brief {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("Before You Go").font(.montserrat(.bold, size: 17))
-                    briefTile("🛂", "Visa", brief.visa)
-                    briefTile("💳", "Currency", brief.currency)
-                    briefTile("🌤️", "Weather", brief.weather)
-                    briefTile("🛡️", "Safety", brief.safety)
+                    Text(language.tr("tripPreview.beforeYouGo")).font(.montserrat(.bold, size: 17))
+                    briefTile("🛂", language.tr("discover.brief.visa"), brief.visa)
+                    briefTile("💳", language.tr("discover.brief.currency"), brief.currency)
+                    briefTile("🌤️", language.tr("discover.brief.weather"), brief.weather)
+                    briefTile("🛡️", language.tr("discover.brief.safety"), brief.safety)
                     if !brief.packingTips.isEmpty {
                         Text("Packing Tips").font(.subheadline.bold())
                         ForEach(brief.packingTips, id: \.self) { tip in

@@ -4,6 +4,7 @@ import UIKit
 struct DiscoverView: View {
     @State private var viewModel = DiscoverViewModel()
     @State private var selectedTraveler: CommunityTraveler?
+    @State private var language = LanguageManager.shared
 
     var body: some View {
         NavigationStack {
@@ -114,7 +115,7 @@ struct DiscoverView: View {
 
     private var trendingSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            sectionHeader(icon: "flame.fill", gradient: [Color(hex: "ff8c00"), Color(hex: "f75000")], title: "Trending Destinations")
+            sectionHeader(icon: "flame.fill", gradient: [Color(hex: "ff8c00"), Color(hex: "f75000")], title: language.tr("discover.trendingDestinations"))
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 12) {
                     ForEach(viewModel.destinations) { dest in
@@ -130,7 +131,7 @@ struct DiscoverView: View {
 
     private var travelersSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            sectionHeader(icon: "person.2.fill", gradient: [Color(hex: "1a4f7a"), Color(hex: "113a58")], title: "Community Travelers")
+            sectionHeader(icon: "person.2.fill", gradient: [Color(hex: "1a4f7a"), Color(hex: "113a58")], title: language.tr("discover.communityTravelers"))
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 12) {
                     ForEach(viewModel.travelers) { traveler in
@@ -146,7 +147,7 @@ struct DiscoverView: View {
 
     private var inspirationSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            sectionHeader(icon: "sparkles", gradient: [Color(hex: "4a8c1c"), Color(hex: "2d6010")], title: "Inspiration for you")
+            sectionHeader(icon: "sparkles", gradient: [Color(hex: "4a8c1c"), Color(hex: "2d6010")], title: language.tr("discover.inspirationForYou"))
             VStack(spacing: 14) {
                 ForEach(viewModel.sharedTrips) { trip in
                     NavigationLink {
@@ -169,6 +170,7 @@ struct DiscoverView: View {
 private struct DestinationCardView: View {
     let destination: DiscoverDestination
     @State private var isLiked = false
+    @State private var language = LanguageManager.shared
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
@@ -247,6 +249,7 @@ private struct TravelerCardView: View {
     let traveler: CommunityTraveler
     @Bindable var viewModel: DiscoverViewModel
     @Binding var selectedTraveler: CommunityTraveler?
+    @State private var language = LanguageManager.shared
 
     /// Port of renderTravelerCard's `${name.split(' ')[0]} ${(name.split(' ')[1]||'').charAt(0)}.`
     private var displayName: String {
@@ -277,8 +280,8 @@ private struct TravelerCardView: View {
             .padding(.bottom, 10)
 
             HStack(spacing: 14) {
-                cardStat(value: "\(traveler.trips)", label: "TRIPS")
-                cardStat(value: "\(traveler.countries)", label: "COUNTRIES")
+                cardStat(value: "\(traveler.trips)", label: language.tr("discover.stats.trips").uppercased())
+                cardStat(value: "\(traveler.countries)", label: language.tr("discover.stats.countries").uppercased())
             }
             .padding(.vertical, 10)
             .frame(maxWidth: .infinity)
@@ -289,7 +292,7 @@ private struct TravelerCardView: View {
             Button {
                 viewModel.toggleFollow(traveler)
             } label: {
-                Text(viewModel.isFollowing(traveler) ? "Following" : "Packmate")
+                Text(viewModel.isFollowing(traveler) ? language.tr("discover.packmateFollowing") : language.tr("discover.packmateFollow"))
                     .font(.montserrat(.bold, size: 11))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 7)
@@ -321,6 +324,7 @@ private struct InspirationCardView: View {
     let trip: SharedTrip
     @State private var photoURL: String?
     @State private var isBookmarked = false
+    @State private var language = LanguageManager.shared
     private let pexels = PexelsService()
 
     var body: some View {
@@ -341,7 +345,7 @@ private struct InspirationCardView: View {
                 LinearGradient(colors: [.black.opacity(0.65), .black.opacity(0.1), .clear], startPoint: .bottom, endPoint: .top)
 
                 HStack {
-                    Text("PUBLIC")
+                    Text(language.tr("discover.public").uppercased())
                         .font(.montserrat(.bold, size: 9))
                         .tracking(0.8)
                         .foregroundStyle(.white)

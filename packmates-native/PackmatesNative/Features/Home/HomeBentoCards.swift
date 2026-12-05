@@ -11,6 +11,7 @@ struct HeroCardView: View {
     let trip: Trip?
     let isPast: Bool
     let daysLabel: String
+    @State private var language = LanguageManager.shared
     /// Must be applied INSIDE this view, before its own clipShape - an
     /// outer caller doing `.frame(width:)` on a HeroCardView instance
     /// only clips the already-rendered pixels after this view's own
@@ -93,15 +94,15 @@ struct HeroCardView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 16))
                         .shadow(radius: 8)
                     VStack(spacing: 6) {
-                        Text("Ready for your next adventure?")
+                        Text(language.tr("dash.hero.noTripTitle"))
                             .font(.blauerNue(.heavy, size: 20))
                             .foregroundStyle(.white)
-                        Text("Create a trip to get a weather-aware packing list built just for you.")
+                        Text(language.tr("dash.hero.noTripSubtitle"))
                             .font(.montserrat(size: 12))
                             .foregroundStyle(.white.opacity(0.55))
                             .multilineTextAlignment(.center)
                     }
-                    Text("Create a Trip")
+                    Text(language.tr("dash.hero.createFirstTrip"))
                         .font(.montserrat(.bold, size: 13))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 22).padding(.vertical, 11)
@@ -116,7 +117,7 @@ struct HeroCardView: View {
                     if !isPast {
                         Circle().fill(Color(hex: "7dd94a")).frame(width: 6, height: 6)
                     }
-                    Text(isPast ? "PAST TRIP" : "ACTIVE TRIP")
+                    Text((isPast ? language.tr("dash.pastTrip") : language.tr("dash.activeTripFull")).uppercased())
                         .font(.montserrat(.bold, size: 9))
                         .tracking(1.2)
                 }
@@ -128,16 +129,6 @@ struct HeroCardView: View {
                 )
                 .padding(16)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-
-                // A corner Share button (web's .bc-hero-btn--corner) is
-                // deliberately not here yet: ANY content anchored with a
-                // `.trailing`-based alignment in this exact ZStack renders
-                // nowhere at all (confirmed with a plain, unconditional
-                // Circle - .topTrailing and .bottomTrailing both render
-                // nothing, while .topLeading/.bottomLeading/.center all
-                // work), while the whole card's width/margins look visibly
-                // correct otherwise. Root cause not yet found - revisit
-                // before re-adding anything trailing-anchored here.
             }
         }
         // Without an explicit width here (before clipShape), an
@@ -149,13 +140,41 @@ struct HeroCardView: View {
         // a firm one.
         .frame(width: width, alignment: .leading)
         .frame(height: 260)
+        // Share is applied as an .overlay on the ALREADY width/height-
+        // constrained view (not as a child inside the ZStack above) -
+        // anything anchored toward the trailing edge directly inside that
+        // ZStack renders nowhere at all (confirmed with a plain,
+        // unconditional Circle, and again with an HStack+Spacer pushing to
+        // the trailing edge), while this outer-overlay approach (the same
+        // pattern ContactSupportSheet's closeButton already uses
+        // successfully) works correctly.
+        .overlay(alignment: .topTrailing) {
+            if let trip {
+                ShareLink(item: Self.shareURL(for: trip)) {
+                    Image(systemName: "square.and.arrow.up")
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundStyle(.white)
+                        .frame(width: 28, height: 28)
+                        .background(.white.opacity(0.18), in: Circle())
+                        .overlay(Circle().stroke(.white.opacity(0.3), lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+                .padding(16)
+            }
+        }
         .clipShape(RoundedRectangle(cornerRadius: 18))
         .shadow(color: .black.opacity(0.14), radius: 14, y: 8)
     }
 
     private func dateRangeText(_ trip: Trip) -> String {
-        guard let from = trip.fromDate, let to = trip.toDate else { return "Dates not set" }
+        guard let from = trip.fromDate, let to = trip.toDate else { return language.tr("dash.datesNotSet") }
         return "\(Self.display(from)) — \(Self.display(to))"
+    }
+
+    static func shareURL(for trip: Trip) -> URL {
+        let code = trip.inviteCode ?? trip.id
+        let encoded = code.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? code
+        return URL(string: "https://packmatesai.com/joinTrip.html?code=\(encoded)") ?? URL(string: "https://packmatesai.com")!
     }
 
     static func display(_ isoDate: String) -> String {
@@ -170,10 +189,11 @@ struct ProgressCardView: View {
     let pct: Int
     let packed: Int
     let total: Int
+    @State private var language = LanguageManager.shared
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("PACKING PROGRESS")
+            Text(language.tr("dash.progress.label").uppercased())
                 .font(.montserrat(.bold, size: 9))
                 .tracking(1.6)
                 .foregroundStyle(.white.opacity(0.55))
@@ -183,7 +203,7 @@ struct ProgressCardView: View {
                     Text("\(pct)%")
                         .font(.blauerNue(.heavy, size: 26))
                         .foregroundStyle(.white)
-                    Text(total > 0 ? "\(packed)/\(total) items packed" : "Create a trip to start")
+                    Text(total > 0 ? language.tr("dash.progress.itemsSub", ["packed": "\(packed)", "total": "\(total)"]) : language.tr("dash.progress.createTripToStart"))
                         .font(.montserrat(size: 10))
                         .foregroundStyle(.white.opacity(0.62))
                 }
@@ -247,6 +267,8 @@ struct ProgressRing: View {
 struct WeatherCardView: View {
     let destination: String?
     let weather: DashboardWeatherService.CurrentWeather?
+    @State private var language = LanguageManager.shared
+    @State private var tempUnit = TempUnitManager.shared
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -260,15 +282,15 @@ struct WeatherCardView: View {
                 HStack(spacing: 14) {
                     Text(weather.icon).font(.system(size: 40))
                     VStack(alignment: .leading, spacing: 1) {
-                        Text("\(weather.temp)°F").font(.blauerNue(.heavy, size: 26)).foregroundStyle(.white)
+                        Text(tempUnit.formatTemp(weather.temp)).font(.blauerNue(.heavy, size: 26)).foregroundStyle(.white)
                         Text(conditionLabel(weather.code)).font(.montserrat(size: 12)).foregroundStyle(.white.opacity(0.85))
-                        Text("Feels like \(weather.feelsLike)°").font(.montserrat(size: 10)).foregroundStyle(.white.opacity(0.65))
+                        Text(language.tr("dash.weather.feelsLikeValue", ["temp": tempUnit.formatTemp(weather.feelsLike, withUnit: false)])).font(.montserrat(size: 10)).foregroundStyle(.white.opacity(0.65))
                     }
                     Rectangle().fill(.white.opacity(0.18)).frame(width: 1).frame(maxHeight: .infinity)
                     VStack(alignment: .leading, spacing: 7) {
-                        weatherStat(icon: "thermometer.medium", label: "Feels like", value: "\(weather.feelsLike)°")
-                        weatherStat(icon: "humidity", label: "Humidity", value: "\(weather.humidity)%")
-                        weatherStat(icon: "wind", label: "Wind", value: "\(weather.wind) mph")
+                        weatherStat(icon: "thermometer.medium", label: language.tr("dash.weather.feelsLike"), value: tempUnit.formatTemp(weather.feelsLike, withUnit: false))
+                        weatherStat(icon: "humidity", label: language.tr("dash.weather.humidity"), value: "\(weather.humidity)%")
+                        weatherStat(icon: "wind", label: language.tr("dash.weather.wind"), value: "\(weather.wind) mph")
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -279,7 +301,7 @@ struct WeatherCardView: View {
                             VStack(spacing: 3) {
                                 Text(day.label).font(.montserrat(size: 9)).foregroundStyle(.white.opacity(0.7))
                                 Text(day.icon).font(.system(size: 16))
-                                Text("\(day.hi)°").font(.montserrat(.medium, size: 11)).foregroundStyle(.white)
+                                Text(tempUnit.formatTemp(day.hi, withUnit: false)).font(.montserrat(.medium, size: 11)).foregroundStyle(.white)
                             }
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 6)
@@ -288,11 +310,11 @@ struct WeatherCardView: View {
                     }
                 }
             } else {
-                Text("WEATHER").font(.montserrat(.bold, size: 9)).tracking(1.6).foregroundStyle(.white.opacity(0.5))
+                Text(language.tr("dash.weather.label").uppercased()).font(.montserrat(.bold, size: 9)).tracking(1.6).foregroundStyle(.white.opacity(0.5))
                 VStack(spacing: 6) {
                     Text("☀️").font(.system(size: 36))
-                    Text("Plan a trip first").font(.montserrat(.medium, size: 13)).foregroundStyle(.white)
-                    Text("No destination selected").font(.montserrat(size: 11)).foregroundStyle(.white.opacity(0.6))
+                    Text(language.tr("dash.weather.planTripFirst")).font(.montserrat(.medium, size: 13)).foregroundStyle(.white)
+                    Text(language.tr("dash.weather.noDestination")).font(.montserrat(size: 11)).foregroundStyle(.white.opacity(0.6))
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 22)
@@ -324,23 +346,23 @@ struct WeatherCardView: View {
 
     private func conditionLabel(_ code: Int) -> String {
         switch code {
-        case 0: "Sunny"
-        case 1: "Mostly Sunny"
-        case 2: "Partly Cloudy"
-        case 3: "Cloudy"
-        case 45, 48: "Foggy"
-        case 51, 53: "Drizzle"
-        case 55: "Drizzle"
-        case 61: "Light Rain"
-        case 63: "Rain"
-        case 65: "Heavy Rain"
-        case 71: "Light Snow"
-        case 73: "Snow"
-        case 75: "Heavy Snow"
-        case 80, 81: "Showers"
-        case 82: "Heavy Showers"
-        case 95, 96, 99: "Thunderstorm"
-        default: "Current Conditions"
+        case 0: language.tr("dash.weather.cond.sunny")
+        case 1: language.tr("dash.weather.cond.mostlySunny")
+        case 2: language.tr("dash.weather.cond.partlyCloudy")
+        case 3: language.tr("dash.weather.cond.cloudy")
+        case 45, 48: language.tr("dash.weather.cond.foggy")
+        case 51, 53: language.tr("dash.weather.cond.drizzle")
+        case 55: language.tr("dash.weather.cond.drizzle")
+        case 61: language.tr("dash.weather.cond.lightRain")
+        case 63: language.tr("dash.weather.cond.rain")
+        case 65: language.tr("dash.weather.cond.heavyRain")
+        case 71: language.tr("dash.weather.cond.lightSnow")
+        case 73: language.tr("dash.weather.cond.snow")
+        case 75: language.tr("dash.weather.cond.heavySnow")
+        case 80, 81: language.tr("dash.weather.cond.showers")
+        case 82: language.tr("dash.weather.cond.heavyShowers")
+        case 95, 96, 99: language.tr("dash.weather.cond.thunderstorm")
+        default: language.tr("dash.weather.currentConditions")
         }
     }
 }
@@ -469,6 +491,16 @@ struct TripGridCardView: View {
     let isActive: Bool
     let isPast: Bool
     let daysLabel: String
+    let onDelete: () -> Void
+
+    @State private var showDeleteConfirmation = false
+    @State private var language = LanguageManager.shared
+
+    private var shareURL: URL {
+        let code = owned.trip.inviteCode ?? owned.trip.id
+        let encoded = code.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? code
+        return URL(string: "https://packmatesai.com/joinTrip.html?code=\(encoded)") ?? URL(string: "https://packmatesai.com")!
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -487,7 +519,7 @@ struct TripGridCardView: View {
                 .saturation(isPast ? 0.65 : 1)
                 .brightness(isPast ? -0.12 : 0)
 
-                Text(isPast ? "PAST TRIP" : isActive ? "ACTIVE" : "SWITCH")
+                Text((isPast ? language.tr("dash.pastTrip") : isActive ? language.tr("dash.tripCard.active") : language.tr("dash.tripCard.switch")).uppercased())
                     .font(.montserrat(.bold, size: 9))
                     .tracking(0.9)
                     .foregroundStyle(.white)
@@ -501,20 +533,43 @@ struct TripGridCardView: View {
             .frame(height: 110)
             .clipped()
 
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 8) {
                 Text(owned.trip.name?.isEmpty == false ? owned.trip.name! : owned.trip.destination)
                     .font(.blauerNue(.heavy, size: 15))
                     .foregroundStyle(Brand.textPrimary)
                     .lineLimit(1)
-                HStack(spacing: 4) {
-                    Text(dateRangeText(owned.trip)).font(.montserrat(size: 11)).foregroundStyle(Brand.textTertiary)
-                    if !daysLabel.isEmpty {
-                        Text("·").foregroundStyle(Brand.textTertiary)
-                        Text(daysLabel).font(.montserrat(.medium, size: 11)).foregroundStyle(isPast ? Color(hex: "e67e22") : Brand.greenDark)
+                HStack {
+                    HStack(spacing: 4) {
+                        Text(dateRangeText(owned.trip)).font(.montserrat(size: 11)).foregroundStyle(Brand.textTertiary)
+                        if !daysLabel.isEmpty {
+                            Text("·").foregroundStyle(Brand.textTertiary)
+                            Text(daysLabel).font(.montserrat(.medium, size: 11)).foregroundStyle(isPast ? Color(hex: "e67e22") : Brand.greenDark)
+                        }
                     }
+                    Spacer()
+                    ShareLink(item: shareURL) {
+                        HStack(spacing: 5) {
+                            Image(systemName: "square.and.arrow.up").font(.system(size: 10, weight: .bold))
+                            Text(language.tr("dash.share")).font(.montserrat(.bold, size: 11))
+                        }
+                        .foregroundStyle(Brand.greenDark)
+                        .padding(.horizontal, 12).padding(.vertical, 7)
+                        .background(Brand.green.opacity(0.14), in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+
+                    Button {
+                        showDeleteConfirmation = true
+                    } label: {
+                        Image(systemName: "trash")
+                            .font(.system(size: 11, weight: .bold)).foregroundStyle(Color(hex: "c0392b"))
+                            .frame(width: 28, height: 28)
+                            .background(Brand.bg, in: RoundedRectangle(cornerRadius: 8))
+                    }
+                    .buttonStyle(.plain)
                 }
             }
-            .padding(.horizontal, 16).padding(.top, 14).padding(.bottom, 16)
+            .padding(.horizontal, 16).padding(.top, 14).padding(.bottom, 14)
         }
         .background(Brand.surface)
         .clipShape(RoundedRectangle(cornerRadius: 16))
@@ -524,10 +579,14 @@ struct TripGridCardView: View {
             }
         }
         .shadow(color: .black.opacity(0.05), radius: 8, y: 2)
+        .confirmationDialog(language.tr("dash.confirm.deleteTitle"), isPresented: $showDeleteConfirmation, titleVisibility: .visible) {
+            Button(language.tr("dash.confirm.deleteOk"), role: .destructive, action: onDelete)
+            Button(language.tr("profile.deleteModal.cancel"), role: .cancel) {}
+        }
     }
 
     private func dateRangeText(_ trip: Trip) -> String {
-        guard let from = trip.fromDate, let to = trip.toDate else { return "Dates not set" }
+        guard let from = trip.fromDate, let to = trip.toDate else { return language.tr("dash.datesNotSet") }
         return "\(HeroCardView.display(from)) – \(HeroCardView.display(to))"
     }
 

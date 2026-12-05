@@ -11,36 +11,64 @@ struct WelcomeView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 28) {
-                Spacer()
+            ZStack {
+                // Same gradient as Login/Signup's AuthBackground - a bare
+                // system-white screen here is exactly the kind of flash
+                // this app works hard to avoid everywhere else (splash,
+                // launch screen), since this is what a logged-out launch
+                // lands on right after the splash.
+                LinearGradient(
+                    colors: [Color(hex: "082233"), Brand.navyDeep, Brand.navy],
+                    startPoint: .topLeading, endPoint: .bottomTrailing
+                )
+                .ignoresSafeArea()
 
-                VStack(spacing: 8) {
-                    Text("Packmates")
-                        .font(.system(size: 34, weight: .bold, design: .rounded))
-                    Text("Pack smarter, together.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
+                VStack(spacing: 28) {
+                    Spacer()
 
-                Spacer()
-
-                VStack(spacing: 12) {
-                    NavigationLink(language.tr("login.signIn")) {
-                        LoginView()
+                    VStack(spacing: 10) {
+                        Image("LaunchIcon")
+                            .resizable().scaledToFit()
+                            .frame(width: 64, height: 64)
+                            .clipShape(RoundedRectangle(cornerRadius: 16))
+                            .shadow(color: .black.opacity(0.3), radius: 12, y: 6)
+                        Text("Packmates")
+                            .font(.blauerNue(.heavy, size: 30)).foregroundStyle(.white)
+                        Text("Pack smarter, together.")
+                            .font(.montserrat(size: 13)).foregroundStyle(.white.opacity(0.55))
                     }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
 
-                    NavigationLink(language.tr("signup.createAccountBtn")) {
-                        SignupView()
+                    Spacer()
+
+                    VStack(spacing: 12) {
+                        NavigationLink {
+                            LoginView()
+                        } label: {
+                            Text(language.tr("login.signIn"))
+                                .font(.montserrat(.bold, size: 14)).foregroundStyle(.white)
+                                .frame(maxWidth: .infinity).padding(.vertical, 14)
+                                .background(Brand.green, in: RoundedRectangle(cornerRadius: 12))
+                        }
+                        .buttonStyle(.plain)
+
+                        NavigationLink {
+                            SignupView()
+                        } label: {
+                            Text(language.tr("signup.createAccountBtn"))
+                                .font(.montserrat(.bold, size: 14)).foregroundStyle(.white)
+                                .frame(maxWidth: .infinity).padding(.vertical, 14)
+                                .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
+                                .overlay(RoundedRectangle(cornerRadius: 12).stroke(.white.opacity(0.18), lineWidth: 1))
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.bordered)
-                    .controlSize(.large)
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, 32)
+                    .padding(.bottom, 40)
                 }
-                .frame(maxWidth: .infinity)
-                .padding(.horizontal, 32)
-                .padding(.bottom, 40)
             }
+            .toolbar(.hidden, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
         }
     }
 }

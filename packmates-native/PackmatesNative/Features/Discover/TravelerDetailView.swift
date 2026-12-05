@@ -13,6 +13,7 @@ struct TravelerDetailView: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var coverPhotoURL: String?
+    @State private var language = LanguageManager.shared
     private let pexels = PexelsService()
 
     /// Real users: first name + last initial only ("Simon G."), never
@@ -31,7 +32,7 @@ struct TravelerDetailView: View {
 
     private var bioText: String {
         if !traveler.bio.isEmpty { return traveler.bio }
-        return traveler.isReal ? "This traveler hasn't added a bio yet." : ""
+        return traveler.isReal ? language.tr("discover.noBioYet") : ""
     }
 
     var body: some View {
@@ -45,7 +46,7 @@ struct TravelerDetailView: View {
                     HStack(spacing: 6) {
                         Text(displayName).font(.montserrat(.bold, size: 19)).foregroundStyle(Brand.textPrimary)
                         if traveler.isReal {
-                            Text("✓ Verified Packmates Member").font(.montserrat(.bold, size: 11)).foregroundStyle(Brand.green)
+                            Text(language.tr("discover.verifiedRealMember")).font(.montserrat(.bold, size: 11)).foregroundStyle(Brand.green)
                         }
                     }
 
@@ -57,10 +58,10 @@ struct TravelerDetailView: View {
                     if !traveler.memberSince.isEmpty || !traveler.gender.isEmpty || !traveler.level.isEmpty {
                         HStack(spacing: 14) {
                             if !traveler.memberSince.isEmpty {
-                                Label("Joined \(traveler.memberSince)", systemImage: "calendar")
+                                Text(language.tr("discover.joinedOn", ["date": traveler.memberSince]))
                             }
                             if !traveler.gender.isEmpty {
-                                Label(traveler.gender.capitalized, systemImage: "person.fill")
+                                Text(language.tr("discover.genderPrefix", ["gender": traveler.gender.capitalized]))
                             }
                             if !traveler.level.isEmpty {
                                 Text(traveler.level)
@@ -77,13 +78,13 @@ struct TravelerDetailView: View {
                         .padding(.vertical, 4)
 
                     if !traveler.travelStyles.isEmpty {
-                        chipSection("🧭 TRAVEL STYLE", traveler.travelStyles, style: .plain)
+                        chipSection(language.tr("discover.travelStyle").uppercased(), traveler.travelStyles, style: .plain)
                     }
                     if !traveler.places.isEmpty {
-                        chipSection("📍 FAVORITE DESTINATIONS", traveler.places, style: .place)
+                        chipSection(language.tr("discover.favoriteDestinations").uppercased(), traveler.places, style: .place)
                     }
                     if !traveler.activities.isEmpty {
-                        chipSection("📈 FAVORITE ACTIVITIES", traveler.activities, style: .activity)
+                        chipSection(language.tr("discover.favoriteActivities").uppercased(), traveler.activities, style: .activity)
                     }
 
                     // Real members' packing history was never fetched from
@@ -91,13 +92,13 @@ struct TravelerDetailView: View {
                     // rather than shown empty — matches the web app exactly.
                     if !traveler.isReal, !traveler.packingLists.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("🧳 RECENT PACKING LISTS")
+                            Text(language.tr("discover.recentPackingLists").uppercased())
                                 .font(.montserrat(.bold, size: 10)).tracking(0.8).foregroundStyle(Brand.textTertiary)
                             ForEach(traveler.packingLists) { list in
                                 HStack {
                                     Text(list.name).font(.montserrat(size: 14))
                                     Spacer()
-                                    Text("\(list.items) items").font(.montserrat(size: 13)).foregroundStyle(.secondary)
+                                    Text(language.tr("discover.itemsBadge", ["count": "\(list.items)"])).font(.montserrat(size: 13)).foregroundStyle(.secondary)
                                     Text(list.status).font(.montserrat(size: 11)).foregroundStyle(.secondary)
                                 }
                             }
@@ -180,7 +181,7 @@ struct TravelerDetailView: View {
                     if !viewModel.isFollowing(traveler) {
                         Image(systemName: "plus").font(.system(size: 11, weight: .bold))
                     }
-                    Text(viewModel.isFollowing(traveler) ? "Following" : "Packmate")
+                    Text(viewModel.isFollowing(traveler) ? language.tr("discover.packmateFollowing") : language.tr("discover.packmateFollow"))
                         .font(.montserrat(.bold, size: 13))
                 }
                 .foregroundStyle(.white)
@@ -200,11 +201,11 @@ struct TravelerDetailView: View {
 
     private var statsRow: some View {
         HStack(spacing: 0) {
-            stat(icon: "globe", label: "TRIPS", value: "\(traveler.trips)")
+            stat(icon: "globe", label: language.tr("discover.stats.trips").uppercased(), value: "\(traveler.trips)")
             Divider().frame(height: 36)
-            stat(icon: "mappin.circle", label: "COUNTRIES", value: "\(traveler.countries)")
+            stat(icon: "mappin.circle", label: language.tr("discover.stats.countries").uppercased(), value: "\(traveler.countries)")
             Divider().frame(height: 36)
-            stat(icon: "checklist", label: "ITEMS PACKED", value: itemsPackedDisplay)
+            stat(icon: "checklist", label: language.tr("discover.stats.itemsPacked").uppercased(), value: itemsPackedDisplay)
         }
         .padding(.vertical, 10)
         .overlay(RoundedRectangle(cornerRadius: 14).stroke(Brand.border, lineWidth: 1.5))

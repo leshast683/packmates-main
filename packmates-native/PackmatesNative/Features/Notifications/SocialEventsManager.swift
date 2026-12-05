@@ -78,15 +78,16 @@ actor SocialEventsManager {
         _ row: TripMemberRow, myUserId: UUID,
         notificationCenter: NotificationCenterService, tripRepository: TripRepository
     ) async {
+        let lang = await MainActor.run { LanguageManager.shared.currentLanguage }
         if row.userId == myUserId {
             // Someone else added me — my own voluntary join has
             // added_by == myUserId (or nil), nothing to announce then.
             guard let addedBy = row.addedBy, addedBy != myUserId else { return }
             let members = (try? await fetchMemberProfiles(tripId: row.tripId)) ?? []
-            let adderName = members.first { $0.userId == addedBy }?.name ?? "A packmate"
+            let adderName = members.first { $0.userId == addedBy }?.name ?? I18n.tr("tripPreview.aPackmate", language: lang)
             let trips = (try? await tripRepository.fetchTrips()) ?? []
             let destination = trips.first { $0.trip.id == row.tripId }?.trip.destination ?? "a trip"
-            let text = "**\(adderName)** added you to their trip to \(destination)! 🎒"
+            let text = I18n.tr("notif.default.addedToTrip", ["name": adderName, "destination": destination], language: lang)
             await notificationCenter.pushJoinNotification(text: text, tripName: destination, dedupId: "real_added_\(row.tripId)_\(myUserId)")
             return
         }
@@ -95,8 +96,8 @@ actor SocialEventsManager {
         let trips = (try? await tripRepository.fetchTrips()) ?? []
         guard let myTrip = trips.first(where: { $0.trip.id == row.tripId }) else { return }
         let members = (try? await fetchMemberProfiles(tripId: row.tripId)) ?? []
-        let joinerName = members.first { $0.userId == row.userId }?.name ?? "A packmate"
-        let text = "**\(joinerName)** joined your trip to \(myTrip.trip.destination)! 🎒"
+        let joinerName = members.first { $0.userId == row.userId }?.name ?? I18n.tr("tripPreview.aPackmate", language: lang)
+        let text = I18n.tr("notif.default.joinedYourTrip", ["name": joinerName, "destination": myTrip.trip.destination], language: lang)
         await notificationCenter.pushJoinNotification(text: text, tripName: myTrip.trip.destination, dedupId: "real_join_\(row.tripId)_\(row.userId)")
     }
 
@@ -136,12 +137,13 @@ actor SocialEventsManager {
             .execute()
             .value) ?? []
 
+        let lang = await MainActor.run { LanguageManager.shared.currentLanguage }
         for row in added {
             let members = (try? await Self.fetchMemberProfiles(tripId: row.tripId)) ?? []
-            let adderName = members.first { $0.userId == row.addedBy }?.name ?? "A packmate"
+            let adderName = members.first { $0.userId == row.addedBy }?.name ?? I18n.tr("tripPreview.aPackmate", language: lang)
             let trips = (try? await tripRepository.fetchTrips()) ?? []
             let destination = trips.first { $0.trip.id == row.tripId }?.trip.destination ?? "a trip"
-            let text = "**\(adderName)** added you to their trip to \(destination)! 🎒"
+            let text = I18n.tr("notif.default.addedToTrip", ["name": adderName, "destination": destination], language: lang)
             await notificationCenter.pushJoinNotification(text: text, tripName: destination, dedupId: "real_added_\(row.tripId)_\(myUserId)")
         }
 

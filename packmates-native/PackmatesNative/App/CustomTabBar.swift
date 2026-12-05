@@ -7,6 +7,7 @@ import SwiftUI
 /// the app.
 struct CustomTabBar: View {
     @Environment(TabRouter.self) private var tabRouter
+    @State private var language = LanguageManager.shared
 
     private let barHeight: CGFloat = 72
     private let notchRadius: CGFloat = 34
@@ -25,18 +26,18 @@ struct CustomTabBar: View {
                 .padding(.top, fabRise)
 
             HStack(spacing: 0) {
-                tabButton(.home, systemImage: "house", label: "Home")
-                tabButton(.discover, systemImage: "safari", label: "Discover")
+                tabButton(.home, systemImage: "house", label: language.tr("nav.home"))
+                tabButton(.discover, systemImage: "safari", label: language.tr("nav.discover"))
                 VStack(spacing: 2) {
                     Color.clear.frame(width: 22, height: 22)
-                    Text("New Trip")
+                    Text(language.tr("nav.newTrip"))
                         .font(.montserrat(.medium, size: 9))
                         .foregroundStyle(.white)
                 }
                 .padding(.vertical, 8)
                 .frame(maxWidth: .infinity)
-                tabButton(.packing, label: "Packing") { BackpackIcon() }
-                tabButton(.profile, systemImage: "person", label: "Profile")
+                tabButton(.packing, label: language.tr("nav.packing")) { BackpackIcon() }
+                tabButton(.profile, systemImage: "person", label: language.tr("nav.profile"))
             }
             .padding(.horizontal, 10)
             .frame(height: barHeight)

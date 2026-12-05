@@ -7,11 +7,11 @@ final class HomeViewModel {
     enum TimeOfDay: String {
         case morning, afternoon, evening
 
-        var greeting: String {
+        var greetingKey: String {
             switch self {
-            case .morning: "Good morning,"
-            case .afternoon: "Good afternoon,"
-            case .evening: "Good evening,"
+            case .morning: "dash.greeting.morning"
+            case .afternoon: "dash.greeting.afternoon"
+            case .evening: "dash.greeting.evening"
             }
         }
 

@@ -187,7 +187,7 @@ final class NewTripViewModel {
             await packingStateRepository.save(tripId: tripId, userId: userId, state: PackingState())
             return true
         } catch {
-            errorMessage = "Couldn't save the trip. Please try again."
+            errorMessage = LanguageManager.shared.tr("newTrip.saveError")
             return false
         }
     }

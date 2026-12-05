@@ -28,6 +28,7 @@ final class ResetPasswordViewModel {
 /// matching login.html's own in-page reset panel (#resetForm).
 struct ResetPasswordView: View {
     @State private var viewModel = ResetPasswordViewModel()
+    @State private var language = LanguageManager.shared
 
     var body: some View {
         AuthBackground {
@@ -35,7 +36,7 @@ struct ResetPasswordView: View {
                 VStack(spacing: 14) {
                     Image(systemName: "envelope.badge")
                         .font(.system(size: 40)).foregroundStyle(Brand.green)
-                    Text("Check your email").font(.blauerNue(.bold, size: 19)).foregroundStyle(.white)
+                    Text(language.tr("login.resetLinkSent")).font(.blauerNue(.bold, size: 19)).foregroundStyle(.white)
                     Text("If an account exists for \(viewModel.email), a reset link is on its way.")
                         .font(.montserrat(size: 12.5))
                         .multilineTextAlignment(.center)
@@ -46,8 +47,8 @@ struct ResetPasswordView: View {
                 VStack(spacing: 0) {
                     AuthLogo()
 
-                    Text("Reset Password").font(.blauerNue(.bold, size: 22)).foregroundStyle(.white)
-                    Text("We'll email you a link to get back in")
+                    Text(language.tr("login.resetPasswordTitle")).font(.blauerNue(.bold, size: 22)).foregroundStyle(.white)
+                    Text(language.tr("login.resetPasswordSubtitle"))
                         .font(.montserrat(size: 12)).foregroundStyle(.white.opacity(0.4))
                         .padding(.bottom, 22)
 
@@ -56,8 +57,8 @@ struct ResetPasswordView: View {
                     }
 
                     VStack(alignment: .leading, spacing: 6) {
-                        AuthFieldLabel(text: "Email")
-                        TextField("you@example.com", text: $viewModel.email)
+                        AuthFieldLabel(text: language.tr("login.yourEmail"))
+                        TextField(language.tr("login.emailPlaceholder"), text: $viewModel.email)
                             .authFieldStyle()
                             .textContentType(.emailAddress)
                             .keyboardType(.emailAddress)
@@ -66,7 +67,7 @@ struct ResetPasswordView: View {
                     }
                     .padding(.bottom, 20)
 
-                    AuthSubmitButton(title: "Send Reset Link", isLoading: viewModel.isLoading, isDisabled: viewModel.email.isEmpty) {
+                    AuthSubmitButton(title: language.tr("login.sendResetLink"), isLoading: viewModel.isLoading, isDisabled: viewModel.email.isEmpty) {
                         Task { await viewModel.submit() }
                     }
                 }
