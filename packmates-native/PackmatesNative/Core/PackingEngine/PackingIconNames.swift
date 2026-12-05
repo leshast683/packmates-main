@@ -15,6 +15,22 @@ enum PackingIconNames {
     /// generic inline fallback (only "Clothing::Robe::*" today, which is
     /// never actually suggested — see ItemDatabaseReachabilityTests).
     static let lookup: [String: String] = [
+        "Cold Weather::Beanie::": "icon_item_beanie",
+        "Cold Weather::Beanie::female": "icon_item_beanie",
+        "Cold Weather::Beanie::male": "icon_item_beanie",
+        "Cold Weather::Beanie::nonbinary": "icon_item_beanie",
+        "Cold Weather::Ear Muffs::": "icon_item_ear_muffs",
+        "Cold Weather::Ear Muffs::female": "icon_item_ear_muffs",
+        "Cold Weather::Ear Muffs::male": "icon_item_ear_muffs",
+        "Cold Weather::Ear Muffs::nonbinary": "icon_item_ear_muffs",
+        "Hiking::Portable Speaker::": "icon_portable_speaker",
+        "Hiking::Portable Speaker::female": "icon_portable_speaker",
+        "Hiking::Portable Speaker::male": "icon_portable_speaker",
+        "Hiking::Portable Speaker::nonbinary": "icon_portable_speaker",
+        "Camping::Portable Speaker::": "icon_portable_speaker",
+        "Camping::Portable Speaker::female": "icon_portable_speaker",
+        "Camping::Portable Speaker::male": "icon_portable_speaker",
+        "Camping::Portable Speaker::nonbinary": "icon_portable_speaker",
         "Accessories::Bracelet::": "icon_bracelet_female",
         "Accessories::Bracelet::female": "icon_bracelet_female",
         "Accessories::Bracelet::male": "icon_bracelet_male",

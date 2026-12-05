@@ -52,6 +52,37 @@ enum PackingCategory: String, CaseIterable {
     case citySightseeing = "City Sightseeing"
     case dining = "Dining"
     case cruise = "Cruise"
+
+    var translationKey: String {
+        switch self {
+        case .essentials: "pack.category.essentials"
+        case .toiletries: "pack.category.toiletries"
+        case .accessories: "pack.category.accessories"
+        case .clothing: "pack.category.clothing"
+        case .shoes: "pack.category.shoes"
+        case .electronics: "pack.category.electronics"
+        case .businessTrip: "pack.category.businessTrip"
+        case .gym: "pack.category.gym"
+        case .beach: "pack.category.beach"
+        case .swimming: "pack.category.swimming"
+        case .snowSports: "pack.category.snowSports"
+        case .hiking: "pack.category.hiking"
+        case .camping: "pack.category.camping"
+        case .rainyWeather: "pack.category.rainyWeather"
+        case .hotSunnyWeather: "pack.category.hotSunnyWeather"
+        case .snowyWeather: "pack.category.snowyWeather"
+        case .windyWeather: "pack.category.windyWeather"
+        case .coldWeather: "pack.category.coldWeather"
+        case .nightOut: "pack.category.nightOut"
+        case .baby: "pack.category.baby"
+        case .themePark: "pack.category.themePark"
+        case .festival: "pack.category.festival"
+        case .roadTrip: "pack.category.roadTrip"
+        case .citySightseeing: "pack.category.citySightseeing"
+        case .dining: "pack.category.dining"
+        case .cruise: "pack.category.cruise"
+        }
+    }
 }
 
 enum ItemDatabase {
@@ -230,7 +261,7 @@ enum ItemDatabase {
             PackingItem(name: "Waterproof Phone Case", suggest: { p, _ in p.beach || p.swimming }),
             PackingItem(name: "Aloe Vera Gel", shared: true, suggest: { p, _ in p.beach || p.hot }),
             PackingItem(name: "Snorkel Set", suggest: { p, _ in p.beach }),
-            PackingItem(name: "Portable Speaker", shared: true, suggest: { p, _ in p.beach || p.hiking || p.camping }),
+            PackingItem(name: "Portable Speaker", shared: true, suggest: { p, _ in p.beach }),
             PackingItem(name: "UV Protection Shirt", suggest: { p, _ in p.beach }),
         ]),
         (.swimming, [
@@ -243,9 +274,9 @@ enum ItemDatabase {
             PackingItem(name: "Ski Jacket", suggest: { p, _ in p.ski }),
             PackingItem(name: "Ski Pants", suggest: { p, _ in p.ski }),
             PackingItem(name: "Gloves", suggest: { p, _ in p.ski }),
-            PackingItem(name: "Beanie", suggest: { p, _ in p.ski || p.cold }),
+            PackingItem(name: "Beanie", suggest: { p, _ in p.ski }),
             PackingItem(name: "Ski Goggles", suggest: { p, _ in p.ski }),
-            PackingItem(name: "Wool Socks", suggest: { p, _ in p.ski || p.cold }),
+            PackingItem(name: "Wool Socks", suggest: { p, _ in p.ski }),
             PackingItem(name: "Ski Boots", suggest: { p, _ in p.ski }),
         ]),
         (.hiking, [
@@ -259,6 +290,7 @@ enum ItemDatabase {
             PackingItem(name: "Hydration Pack", suggest: { p, _ in p.hiking }),
             PackingItem(name: "First Aid Kit", shared: true, suggest: { p, _ in p.hiking || p.camping || p.roadTrip || p.ski }),
             PackingItem(name: "Band-Aids", shared: true, suggest: { p, _ in p.hiking }),
+            PackingItem(name: "Portable Speaker", shared: true, suggest: { p, _ in p.hiking }),
         ]),
         (.camping, [
             PackingItem(name: "Tent", shared: true, suggest: { p, _ in p.camping }),
@@ -267,6 +299,7 @@ enum ItemDatabase {
             PackingItem(name: "Food", suggest: { p, _ in p.camping }),
             PackingItem(name: "Insect Repellent", shared: true, suggest: { p, _ in p.camping }),
             PackingItem(name: "Firestarter", shared: true, suggest: { p, _ in p.camping }),
+            PackingItem(name: "Portable Speaker", shared: true, suggest: { p, _ in p.camping }),
         ]),
         (.rainyWeather, [
             PackingItem(name: "Umbrella", shared: true, suggest: { p, _ in p.rainy }),
@@ -284,27 +317,23 @@ enum ItemDatabase {
             PackingItem(name: "Portable Fan", shared: true, suggest: { p, _ in p.hot }),
         ]),
         (.snowyWeather, [
-            PackingItem(name: "Thermal Socks", suggest: { p, _ in p.snowy || p.cold }),
-            PackingItem(name: "Scarf", suggest: { p, _ in p.snowy || p.cold }),
+            PackingItem(name: "Thermal Socks", suggest: { p, _ in p.snowy }),
+            PackingItem(name: "Scarf", suggest: { p, _ in p.snowy }),
             PackingItem(name: "Snow Boots", suggest: { p, _ in p.snowy }),
-            PackingItem(name: "Hand Warmers", suggest: { p, _ in p.snowy || p.cold }),
-            PackingItem(name: "Thermal Underwear", suggest: { p, _ in p.snowy || p.cold }),
+            PackingItem(name: "Hand Warmers", suggest: { p, _ in p.snowy }),
+            PackingItem(name: "Thermal Underwear", suggest: { p, _ in p.snowy }),
             PackingItem(name: "Heavy Puffer Jacket", suggest: { p, _ in p.snowy }),
         ]),
         (.windyWeather, [
-            PackingItem(name: "Lip Balm", suggest: { p, _ in p.windy || p.cold }),
+            PackingItem(name: "Lip Balm", suggest: { p, _ in p.windy }),
             PackingItem(name: "Windbreaker Jacket", suggest: { p, _ in p.windy }),
             PackingItem(name: "Hair Ties", suggest: { p, g in g != "male" && p.windy }),
-            // Beanie/Ear Muffs are cold-weather headwear, not generically
-            // "windy" ones — `p.windy || p.cold` suggested them for any
-            // windy trip at all, including a hot windy beach day (e.g.
-            // Miami), which is wrong. Only suggest them for actual cold.
-            PackingItem(name: "Beanie", suggest: { p, _ in p.cold }),
-            PackingItem(name: "Ear Muffs", suggest: { p, _ in p.cold }),
             PackingItem(name: "Eye Drops", shared: true, suggest: { p, _ in p.windy }),
         ]),
         (.coldWeather, [
             PackingItem(name: "Warm Boots", suggest: { p, _ in p.cold || p.snowy }),
+            PackingItem(name: "Beanie", suggest: { p, _ in p.cold }),
+            PackingItem(name: "Ear Muffs", suggest: { p, _ in p.cold }),
             PackingItem(name: "Scarf", suggest: { p, _ in p.cold || p.snowy }),
             PackingItem(name: "Heavy Coat", suggest: { p, _ in p.cold || p.snowy }),
             PackingItem(name: "Wool Socks", suggest: { p, _ in p.cold || p.snowy }),
@@ -376,7 +405,7 @@ enum ItemDatabase {
             PackingItem(name: "Clear Backpack", suggest: { p, _ in p.festival }),
             PackingItem(name: "Bandana", suggest: { p, _ in p.festival }),
             PackingItem(name: "Cowboy Hat", suggest: { p, _ in p.festival }),
-            PackingItem(name: "Ear Plugs", shared: true, suggest: { p, _ in p.festival || p.nightOut }),
+            PackingItem(name: "Ear Plugs", shared: true, suggest: { p, _ in p.festival }),
             PackingItem(name: "Body Glitter", shared: true, suggest: { p, _ in p.festival }),
             PackingItem(name: "Folding Hand Fan", shared: true, suggest: { p, _ in p.festival }),
             PackingItem(name: "Wristband", suggest: { p, _ in p.festival }),

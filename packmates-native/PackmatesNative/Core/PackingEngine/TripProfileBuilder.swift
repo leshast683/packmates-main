@@ -139,7 +139,11 @@ enum TripProfileBuilder {
 
         // Activities can modify the weather profile.
         if beach { hot = true }
-        if ski { cold = true; snowy = true }
+        // Snow Sports is an activity, not a forecast: it implies cold-weather
+        // gear, but must NOT fabricate `snowy` — that flag is reserved for
+        // real snow in the forecast (otherwise a ski-themed Lisbon trip gets
+        // Snowy Weather items with no snow anywhere in its forecast).
+        if ski { cold = true }
 
         // Unknown destinationCountry defaults to international: suggesting
         // Passport when it isn't needed is a minor inconvenience, silently
