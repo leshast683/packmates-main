@@ -145,6 +145,16 @@ module.exports = async function handler(req, res) {
     .filter(e => e.item && !e.item.shared && e.item.per)
     .map(e => `${e.key} (now ${defaultQtyFor(e.item, tripData)})`);
 
+  /* Every item already on the list, by name. The model used to see only
+     the ~11 quantity-adjustable ones, so it had no idea the other ~91
+     existed and happily proposed things that were already there under a
+     different name — "Thermal Base Layer" next to the Thermal Underwear
+     it couldn't see. Names only, comma-separated: cheap, and it's the
+     only way the model can avoid duplicating the list. */
+  const alreadyOnList = [...new Set(
+    suggestedKeys.map(k => k.split('::')[1]).filter(Boolean)
+  )].join(', ');
+
   const days = tripDays(tripData);
   const activities = tripData.activityCategories.join(', ') || 'none specified';
   const weather = tripData.weatherTags.join(', ') || 'unknown';
@@ -157,6 +167,9 @@ Dates: ${tripData.fromDate || 'unspecified'} to ${tripData.toDate || 'unspecifie
 Travellers: ${tripData.travelers}
 Activities: ${activities}
 Forecast tags: ${weather}
+
+ALREADY ON THE LIST — never propose any of these in "added" or "maybe", and never a synonym or restatement of one (a "Thermal Base Layer" is Thermal Underwear; a "Rain Shell" is a Rain Jacket):
+${alreadyOnList}
 
 The engine sets quantities from trip length and headcount alone. It knows nothing about climate, humidity, laundry access, or dress codes. Adjust ONLY the quantities that are genuinely wrong, and only for these items:
 ${adjustable.join('\n')}

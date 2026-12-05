@@ -376,7 +376,7 @@ function buildItemRow(cat, name, isCustom) {
     const aiAdded = cat === AI_HINT_CATEGORY
         ? hintAddedItems(aiHints).find(a => a.name === name)
         : cat === AI_MAYBE_CATEGORY
-        ? hintMaybeItems(aiHints).find(a => a.name === name)
+        ? maybeItemsFor(profile, aiHints, dismissed).find(a => a.name === name)
         : null;
     /* Math.max(1, ...) because a quantity of 0 is meaningless on a packing
        list and must never render. Neither +/- button can produce one (both
