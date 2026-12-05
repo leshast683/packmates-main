@@ -13,11 +13,18 @@ struct PackingItem: Sendable {
     /// memberwise init entirely rather than becoming optional, the same
     /// gotcha TripProfileInput.weatherTags hit earlier.
     let shared: Bool
+    /// How this item's default quantity scales with trip length, mirroring
+    /// lib/packing-items.js's `per` field: `.day` is worn once a day,
+    /// `.few` is re-worn every few days, `.trip` is one per traveler.
+    let per: QtyScale
     let suggest: @Sendable (TripProfile, Gender) -> Bool
 
-    init(name: String, shared: Bool = false, suggest: @escaping @Sendable (TripProfile, Gender) -> Bool) {
+    enum QtyScale: Sendable { case trip, few, day }
+
+    init(name: String, shared: Bool = false, per: QtyScale = .trip, suggest: @escaping @Sendable (TripProfile, Gender) -> Bool) {
         self.name = name
         self.shared = shared
+        self.per = per
         self.suggest = suggest
     }
 }
@@ -154,38 +161,38 @@ enum ItemDatabase {
         ]),
         (.clothing, [
             PackingItem(name: "Denim Jacket", suggest: { p, _ in p.citySightseeing || p.nightOut }),
-            PackingItem(name: "T-Shirts", suggest: { _, _ in true }),
-            PackingItem(name: "Tank Tops", suggest: { p, _ in p.hot || p.beach || p.gym }),
-            PackingItem(name: "Long Sleeve Shirts", suggest: { p, _ in !p.hot || p.hiking || p.camping }),
-            PackingItem(name: "Button-Down Shirts", suggest: { p, _ in p.business }),
-            PackingItem(name: "Blouse", suggest: { p, g in g != "male" && (p.business || p.hot) }),
+            PackingItem(name: "T-Shirts", per: .day, suggest: { _, _ in true }),
+            PackingItem(name: "Tank Tops", per: .day, suggest: { p, _ in p.hot || p.beach || p.gym }),
+            PackingItem(name: "Long Sleeve Shirts", per: .day, suggest: { p, _ in !p.hot || p.hiking || p.camping }),
+            PackingItem(name: "Button-Down Shirts", per: .day, suggest: { p, _ in p.business }),
+            PackingItem(name: "Blouse", per: .day, suggest: { p, g in g != "male" && (p.business || p.hot) }),
             PackingItem(name: "Hoodie", suggest: { p, _ in !p.hot && !p.beach }),
             PackingItem(name: "Cardigan", suggest: { p, _ in !p.hot || p.business }),
             PackingItem(name: "Sweater", suggest: { p, _ in p.cold || p.snowy }),
             PackingItem(name: "Vest", suggest: { p, _ in p.cold || p.hiking }),
-            PackingItem(name: "Jeans", suggest: { p, _ in !p.hot && !p.beach }),
-            PackingItem(name: "Pants", suggest: { p, _ in !p.beach || p.business || p.hiking }),
-            PackingItem(name: "Chinos", suggest: { p, _ in p.business || (!p.hot && !p.beach) }),
-            PackingItem(name: "Sweatpants", suggest: { p, _ in p.gym || p.camping }),
-            PackingItem(name: "Leggings", suggest: { p, _ in p.gym || p.hiking || p.cold }),
-            PackingItem(name: "Shorts", suggest: { p, _ in p.hot || p.beach || p.gym }),
-            PackingItem(name: "Skirt", suggest: { p, g in g != "male" && (p.hot || p.beach || (p.business && !p.cold)) }),
+            PackingItem(name: "Jeans", per: .few, suggest: { p, _ in !p.hot && !p.beach }),
+            PackingItem(name: "Pants", per: .few, suggest: { p, _ in !p.beach || p.business || p.hiking }),
+            PackingItem(name: "Chinos", per: .few, suggest: { p, _ in p.business || (!p.hot && !p.beach) }),
+            PackingItem(name: "Sweatpants", per: .few, suggest: { p, _ in p.gym || p.camping }),
+            PackingItem(name: "Leggings", per: .few, suggest: { p, _ in p.gym || p.hiking || p.cold }),
+            PackingItem(name: "Shorts", per: .few, suggest: { p, _ in p.hot || p.beach || p.gym }),
+            PackingItem(name: "Skirt", per: .few, suggest: { p, g in g != "male" && (p.hot || p.beach || (p.business && !p.cold)) }),
             PackingItem(name: "Dress", suggest: { p, g in g != "male" && (p.hot || p.beach || (p.business && !p.cold)) }),
             PackingItem(name: "Sarong", suggest: { p, g in g != "male" && p.sarongDest }),
             PackingItem(name: "Rain Jacket", suggest: { p, _ in p.rainy || p.hiking || p.camping }),
             PackingItem(name: "Coat", suggest: { p, _ in p.cold || p.snowy }),
-            PackingItem(name: "Underwear", suggest: { _, _ in true }),
-            PackingItem(name: "Sports Bra", suggest: { p, g in g != "male" && (p.gym || p.beach || p.hiking || p.swimming) }),
-            PackingItem(name: "Socks", suggest: { _, _ in true }),
+            PackingItem(name: "Underwear", per: .day, suggest: { _, _ in true }),
+            PackingItem(name: "Sports Bra", per: .day, suggest: { p, g in g != "male" && (p.gym || p.beach || p.hiking || p.swimming) }),
+            PackingItem(name: "Socks", per: .day, suggest: { _, _ in true }),
             PackingItem(name: "Thermal Underwear", suggest: { p, _ in p.cold || p.snowy || p.ski }),
-            PackingItem(name: "Pajamas", suggest: { _, _ in true }),
+            PackingItem(name: "Pajamas", per: .few, suggest: { _, _ in true }),
             PackingItem(name: "Scarf", suggest: { p, _ in p.cold || p.snowy }),
             PackingItem(name: "Gloves", suggest: { p, _ in p.ski }),
             PackingItem(name: "Beanie", suggest: { p, _ in p.cold || p.snowy || p.ski }),
-            PackingItem(name: "Wool Socks", suggest: { p, _ in p.cold || p.snowy || p.ski || p.hiking }),
+            PackingItem(name: "Wool Socks", per: .day, suggest: { p, _ in p.cold || p.snowy || p.ski || p.hiking }),
             PackingItem(name: "Leather Jacket", suggest: { p, _ in !p.beach && !p.gym && !p.hiking && !p.hot }),
             PackingItem(name: "Beret", suggest: { _, g in g != "male" }),
-            PackingItem(name: "Bra", suggest: { _, g in g != "male" }),
+            PackingItem(name: "Bra", per: .day, suggest: { _, g in g != "male" }),
             PackingItem(name: "Tracksuit", suggest: { p, _ in p.gym || p.camping }),
             PackingItem(name: "Robe", suggest: { _, _ in false }),
             PackingItem(name: "Headband", suggest: { _, g in g != "male" }),
@@ -228,8 +235,8 @@ enum ItemDatabase {
             PackingItem(name: "E-Reader", shared: true, suggest: { _, _ in true }),
         ]),
         (.businessTrip, [
-            PackingItem(name: "Dress Shirts", suggest: { p, _ in p.business }),
-            PackingItem(name: "Dress Pants", suggest: { p, _ in p.business }),
+            PackingItem(name: "Dress Shirts", per: .day, suggest: { p, _ in p.business }),
+            PackingItem(name: "Dress Pants", per: .few, suggest: { p, _ in p.business }),
             PackingItem(name: "Blazer", suggest: { p, _ in p.business }),
             PackingItem(name: "Suit", suggest: { p, g in g != "female" && p.business }),
             PackingItem(name: "Pencil Skirt", suggest: { p, g in g != "male" && p.business }),
@@ -239,13 +246,13 @@ enum ItemDatabase {
             PackingItem(name: "Notebook", suggest: { p, _ in p.business }),
         ]),
         (.gym, [
-            PackingItem(name: "Workout Clothes", suggest: { p, _ in p.gym }),
+            PackingItem(name: "Workout Clothes", per: .few, suggest: { p, _ in p.gym }),
             PackingItem(name: "Sports Shoes", suggest: { p, _ in p.gym }),
             PackingItem(name: "Gym Towel", suggest: { p, _ in p.gym }),
             PackingItem(name: "Water Bottle", suggest: { p, _ in p.gym }),
             PackingItem(name: "Electrolyte Packets", suggest: { p, _ in p.gym }),
             PackingItem(name: "Gym Bag", suggest: { p, _ in p.gym }),
-            PackingItem(name: "Ankle Socks", suggest: { p, _ in p.gym }),
+            PackingItem(name: "Ankle Socks", per: .day, suggest: { p, _ in p.gym }),
             PackingItem(name: "Yoga Mat", suggest: { p, g in g != "male" && p.gym }),
             PackingItem(name: "Protein Shaker", suggest: { p, _ in p.gym }),
         ]),
@@ -281,7 +288,7 @@ enum ItemDatabase {
         ]),
         (.hiking, [
             PackingItem(name: "Hiking Boots", suggest: { p, _ in p.hiking }),
-            PackingItem(name: "Hiking Socks", suggest: { p, _ in p.hiking }),
+            PackingItem(name: "Hiking Socks", per: .day, suggest: { p, _ in p.hiking }),
             PackingItem(name: "Backpack", suggest: { p, _ in p.hiking || p.camping }),
             PackingItem(name: "Rain Jacket", suggest: { p, _ in p.hiking && p.rainy }),
             PackingItem(name: "Sunscreen", shared: true, suggest: { p, _ in p.hiking }),
@@ -317,7 +324,7 @@ enum ItemDatabase {
             PackingItem(name: "Portable Fan", shared: true, suggest: { p, _ in p.hot }),
         ]),
         (.snowyWeather, [
-            PackingItem(name: "Thermal Socks", suggest: { p, _ in p.snowy }),
+            PackingItem(name: "Thermal Socks", per: .day, suggest: { p, _ in p.snowy }),
             PackingItem(name: "Scarf", suggest: { p, _ in p.snowy }),
             PackingItem(name: "Snow Boots", suggest: { p, _ in p.snowy }),
             PackingItem(name: "Hand Warmers", suggest: { p, _ in p.snowy }),
@@ -352,7 +359,7 @@ enum ItemDatabase {
             PackingItem(name: "Cocktail Dress", suggest: { p, g in g != "male" && p.nightOut }),
             PackingItem(name: "Heels", suggest: { p, g in g != "male" && p.nightOut }),
             PackingItem(name: "Dress Shoes", suggest: { p, g in g != "female" && p.nightOut }),
-            PackingItem(name: "Polo Shirt", suggest: { p, g in g != "female" && p.nightOut }),
+            PackingItem(name: "Polo Shirt", per: .few, suggest: { p, g in g != "female" && p.nightOut }),
             PackingItem(name: "Blazer", suggest: { p, _ in p.nightOut }),
             PackingItem(name: "Clutch Purse", suggest: { p, g in g != "male" && p.nightOut }),
             PackingItem(name: "Perfume/Cologne", suggest: { p, _ in p.nightOut }),
@@ -461,5 +468,12 @@ enum ItemDatabase {
     static func isShared(category: PackingCategory, name: String) -> Bool {
         guard let entry = all.first(where: { $0.category == category }) else { return false }
         return entry.items.first(where: { $0.name == name })?.shared ?? false
+    }
+
+    /// Scaling tier for an item, same lookup as `isShared`. A custom
+    /// (user-typed) item has no match and defaults to one per traveler.
+    static func qtyScale(category: PackingCategory, name: String) -> PackingItem.QtyScale {
+        guard let entry = all.first(where: { $0.category == category }) else { return .trip }
+        return entry.items.first(where: { $0.name == name })?.per ?? .trip
     }
 }

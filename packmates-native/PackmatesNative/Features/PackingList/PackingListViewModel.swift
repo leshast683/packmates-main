@@ -53,9 +53,31 @@ final class PackingListViewModel {
     /// gear, etc.) are the opposite case - communal group gear nobody
     /// expects one-per-person - so they stay at 1 regardless of
     /// travelers, matching web's defaultQty(item).
+    /// Port of web's defaultQtyFor(): quantity scales with BOTH traveler
+    /// count and trip length. Daily wear is capped at a week because past
+    /// that you're doing laundry, not packing 14 shirts.
+    private static let qtyDailyCap = 7
+    private static let qtyFewCap = 4
+
+    /// A 4-night trip still needs 5 days of clothing.
+    private var tripDays: Int {
+        let f = DateFormatter()
+        f.dateFormat = "yyyy-MM-dd"
+        f.timeZone = TimeZone(identifier: "UTC")
+        guard let fromStr = trip.fromDate, let toStr = trip.toDate,
+              let from = f.date(from: fromStr), let to = f.date(from: toStr) else { return 1 }
+        let nights = Int((to.timeIntervalSince(from) / 86400).rounded())
+        return max(1, min(60, nights + 1))
+    }
+
     private func defaultQty(category: PackingCategory, name: String) -> Int {
         if ItemDatabase.isShared(category: category, name: name) { return 1 }
-        return max(1, min(100, trip.travelers))
+        let travelers = max(1, min(100, trip.travelers))
+        switch ItemDatabase.qtyScale(category: category, name: name) {
+        case .day: return travelers * min(tripDays, Self.qtyDailyCap)
+        case .few: return travelers * min(Int(ceil(Double(tripDays) / 3)), Self.qtyFewCap)
+        case .trip: return travelers
+        }
     }
 
     init(trip: Trip) {

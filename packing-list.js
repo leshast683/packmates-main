@@ -17,8 +17,7 @@ const profile     = buildTripProfile(tripData);
 // traveler-count guess same as before - there's no way to know if a
 // custom item is meant to be shared.
 function defaultQty(item) {
-    if (item?.shared) return 1;
-    return Math.max(1, Math.min(100, parseInt(tripData.travelers) || 1));
+    return defaultQtyFor(item, tripData);
 }
 const userGender  = (() => { try { return (Auth?.getSession?.()?.gender) || JSON.parse(localStorage.getItem('pm_session') || 'null')?.gender || 'nonbinary'; } catch { return 'nonbinary'; } })();
 /* A SOLO trip's suggested set should reflect the one person actually
@@ -38,7 +37,14 @@ const userGender  = (() => { try { return (Auth?.getSession?.()?.gender) || JSON
    _suggestForList/_couldEverSuggestForList below read listGender's
    CURRENT value every time they're called (a `let`, not re-captured),
    so the one re-render after upgrading it is all that's needed. */
-let listGender = userGender;
+const _sharedKey = 'pm_trip_shared_' + (tripData.id || tripData.inviteCode || '');
+function _cachedIsShared() {
+    try { return localStorage.getItem(_sharedKey) === '1'; } catch { return false; }
+}
+function _cacheIsShared(v) {
+    try { v ? localStorage.setItem(_sharedKey, '1') : localStorage.removeItem(_sharedKey); } catch {}
+}
+let listGender = _cachedIsShared() ? SHARED_LIST_GENDER : userGender;
 function _suggestForList(item, profile) {
     return listGender === SHARED_LIST_GENDER ? itemSuggestedForSharedList(item, profile) : item.suggest(profile, listGender);
 }
@@ -772,8 +778,11 @@ function _broadcastState() {
        upgrade to the male+female union and re-render if it turns out
        this IS actually shared, so two people never see different item
        counts for "the same list". A solo trip leaves listGender alone. */
-    if (otherMembers.length) {
-        listGender = SHARED_LIST_GENDER;
+    const isShared = otherMembers.length > 0;
+    _cacheIsShared(isShared);
+    const resolved = isShared ? SHARED_LIST_GENDER : userGender;
+    if (listGender !== resolved) {
+        listGender = resolved;
         renderList();
         updateCounts();
     }
