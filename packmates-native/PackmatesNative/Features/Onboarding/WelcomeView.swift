@@ -31,7 +31,7 @@ struct WelcomeView: View {
                     // padding rather than a fixed inset.
                     let pad = geo.size.width * 0.08
                     ScrollView(showsIndicators: false) {
-                        VStack(alignment: .leading, spacing: 28) {
+                        VStack(alignment: .leading, spacing: 16) {
                             logoRow
                             headline
                             carousel
@@ -45,7 +45,10 @@ struct WelcomeView: View {
                            page off the left edge. */
                         .frame(width: geo.size.width - pad * 2, alignment: .leading)
                         .padding(.horizontal, pad)
-                        .padding(.top, 44)
+                        /* Web uses `calc(44px + safe-area-top)`, but the
+                           safe area is already accounted for natively, so
+                           44 on top of it sat the logo far down the screen. */
+                        .padding(.top, 0)
                         .padding(.bottom, 20)
                     }
                 }
@@ -111,7 +114,11 @@ struct WelcomeView: View {
                     .tracking(2.1)
                     .foregroundStyle(Brand.green2)
             }
-            .padding(.bottom, 44)
+            /* 44px on web, where the headline is vertically centred in a
+               fixed-height column and needs the breathing room. Scrolling
+               natively, it just read as a hole between the eyebrow and the
+               title. */
+            .padding(.bottom, 6)
 
             /* Four hard-wrapped lines, with "Smarter" gradient-filled —
                `.line-accent` is a background-clip:text gradient in CSS.
@@ -160,8 +167,14 @@ struct WelcomeView: View {
 
     private var carousel: some View {
         PackingIconCarousel()
-            .padding(.top, 20)
-            .padding(.bottom, 56)
+            .padding(.top, 10)
+            /* Web's `.pa-widget--mobile` uses 56px here, but that's inside a
+               column that stretches to fill a fixed-height viewport. In the
+               scrolling native layout the same value — on top of the 28pt
+               the widget already reserves for the cursor and the stack's own
+               28pt spacing — left a conspicuous ~112pt hole above the two
+               buttons. */
+            .padding(.bottom, 0)
     }
 
     // MARK: Actions
