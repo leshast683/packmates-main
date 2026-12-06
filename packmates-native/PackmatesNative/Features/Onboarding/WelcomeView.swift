@@ -291,17 +291,23 @@ private struct PackingIconCarousel: View {
     private static let visible = 5
     private static let buffer = 3
 
-    /* welcome.html's own pool. Three entries there are display names the
-       catalogue spells differently ("Perfume" / "T-Shirt" / "Beach Bag");
-       since the strip shows icons and no labels, they're mapped to the
-       catalogue spelling so every tile resolves to real artwork. */
+    /* welcome.html's own pool, keyed by PACKING_ICONS key rather than by
+       item name.
+
+       Item names were the obvious choice and quietly rotted: resolving
+       them went through assetNameForCustomItem, which searches ITEM_DB, so
+       the moment Drone moved off the required list onto the "Just in case"
+       shelf its tile went blank — the artwork was still bundled, just no
+       longer reachable by that route. Icon keys are stable whatever the
+       catalogue does. "smart_watch" is deliberately distinct from "watch":
+       both exist, and the pool shows both. */
     private static let pool = [
-        "Shampoo", "Ski Jacket", "Watch", "Drone", "Makeup", "Perfume/Cologne",
-        "Blazer", "Heels", "Poncho", "Jumpsuit", "Floral Top", "T-Shirts",
-        "Tote Bag", "Cash", "Notebook", "Backpack", "Shaving Cream",
-        "Swimming Trunks", "Ski Boots", "Action Camera", "Belt", "Smart Watch",
-        "Panama Hat", "Headphones", "Waterproof Phone Case", "Body Glitter",
-        "Aqua Shoes", "Snorkel Set",
+        "shampoo", "ski_jacket", "watch", "drone", "makeup_palette", "perfume",
+        "blazer", "heels", "poncho", "jumpsuit", "floral_top", "tshirt",
+        "tote_bag", "cash", "notebook", "backpack", "shaving_cream",
+        "swimming_trunks", "ski_boots", "action_camera", "belt", "smart_watch",
+        "sun_hat", "headphones", "waterproof_phone_case", "body_glitter",
+        "aqua_shoes", "snorkel_set",
     ]
 
     @State private var items: [String] = []
@@ -342,7 +348,7 @@ private struct PackingIconCarousel: View {
                     .stroke(active ? Brand.green2.opacity(0.78) : .white.opacity(0.13), lineWidth: 1)
             )
             .overlay {
-                if let asset = PackingIcons.assetNameForCustomItem(name),
+                if let asset = PackingIconNames.byIconKey[name],
                    let image = UIImage(named: asset) {
                     Image(uiImage: image).resizable().scaledToFit().frame(width: 35, height: 35)
                 }

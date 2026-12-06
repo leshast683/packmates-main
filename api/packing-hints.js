@@ -185,7 +185,7 @@ Rules:
       • warm, hot or beach trips: "Espadrilles" (espadrilles), and "Chinos" (chinos) still works for a smarter evening
       Pick whichever genuinely suits the destination and the forecast.
   (b) OPTIONAL GEAR, when the trip plausibly calls for it: "Smart Watch" (smart_watch), "Tripod" (tripod), "Drone" (drone), "USB Drive" (usb_drive). A tripod or drone suits scenery, hiking or photography; a smart watch suits the gym or hiking. Skip them when nothing about the trip suggests them.
-  (c) A WARMER OR HEAVIER VARIANT of something already on the list, for someone who runs cold — "Thermal Socks" on top of Wool Socks, a "Fleece Sweater", a "Fleece Vest". Only when the forecast is genuinely cold.
+  (c) A WARMER LAYER, whenever the forecast is cold or freezing — normally include at least one of "Fleece Vest" (fleece_vest) or "Fleece Sweater" (fleece_sweater), and "Thermal Socks" (thermal_socks) when it's freezing. These are extra warmth on top of what the list already carries, for someone who runs cold. Skip them only on a mild, warm or hot trip.
   (d) Anything else genuinely optional: a spare pair of shoes, something for a weather turn that probably won't happen.
   At most ${MAX_MAYBE}. Never repeat anything from "added" or anything already on the list above. There is a style piece for every climate, so an empty array should be rare.
 - Each item in "added" and "maybe" MUST pick "icon" from exactly this list: ${ICON_KEYS}
