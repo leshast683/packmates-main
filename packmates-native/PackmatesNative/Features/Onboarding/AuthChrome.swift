@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Shared chrome for login.html/signup.html's matching design: a dark
 /// navy gradient background behind a centered frosted-glass card with
@@ -8,25 +9,51 @@ struct AuthBackground<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        ZStack {
-            LinearGradient(
-                colors: [Color(hex: "082233"), Brand.navyDeep, Brand.navy],
-                startPoint: .topLeading, endPoint: .bottomTrailing
-            )
-            .ignoresSafeArea()
-
+        Group {
             ScrollView {
                 VStack(spacing: 0) {
                     content
                         .padding(28)
-                        .background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 24))
-                        .overlay(RoundedRectangle(cornerRadius: 24).stroke(.white.opacity(0.1), lineWidth: 1))
-                        .shadow(color: .black.opacity(0.4), radius: 40, y: 20)
+                        /* signup.html's `.card`: rgba(4,30,30,0.62) with a
+                           0.13 white hairline. White-at-6% was fine over a
+                           navy gradient, but over the world map it left the
+                           labels and placeholders swimming in coastline. */
+                        .background(Color(hex: "041e1e").opacity(0.62), in: RoundedRectangle(cornerRadius: 24))
+                        .overlay(RoundedRectangle(cornerRadius: 24).stroke(.white.opacity(0.13), lineWidth: 1))
+                        .shadow(color: .black.opacity(0.55), radius: 40, y: 20)
                         .padding(.horizontal, 24)
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 60)
+                /* 60 top and bottom pushed the card well down the screen —
+                   signup is the tallest of the three auth forms and was
+                   already scrolling, so the headroom cost a visible chunk
+                   of it. signup.html's own mobile rule is
+                   `padding-top: calc(24px + safe-area-top)` with the body
+                   top-aligned, which this now matches. */
+                .padding(.top, 16)
+                .padding(.bottom, 40)
             }
+        }
+        /* As a `.background`, not a ZStack sibling: an aspect-fill image
+           sized to its own content made the stack enormous, which pushed
+           the card clean off the screen (a blank teal page). A background
+           can never grow its primary view. */
+        .background {
+            /* signup.html/login.html's real background: teal #2ab5b5 with
+               img/world-map-bg.png covering it and a flat rgba(0,0,0,0.28)
+               scrim to keep the frosted card legible. The port used a navy
+               gradient, a straight divergence from the pages it mirrors. */
+            Color(hex: "2ab5b5")
+                .overlay {
+                    if let map = UIImage(named: "world_map_bg") {
+                        Image(uiImage: map)
+                            .resizable()
+                            .aspectRatio(contentMode: .fill)  // background-size: cover
+                    }
+                }
+                .overlay(Color.black.opacity(0.28))
+                .clipped()
+                .ignoresSafeArea()
         }
         .toolbar(.hidden, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
