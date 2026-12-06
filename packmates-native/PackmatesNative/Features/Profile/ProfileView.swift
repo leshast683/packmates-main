@@ -792,9 +792,9 @@ struct ProfileView: View {
                     Text(language.tr("profile.settings.subscription.freeTierDesc")).font(.montserrat(size: 10)).foregroundStyle(Brand.textTertiary)
                 }
                 Spacer()
-                Text(language.tr("profile.settings.subscription.activeBadge")).font(.montserrat(.bold, size: 9.5)).foregroundStyle(Brand.navyMid)
+                Text(language.tr("profile.settings.subscription.activeBadge")).font(.montserrat(.bold, size: 9.5)).foregroundStyle(Brand.tealA)
                     .padding(.horizontal, 8).padding(.vertical, 3)
-                    .background(Brand.navyMid.opacity(0.12), in: Capsule())
+                    .background(Brand.tealA.opacity(0.12), in: Capsule())
             }
             .padding(10)
             .background(Brand.bg, in: RoundedRectangle(cornerRadius: 10))

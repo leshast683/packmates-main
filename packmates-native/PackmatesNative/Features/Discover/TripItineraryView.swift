@@ -115,7 +115,11 @@ struct TripItineraryView: View {
             RoundedRectangle(cornerRadius: 14)
                 .fill(tint.opacity(0.15))
                 .frame(width: 58, height: 58)
-                .overlay { Image(asset).resizable().scaledToFit().frame(width: 74, height: 74) }
+                .overlay {
+                    if let uiImage = Self.bundledIcon(asset) {
+                        Image(uiImage: uiImage).resizable().scaledToFit().frame(width: 74, height: 74)
+                    }
+                }
                 .padding(.bottom, 10)
 
             Text(label.uppercased())
@@ -134,8 +138,10 @@ struct TripItineraryView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .frame(minHeight: 160, alignment: .topLeading)
         .padding(14)
-        .background(.white.opacity(0.25), in: RoundedRectangle(cornerRadius: 18))
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18))
+        // Plain translucent white, not .ultraThinMaterial — the material
+        // renders near-opaque grey here and buried the map artwork the card
+        // sits on, which is the whole point of the glass treatment.
+        .background(.white.opacity(0.28), in: RoundedRectangle(cornerRadius: 18))
         .overlay(RoundedRectangle(cornerRadius: 18).stroke(.white.opacity(0.7), lineWidth: 1.5))
         .shadow(color: .black.opacity(0.07), radius: 6, y: 2)
     }
@@ -192,6 +198,19 @@ struct TripItineraryView: View {
                 .padding(.horizontal)
             }
         }
+    }
+
+    /// The byg_* icons ship as loose bundle files under Resources/
+    /// NewTripContent (TripOverviewView loads them the same way). Adding
+    /// matching imagesets to Assets.xcassets would have bundled a second
+    /// copy of each PNG for no gain.
+    private static var iconCache: [String: UIImage] = [:]
+    private static func bundledIcon(_ name: String) -> UIImage? {
+        if let cached = iconCache[name] { return cached }
+        guard let url = Bundle.main.url(forResource: name, withExtension: "png"),
+              let data = try? Data(contentsOf: url), let image = UIImage(data: data) else { return nil }
+        iconCache[name] = image
+        return image
     }
 
     private func loadBrief() async {

@@ -38,7 +38,6 @@ struct TripOverviewView: View {
                 banner
                 headerRow
                 inviteCard
-                membersCard
                 itinerarySection
                 beforeYouGoSection
                 weatherStrip
@@ -46,6 +45,11 @@ struct TripOverviewView: View {
             .padding(.bottom, 40)
         }
         .background(Brand.bg)
+        // The banner photo runs to the very top of the screen, behind the
+        // status bar, the way DiscoverView's hero does — without this the
+        // ScrollView stops at the safe area and the trip opens on a strip of
+        // page background above the photo.
+        .ignoresSafeArea(edges: .top)
         .toolbar(.hidden, for: .navigationBar)
         .task { await load() }
         .sheet(isPresented: $showingAddActivity) { addActivitySheet }
@@ -53,20 +57,38 @@ struct TripOverviewView: View {
 
     // MARK: Banner
 
+    /// The photo is a .background of a fixed-size container, never a ZStack
+    /// sibling. As a sibling, a .scaledToFill() AsyncImage reports its native
+    /// pixel width as the stack's ideal width — .clipped() hides the overflow
+    /// but the *layout* stays that wide, so the whole screen's content became
+    /// wider than the device and every row ended up centred and cut off at
+    /// both edges ("Lisbon" rendering as "isbon").
     private var banner: some View {
-        ZStack(alignment: .bottomLeading) {
-            if let imageUrl = trip.imageUrl, let url = URL(string: imageUrl) {
-                AsyncImage(url: url) { phase in
-                    if let image = phase.image { image.resizable().scaledToFill() } else { Brand.navyDeep }
+        Color.clear
+            .frame(maxWidth: .infinity)
+            .frame(height: 280)
+            .background {
+                if let imageUrl = trip.imageUrl, let url = URL(string: imageUrl) {
+                    AsyncImage(url: url) { phase in
+                        if let image = phase.image { image.resizable().scaledToFill() } else { Brand.navyDeep }
+                    }
+                } else {
+                    Brand.navyDeep
                 }
-            } else {
-                Brand.navyDeep
             }
-            LinearGradient(
-                colors: [.black.opacity(0.08), .black.opacity(0.1), Brand.navyDeep.opacity(0.75)],
-                startPoint: .top, endPoint: .bottom
-            )
-            VStack(alignment: .leading, spacing: 6) {
+            .clipped()
+            .overlay {
+                LinearGradient(
+                    colors: [.black.opacity(0.08), .black.opacity(0.1), Brand.navyDeep.opacity(0.75)],
+                    startPoint: .top, endPoint: .bottom
+                )
+            }
+            .overlay(alignment: .bottomLeading) { bannerTitle }
+            .overlay(alignment: .topLeading) { bannerBackButton }
+    }
+
+    private var bannerTitle: some View {
+        VStack(alignment: .leading, spacing: 6) {
                 Text(trip.destination)
                     .font(.system(size: 34, weight: .heavy, design: .serif))
                     .foregroundStyle(.white)
@@ -75,21 +97,22 @@ struct TripOverviewView: View {
                     .font(.montserrat(.medium, size: 13))
                     .foregroundStyle(.white.opacity(0.85))
             }
-            .padding(.horizontal, 20).padding(.bottom, 24)
+        .padding(.horizontal, 20).padding(.bottom, 24)
+    }
 
-            Button { dismiss() } label: {
-                Image(systemName: "chevron.left")
-                    .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(.white)
-                    .frame(width: 34, height: 34)
-                    .background(.black.opacity(0.3), in: Circle())
-            }
-            .buttonStyle(.plain)
-            .padding(.leading, 16).padding(.top, 8)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    private var bannerBackButton: some View {
+        Button { dismiss() } label: {
+            Image(systemName: "chevron.left")
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(.white)
+                .frame(width: 34, height: 34)
+                .background(.black.opacity(0.3), in: Circle())
         }
-        .frame(height: 230)
-        .clipped()
+        .buttonStyle(.plain)
+        // The photo now extends under the status bar, so the back button has
+        // to clear it on its own rather than relying on the safe area the
+        // ScrollView no longer observes.
+        .padding(.leading, 16).padding(.top, 60)
     }
 
     private var bannerMeta: String {
@@ -103,26 +126,78 @@ struct TripOverviewView: View {
 
     // MARK: Header row
 
+    /// Full Packing List and Trip Members sit side by side as two equal
+    /// boxes. Each child fills the available width and height, and the
+    /// .fixedSize on the row collapses that to the taller of the two, so the
+    /// boxes match whichever one has more in it.
     private var headerRow: some View {
-        HStack {
+        HStack(spacing: 12) {
             NavigationLink {
                 PackingListView(trip: trip)
             } label: {
-                HStack(spacing: 7) {
-                    Image(systemName: "bag.fill").font(.system(size: 12))
-                    Text(language.tr("tripPreview.fullPackingList")).font(.montserrat(.bold, size: 13))
+                VStack(alignment: .leading, spacing: 8) {
+                    Image(systemName: "bag.fill").font(.system(size: 14)).foregroundStyle(.white)
+                    Text(language.tr("tripPreview.fullPackingList"))
+                        .font(.montserrat(.bold, size: 13))
+                        .foregroundStyle(.white)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .foregroundStyle(.white)
-                .padding(.horizontal, 16).padding(.vertical, 11)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                .padding(14)
                 .background(
                     LinearGradient(colors: [Brand.tealA, Brand.green], startPoint: .leading, endPoint: .trailing),
-                    in: RoundedRectangle(cornerRadius: 10)
+                    in: RoundedRectangle(cornerRadius: 14)
                 )
             }
             .buttonStyle(.plain)
-            Spacer()
+
+            if !members.isEmpty {
+                membersBox
+            }
         }
+        .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, 16)
+    }
+
+    private var membersBox: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(language.tr("tripPreview.tripMembers").uppercased())
+                .font(.montserrat(.heavy, size: 10)).tracking(1).foregroundStyle(Brand.textTertiary)
+            HStack(spacing: -8) {
+                ForEach(members, id: \.userId) { member in
+                    Text(HomeView.initials(member.name ?? "?"))
+                        .font(.montserrat(.bold, size: 13)).foregroundStyle(.white)
+                        .frame(width: 32, height: 32)
+                        .background(Self.avatarColor(for: member.userId.uuidString), in: Circle())
+                        .overlay(Circle().stroke(Brand.surface, lineWidth: 2))
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .padding(14)
+        .background(Brand.surface, in: RoundedRectangle(cornerRadius: 14))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Brand.border, lineWidth: 1.5))
+    }
+
+    /// Every member used to be the same teal, so a group of packmates read as
+    /// one repeated blob. Colours come from the brand palette and are picked
+    /// by hashing the member's id, not their position in the array — the same
+    /// person keeps the same colour however the list is ordered or filtered,
+    /// which is the same reason TravelerCovers hashes an identity.
+    private static let avatarPalette: [Color] = [
+        Brand.green,                 // signature green
+        Brand.navy,                  // navy blue
+        Color(hex: "7fa968"),        // sage green
+        Brand.tealA,                 // teal
+        Brand.navyMid,               // lighter navy
+        Color(hex: "4d8225"),        // deep green
+    ]
+
+    private static func avatarColor(for key: String) -> Color {
+        var hash: UInt32 = 5381
+        for unit in key.utf16 { hash = (hash &* 33) ^ UInt32(unit) }
+        return avatarPalette[Int(hash % UInt32(avatarPalette.count))]
     }
 
     // MARK: Invite card
@@ -165,31 +240,6 @@ struct TripOverviewView: View {
 
     private func shareURL(inviteCode: String) -> String {
         "https://packmatesai.com/joinTrip.html?code=\(inviteCode.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? inviteCode)"
-    }
-
-    // MARK: Members card
-
-    private var membersCard: some View {
-        Group {
-            if !members.isEmpty {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(language.tr("tripPreview.tripMembers").uppercased()).font(.montserrat(.heavy, size: 10)).tracking(1).foregroundStyle(Brand.textTertiary)
-                    HStack(spacing: -8) {
-                        ForEach(members, id: \.userId) { member in
-                            Text((member.name ?? "?").prefix(1).uppercased())
-                                .font(.montserrat(.bold, size: 13)).foregroundStyle(.white)
-                                .frame(width: 32, height: 32)
-                                .background(Brand.tealA, in: Circle())
-                                .overlay(Circle().stroke(Brand.surface, lineWidth: 2))
-                        }
-                    }
-                }
-                .padding(14)
-                .background(Brand.surface, in: RoundedRectangle(cornerRadius: 14))
-                .overlay(RoundedRectangle(cornerRadius: 14).stroke(Brand.border, lineWidth: 1.5))
-                .padding(.horizontal, 16)
-            }
-        }
     }
 
     // MARK: Itinerary
@@ -311,7 +361,13 @@ struct TripOverviewView: View {
     private var beforeYouGoSection: some View {
         Group {
             if let brief {
-                VStack(alignment: .leading, spacing: 10) {
+                // Port of tripPreview.html's .byg-card: the teal world-map
+                // artwork behind the whole card, with four frosted-glass
+                // tiles over it (web: rgba(255,255,255,0.25) + a white
+                // border + backdrop-filter). The tiles used to be opaque
+                // pastel chips, one tint each, which left no way for a
+                // background to show through at all.
+                VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 6) {
                         Text("✦").foregroundStyle(Brand.green)
                         Text(language.tr("tripPreview.beforeYouGo")).font(.montserrat(.bold, size: 13)).foregroundStyle(Brand.textPrimary)
@@ -320,12 +376,21 @@ struct TripOverviewView: View {
                             .background(Brand.green, in: Capsule())
                     }
                     LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
-                        briefTile(icon: "byg_visa", tint: Color(hex: "7857d2"), label: language.tr("discover.brief.visa"), text: brief.visa)
-                        briefTile(icon: "byg_currency", tint: Color(hex: "00a064"), label: language.tr("discover.brief.currency"), text: brief.currency)
-                        briefTile(icon: "byg_weather", tint: Color(hex: "d97706"), label: language.tr("discover.brief.weather"), text: brief.weather)
-                        briefTile(icon: "byg_safety", tint: Color(hex: "dc3545"), label: language.tr("discover.brief.safety"), text: brief.safety)
+                        briefTile(icon: "byg_visa", label: language.tr("discover.brief.visa"), text: brief.visa)
+                        briefTile(icon: "byg_currency", label: language.tr("discover.brief.currency"), text: brief.currency)
+                        briefTile(icon: "byg_weather", label: language.tr("discover.brief.weather"), text: brief.weather)
+                        briefTile(icon: "byg_safety", label: language.tr("discover.brief.safety"), text: brief.safety)
                     }
                 }
+                .padding(14)
+                .background {
+                    // .background, not a ZStack sibling — a .scaledToFill()
+                    // image as a sibling would size the card to the artwork.
+                    Color.white
+                    Image("byg_bg").resizable().scaledToFill()
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 18))
+                .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color(hex: "e8edf1"), lineWidth: 1.5))
                 .padding(.horizontal, 16)
             } else if isLoadingBrief {
                 ProgressView().frame(maxWidth: .infinity).padding(.vertical, 20)
@@ -333,18 +398,22 @@ struct TripOverviewView: View {
         }
     }
 
-    private func briefTile(icon: String, tint: Color, label: String, text: String) -> some View {
+    private func briefTile(icon: String, label: String, text: String) -> some View {
         VStack(alignment: .leading, spacing: 7) {
             if let uiImage = Self.bundledImage(icon) {
-                Image(uiImage: uiImage).resizable().scaledToFit().frame(width: 32, height: 32)
+                Image(uiImage: uiImage).resizable().scaledToFit().frame(width: 36, height: 36)
             }
-            Text(label.uppercased()).font(.montserrat(.heavy, size: 9)).tracking(0.8).foregroundStyle(Brand.textPrimary)
-            Text(text).font(.montserrat(size: 10.5)).foregroundStyle(Brand.textSecondary).lineLimit(4)
+            Text(label.uppercased()).font(.montserrat(.heavy, size: 9)).tracking(0.8).foregroundStyle(Color(hex: "1a2a35"))
+            Text(text).font(.montserrat(size: 10.5)).foregroundStyle(Color(hex: "4b5a66")).lineLimit(4)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
-        .background(tint.opacity(0.07), in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(tint.opacity(0.18), lineWidth: 1))
+        // Glass, not a tint: white at low opacity so the map artwork behind
+        // the card reads through every tile, with the bright white hairline
+        // that gives it the edge-lit look.
+        .background(.white.opacity(0.28), in: RoundedRectangle(cornerRadius: 14))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(.white.opacity(0.7), lineWidth: 1.5))
+        .shadow(color: .black.opacity(0.06), radius: 6, y: 2)
     }
 
     // MARK: Weather strip
@@ -352,27 +421,92 @@ struct TripOverviewView: View {
     private var weatherStrip: some View {
         Group {
             if let weather, !weather.days.isEmpty {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(language.tr("tripPreview.sevenDayForecast").uppercased()).font(.montserrat(.heavy, size: 10)).tracking(1).foregroundStyle(Brand.textTertiary)
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 8) {
-                            ForEach(weather.days.prefix(7), id: \.label) { day in
-                                VStack(spacing: 4) {
-                                    Text(day.label).font(.montserrat(size: 10)).foregroundStyle(Brand.textTertiary)
-                                    Text(day.icon).font(.system(size: 18))
-                                    Text(tempUnit.formatTemp(day.hi, withUnit: false)).font(.montserrat(.semibold, size: 12)).foregroundStyle(Brand.textPrimary)
+                // Port of tripPreview.html's .trip-weather-strip: one dark
+                // navy card, a green uppercase header with a calendar glyph,
+                // and seven equal columns separated by hairlines. The web
+                // deliberately fits all seven on screen rather than scrolling
+                // ("no horizontal scroll, so every day is visible without a
+                // swipe gesture that has no visual cue"), so this is a fixed
+                // 7-column grid, not the horizontal ScrollView it was.
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "calendar")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(Brand.green2)
+                        Text(language.tr("tripPreview.sevenDayForecast").uppercased())
+                            .font(.montserrat(.heavy, size: 10)).tracking(1.5)
+                            .foregroundStyle(Brand.green2)
+                        Spacer()
+                    }
+                    .padding(.horizontal, 16).padding(.top, 18)
+
+                    HStack(alignment: .top, spacing: 0) {
+                        ForEach(Array(weather.days.prefix(7).enumerated()), id: \.offset) { index, day in
+                            forecastColumn(day)
+                                .frame(maxWidth: .infinity)
+                                .overlay(alignment: .trailing) {
+                                    if index < min(weather.days.count, 7) - 1 {
+                                        Rectangle().fill(.white.opacity(0.09)).frame(width: 1)
+                                    }
                                 }
-                                .frame(width: 58)
-                                .padding(.vertical, 8)
-                                .background(Brand.surface, in: RoundedRectangle(cornerRadius: 10))
-                                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Brand.border, lineWidth: 1))
-                            }
                         }
                     }
+                    .padding(.top, 10).padding(.bottom, 20)
                 }
+                .frame(maxWidth: .infinity)
+                .background(
+                    LinearGradient(colors: [Color(hex: "0b1f32"), Color(hex: "0d2a42")],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing)
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 22))
+                .shadow(color: .black.opacity(0.45), radius: 20, y: 10)
                 .padding(.horizontal, 16)
             }
         }
+    }
+
+    /// One .weather-col: weekday, date, icon, high, low, chance of rain.
+    /// Sized from the web's own max-width:640px rule, which is the layout
+    /// that actually applies on a phone.
+    private func forecastColumn(_ day: DashboardWeatherService.ForecastDay) -> some View {
+        VStack(spacing: 0) {
+            Text(day.label.uppercased())
+                .font(.montserrat(.heavy, size: 10)).tracking(0.5)
+                .foregroundStyle(.white)
+                .lineLimit(1).minimumScaleFactor(0.7)
+            Text(day.dateLabel)
+                .font(.montserrat(size: 8.5))
+                .foregroundStyle(.white.opacity(0.5))
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .padding(.top, 2)
+            Text(day.icon)
+                .font(.system(size: 22))
+                .padding(.top, 5)
+            Text(tempUnit.formatTemp(day.hi, withUnit: false))
+                .font(.montserrat(.bold, size: 15))
+                .foregroundStyle(.white)
+                .padding(.top, 5)
+            if let lo = day.lo {
+                Text(tempUnit.formatTemp(lo, withUnit: false))
+                    .font(.montserrat(.medium, size: 10))
+                    .foregroundStyle(Color(hex: "8cc3f0").opacity(0.65))
+                    .padding(.top, 2)
+            }
+            if let precip = day.precipChance {
+                HStack(spacing: 2) {
+                    Image(systemName: "drop.fill")
+                        .font(.system(size: 7))
+                        .foregroundStyle(Color(hex: "64b4ff").opacity(0.75))
+                    Text("\(precip)%")
+                        .font(.montserrat(size: 8.5))
+                        .foregroundStyle(.white.opacity(0.55))
+                }
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .padding(.top, 8)
+            }
+        }
+        .padding(.horizontal, 2)
+        .padding(.top, 10)
     }
 
     // MARK: Load

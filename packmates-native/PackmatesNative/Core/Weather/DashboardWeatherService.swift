@@ -11,6 +11,12 @@ actor DashboardWeatherService {
         let code: Int
         let icon: String
         let hi: Int
+        /// Nil when the API omitted the field; the forecast strip hides the
+        /// row rather than printing a fabricated number.
+        let lo: Int?
+        /// "Dec 6" — the web strip shows the date under the weekday.
+        let dateLabel: String
+        let precipChance: Int?
     }
 
     struct CurrentWeather: Sendable {
@@ -60,10 +66,16 @@ actor DashboardWeatherService {
         let time: [String]
         let weatherCode: [Int]
         let temperature2mMax: [Double]
+        // temperature_2m_min was already being requested and then thrown
+        // away; the forecast strip shows a low per day, like the web does.
+        let temperature2mMin: [Double]?
+        let precipitationProbabilityMax: [Double]?
         enum CodingKeys: String, CodingKey {
             case time
             case weatherCode = "weather_code"
             case temperature2mMax = "temperature_2m_max"
+            case temperature2mMin = "temperature_2m_min"
+            case precipitationProbabilityMax = "precipitation_probability_max"
         }
     }
 
@@ -86,7 +98,7 @@ actor DashboardWeatherService {
             URLQueryItem(name: "latitude", value: String(place.latitude)),
             URLQueryItem(name: "longitude", value: String(place.longitude)),
             URLQueryItem(name: "current", value: "temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m"),
-            URLQueryItem(name: "daily", value: "weather_code,temperature_2m_max,temperature_2m_min"),
+            URLQueryItem(name: "daily", value: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max"),
             URLQueryItem(name: "temperature_unit", value: "fahrenheit"),
             URLQueryItem(name: "wind_speed_unit", value: "mph"),
             URLQueryItem(name: "timezone", value: "auto"),
@@ -104,18 +116,31 @@ actor DashboardWeatherService {
         formatter.dateFormat = "yyyy-MM-dd"
         let weekdayFormatter = DateFormatter()
         weekdayFormatter.dateFormat = "EEE"
+        let monthDayFormatter = DateFormatter()
+        monthDayFormatter.dateFormat = "MMM d"
 
         let days = response.daily.time.indices.map { i -> ForecastDay in
             let code = response.daily.weatherCode[i]
+            let date = formatter.date(from: response.daily.time[i])
             let label: String
             if i == 0 {
                 label = "Today"
-            } else if let date = formatter.date(from: response.daily.time[i]) {
+            } else if let date {
                 label = weekdayFormatter.string(from: date)
             } else {
                 label = ""
             }
-            return ForecastDay(label: label, code: code, icon: Self.icon(for: code), hi: Int(response.daily.temperature2mMax[i].rounded()))
+            let lo = response.daily.temperature2mMin.flatMap { $0.indices.contains(i) ? Int($0[i].rounded()) : nil }
+            let precip = response.daily.precipitationProbabilityMax.flatMap { $0.indices.contains(i) ? Int($0[i].rounded()) : nil }
+            return ForecastDay(
+                label: label,
+                code: code,
+                icon: Self.icon(for: code),
+                hi: Int(response.daily.temperature2mMax[i].rounded()),
+                lo: lo,
+                dateLabel: date.map { monthDayFormatter.string(from: $0) } ?? "",
+                precipChance: precip
+            )
         }
 
         let weather = CurrentWeather(
