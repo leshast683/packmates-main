@@ -114,6 +114,11 @@ struct LoginView: View {
                 }
                 .padding(.bottom, 20)
 
+                SocialSignInRow()
+
+                    .padding(.bottom, 20)
+
+
                 HStack(spacing: 4) {
                     Text(language.tr("login.noAccount")).font(.montserrat(size: 12)).foregroundStyle(.white.opacity(0.4))
                     NavigationLink(language.tr("login.signUp")) { SignupView() }

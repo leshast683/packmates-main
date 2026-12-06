@@ -20,7 +20,12 @@ struct AuthBackground<Content: View>: View {
         /// signup.html's `.card` is rgba(4,30,30,0.62) — a green-black that
         /// sits naturally on the teal map but reads distinctly green over
         /// the navy one, so that variant gets a navy-black instead.
-        var card: Color { self == .teal ? Color(hex: "041e1e") : Color(hex: "04142e") }
+        var card: Color { self == .teal ? Color(hex: "041e1e") : Color(hex: "0d2a52") }
+        /// How opaque that tint is. The teal map is high-contrast, so its
+        /// card has to stay fairly solid or the coastline swallows the
+        /// labels; the navy map is much flatter and reads better with the
+        /// card lighter and more of the map showing through.
+        var cardOpacity: Double { self == .teal ? 0.62 : 0.40 }
     }
 
     var map: Map = .teal
@@ -38,8 +43,8 @@ struct AuthBackground<Content: View>: View {
                            0.13 white hairline. White-at-6% was fine over a
                            navy gradient, but over the world map it left the
                            labels and placeholders swimming in coastline. */
-                        .background(map.card.opacity(0.62), in: RoundedRectangle(cornerRadius: 24))
-                        .overlay(RoundedRectangle(cornerRadius: 24).stroke(.white.opacity(0.13), lineWidth: 1))
+                        .background(map.card.opacity(map.cardOpacity), in: RoundedRectangle(cornerRadius: 24))
+                        .overlay(RoundedRectangle(cornerRadius: 24).stroke(.white.opacity(0.18), lineWidth: 1))
                         .shadow(color: .black.opacity(0.55), radius: 40, y: 20)
                         .padding(.horizontal, 24)
                 }
