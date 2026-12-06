@@ -13,7 +13,9 @@ struct AuthBackground<Content: View>: View {
             ScrollView {
                 VStack(spacing: 0) {
                     content
-                        .padding(28)
+                        .padding(.horizontal, 28)
+                        .padding(.top, 22)
+                        .padding(.bottom, 28)
                         /* signup.html's `.card`: rgba(4,30,30,0.62) with a
                            0.13 white hairline. White-at-6% was fine over a
                            navy gradient, but over the world map it left the
@@ -30,7 +32,7 @@ struct AuthBackground<Content: View>: View {
                    of it. signup.html's own mobile rule is
                    `padding-top: calc(24px + safe-area-top)` with the body
                    top-aligned, which this now matches. */
-                .padding(.top, 16)
+                .padding(.top, 0)
                 .padding(.bottom, 40)
             }
         }
