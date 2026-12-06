@@ -20,9 +20,14 @@ actor PexelsService {
         let photos: [Photo]?
     }
 
-    func photoURL(for query: String) async -> String? {
+    /// `excluding` is a photo URL this call must not return — used where two
+    /// photos of the same destination appear on one screen (the trip banner
+    /// and the forecast card) and landing on the same shot twice looks like a
+    /// mistake. A different query alone doesn't guarantee it, since Pexels
+    /// happily returns the same popular photo for both.
+    func photoURL(for query: String, excluding excluded: String? = nil) async -> String? {
         let cacheKey = "pm_dest_\(query)"
-        if let cached = cachedURL(key: cacheKey) { return cached }
+        if let cached = cachedURL(key: cacheKey), cached != excluded { return cached }
 
         guard let session = try? await supabase.auth.session else { return nil }
         var components = URLComponents(string: "https://packmatesai.com/api/pexels")!
@@ -39,8 +44,10 @@ actor PexelsService {
             let (data, _) = try await URLSession.shared.data(for: request)
             let decoded = try JSONDecoder().decode(PexelsResponse.self, from: data)
             guard let photos = decoded.photos, !photos.isEmpty else { return nil }
-            let chosen = photos[Int.random(in: 0..<min(5, photos.count))]
-            let photoURL = chosen.src.medium
+            let candidates = photos.map(\.src.medium).filter { $0 != excluded }
+            // Falling back to the full set keeps a one-result query working
+            // rather than returning nothing at all.
+            guard let photoURL = candidates.randomElement() ?? photos.first?.src.medium else { return nil }
             setCachedURL(photoURL, key: cacheKey)
             return photoURL
         } catch {

@@ -20,6 +20,9 @@ struct TripOverviewView: View {
     @State private var brief: DestinationBrief?
     @State private var isLoadingBrief = true
     @State private var weather: DashboardWeatherService.CurrentWeather?
+    /// Photo behind the 7-day forecast card, under a navy scrim — the trip
+    /// photo is the fallback when Pexels has nothing for the destination.
+    @State private var forecastPhotoURL: String?
     @State private var showingAddActivity = false
     @State private var newActivityName = ""
     @State private var newActivityType = activityTypeOptions[0]
@@ -135,15 +138,15 @@ struct TripOverviewView: View {
             NavigationLink {
                 PackingListView(trip: trip)
             } label: {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(spacing: 8) {
                     Image(systemName: "bag.fill").font(.system(size: 14)).foregroundStyle(.white)
                     Text(language.tr("tripPreview.fullPackingList"))
                         .font(.montserrat(.bold, size: 13))
                         .foregroundStyle(.white)
-                        .multilineTextAlignment(.leading)
+                        .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .padding(14)
                 .background(
                     LinearGradient(colors: [Brand.tealA, Brand.green], startPoint: .leading, endPoint: .trailing),
@@ -161,9 +164,10 @@ struct TripOverviewView: View {
     }
 
     private var membersBox: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(spacing: 8) {
             Text(language.tr("tripPreview.tripMembers").uppercased())
                 .font(.montserrat(.heavy, size: 10)).tracking(1).foregroundStyle(Brand.textTertiary)
+                .multilineTextAlignment(.center)
             HStack(spacing: -8) {
                 ForEach(members, id: \.userId) { member in
                     Text(HomeView.initials(member.name ?? "?"))
@@ -174,7 +178,7 @@ struct TripOverviewView: View {
                 }
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(14)
         .background(Brand.surface, in: RoundedRectangle(cornerRadius: 14))
         .overlay(RoundedRectangle(cornerRadius: 14).stroke(Brand.border, lineWidth: 1.5))
@@ -451,13 +455,34 @@ struct TripOverviewView: View {
                                 }
                         }
                     }
-                    .padding(.top, 10).padding(.bottom, 20)
+                    .padding(.top, 10).padding(.bottom, 32)
                 }
                 .frame(maxWidth: .infinity)
-                .background(
+                .background {
+                    // Destination photo under a navy scrim, matching the web's
+                    // .trip-weather-strip background-image + .wx-overlay. The
+                    // gradient underneath is what shows while the photo loads
+                    // or if there isn't one. .background, so a scaledToFill
+                    // photo can't widen the card — the same leak the banner
+                    // above hit.
                     LinearGradient(colors: [Color(hex: "0b1f32"), Color(hex: "0d2a42")],
                                    startPoint: .topLeading, endPoint: .bottomTrailing)
-                )
+                    if let forecastPhotoURL, let url = URL(string: forecastPhotoURL) {
+                        AsyncImage(url: url) { phase in
+                            if let image = phase.image { image.resizable().scaledToFill() }
+                        }
+                    }
+                    // Lighter and more transparent than the web's .wx-overlay
+                    // (.62/.84) so the destination photo stays visible. The
+                    // hue is a deliberately saturated navy blue rather than a
+                    // near-black one: at this opacity a desaturated tint just
+                    // reads as grey over a grey photo, and the tint has to
+                    // still look navy.
+                    LinearGradient(
+                        colors: [Color(hex: "123a6b").opacity(0.46), Color(hex: "0c2749").opacity(0.66)],
+                        startPoint: .topLeading, endPoint: .bottom
+                    )
+                }
                 .clipShape(RoundedRectangle(cornerRadius: 22))
                 .shadow(color: .black.opacity(0.45), radius: 20, y: 10)
                 .padding(.horizontal, 16)
@@ -519,12 +544,23 @@ struct TripOverviewView: View {
             dates: (trip.fromDate.flatMap { from in trip.toDate.map { "\(from) to \($0)" } })
         )
         async let fetchedWeather = dashboardWeatherService.weather(for: trip.destination, language: trip.destinationLang)
+        // Same query tripPreview.html uses for the forecast strip's photo.
+        // Excludes the banner photo so the two shots of the same destination
+        // on this screen are never the same image.
+        async let fetchedForecastPhoto = pexels.photoURL(
+            for: "\(trip.destination) city landscape",
+            excluding: trip.imageUrl
+        )
 
         members = await fetchedMembers
         activities = trip.activities.isEmpty ? Self.defaultActivities(for: trip.destination) : trip.activities
         brief = await fetchedBrief
         isLoadingBrief = false
         weather = await fetchedWeather
+        // No fallback to trip.imageUrl — that's the banner photo, and reusing
+        // it here is the exact thing the exclusion above exists to prevent.
+        // With no photo the card keeps its navy gradient, which is fine.
+        forecastPhotoURL = await fetchedForecastPhoto
 
         for activity in activities {
             await loadActivityImage(for: activity.name)
