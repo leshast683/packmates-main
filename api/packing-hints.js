@@ -179,11 +179,11 @@ Rules:
 - Quantities are for all ${tripData.travelers} travellers combined.
 - "why" must be under 80 characters, specific to this trip, and must not restate the number.
 - "added" is for things the catalogue cannot contain: plug/socket type, cultural dress requirements, cash customs, altitude, specific local hazards. Prefer FEWER - zero, one or two is the normal answer, ${MAX_ADDED} is the hard maximum. An empty array is a good answer and is better than padding with anything merely plausible or generic. Only include an item a well-travelled friend would actually think to mention about THIS destination.
-- "maybe" is the "Just in case" shelf: optional nice-to-haves, not things the trip requires. Two kinds belong here:
-  (a) style pieces the trip doesn't need — a Leather Jacket, Denim Jacket or Bomber Jacket;
-  (b) a WARMER OR HEAVIER VARIANT of something already on the list, for someone who runs cold — Thermal Socks on top of Wool Socks, a Fleece Sweater, a Fleece Vest.
-  Also fine: a spare pair of shoes, or something for a weather turn that probably won't happen.
-  At most ${MAX_MAYBE}, fewer is better, and an empty array is fine. Never repeat anything from "added" or anything already on the list above.
+- "maybe" is the "Just in case" shelf: optional nice-to-haves, not things the trip requires. Three kinds belong here, in this order of preference:
+  (a) A STYLE JACKET. Unless the trip is hot or beach-only, normally include one or two of exactly these, whichever actually suits the destination and weather: "Leather Jacket" (icon leather_jacket), "Denim Jacket" (icon denim_jacket), "Bomber Jacket" (icon bomber_jacket). These are the shelf's main purpose — a jacket nobody NEEDS but most people would want the option of. Use these exact names.
+  (b) A WARMER OR HEAVIER VARIANT of something already on the list, for someone who runs cold — "Thermal Socks" on top of Wool Socks, a "Fleece Sweater", a "Fleece Vest". Only when the forecast is genuinely cold.
+  (c) Anything else genuinely optional: a spare pair of shoes, something for a weather turn that probably won't happen.
+  At most ${MAX_MAYBE}. Never repeat anything from "added" or anything already on the list above. An empty array is acceptable only for a hot or beach-only trip where none of (a) makes sense.
 - Each item in "added" and "maybe" MUST pick "icon" from exactly this list: ${ICON_KEYS}
 - Quantities must be integers from 1 to ${MAX_QTY}.
 
