@@ -45,7 +45,7 @@ struct LoginView: View {
     private enum Field { case email, password }
 
     var body: some View {
-        AuthBackground {
+        AuthBackground(map: .navy) {
             VStack(spacing: 0) {
                 AuthLogo()
 

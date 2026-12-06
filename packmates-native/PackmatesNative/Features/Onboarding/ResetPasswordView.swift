@@ -31,7 +31,7 @@ struct ResetPasswordView: View {
     @State private var language = LanguageManager.shared
 
     var body: some View {
-        AuthBackground {
+        AuthBackground(map: .navy) {
             if viewModel.didSend {
                 VStack(spacing: 14) {
                     Image(systemName: "envelope.badge")

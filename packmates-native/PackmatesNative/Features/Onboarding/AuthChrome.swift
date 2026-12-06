@@ -6,6 +6,24 @@ import UIKit
 /// the app logo. Used by LoginView/SignupView/ResetPasswordView so the
 /// three auth screens don't each reimplement the identical background.
 struct AuthBackground<Content: View>: View {
+    /// Which world-map artwork sits behind the card. Signup keeps
+    /// signup.html's teal map; Sign In uses the navy one.
+    enum Map {
+        case teal, navy
+
+        var asset: String { self == .teal ? "world_map_bg" : "world_map_bg_navy" }
+        /// Shown through the map's transparent edges and before it decodes.
+        var base: Color { self == .teal ? Color(hex: "2ab5b5") : Color(hex: "011942") }
+        /// The navy artwork is already dark, so it needs far less scrim than
+        /// the teal one to keep the frosted card readable.
+        var scrim: Double { self == .teal ? 0.28 : 0.12 }
+        /// signup.html's `.card` is rgba(4,30,30,0.62) — a green-black that
+        /// sits naturally on the teal map but reads distinctly green over
+        /// the navy one, so that variant gets a navy-black instead.
+        var card: Color { self == .teal ? Color(hex: "041e1e") : Color(hex: "04142e") }
+    }
+
+    var map: Map = .teal
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -20,7 +38,7 @@ struct AuthBackground<Content: View>: View {
                            0.13 white hairline. White-at-6% was fine over a
                            navy gradient, but over the world map it left the
                            labels and placeholders swimming in coastline. */
-                        .background(Color(hex: "041e1e").opacity(0.62), in: RoundedRectangle(cornerRadius: 24))
+                        .background(map.card.opacity(0.62), in: RoundedRectangle(cornerRadius: 24))
                         .overlay(RoundedRectangle(cornerRadius: 24).stroke(.white.opacity(0.13), lineWidth: 1))
                         .shadow(color: .black.opacity(0.55), radius: 40, y: 20)
                         .padding(.horizontal, 24)
@@ -45,15 +63,15 @@ struct AuthBackground<Content: View>: View {
                img/world-map-bg.png covering it and a flat rgba(0,0,0,0.28)
                scrim to keep the frosted card legible. The port used a navy
                gradient, a straight divergence from the pages it mirrors. */
-            Color(hex: "2ab5b5")
+            map.base
                 .overlay {
-                    if let map = UIImage(named: "world_map_bg") {
-                        Image(uiImage: map)
+                    if let image = UIImage(named: map.asset) {
+                        Image(uiImage: image)
                             .resizable()
                             .aspectRatio(contentMode: .fill)  // background-size: cover
                     }
                 }
-                .overlay(Color.black.opacity(0.28))
+                .overlay(Color.black.opacity(map.scrim))
                 .clipped()
                 .ignoresSafeArea()
         }
