@@ -72,6 +72,7 @@
 		6B676EEA6193B72A348707A1 /* afternoon.png in Resources */ = {isa = PBXBuildFile; fileRef = EDCFB33FF6DA854E06FBDC9B /* afternoon.png */; };
 		6BE4E3940CC099DCE3115BD1 /* ProfileRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85D1371707CDF84D5E1B3F35 /* ProfileRepositoryTests.swift */; };
 		6BEBCD967A5242F171BD86CF /* TripProfileBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9E41F2C188B934E07EA0122 /* TripProfileBuilderTests.swift */; };
+		EFA91A326347C04416797A16 /* PackingIconAliasTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E3CECA78579386CEF6E27E1 /* PackingIconAliasTests.swift */; };
 		7A4C422CFCEDCEC800FCC591 /* TripCodableTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 437E7EF606A7B5BB82F0C9AB /* TripCodableTests.swift */; };
 		18C562B98B142CD6FC04DD74 /* TravelerCoversTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6415E7B7CE59D69D17D20FDF /* TravelerCoversTests.swift */; };
 		427D8B2D33CF322DA80FF2FA /* PackingHintsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A31F3847C24111A405B231A9 /* PackingHintsTests.swift */; };
@@ -328,6 +329,7 @@
 		A789AC54F492E3DF7AF7E8EB /* AuthServiceBehaviorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthServiceBehaviorTests.swift; sourceTree = "<group>"; };
 		A90D9F2077417A6CD023ADA8 /* travelers.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = travelers.json; sourceTree = "<group>"; };
 		A9E41F2C188B934E07EA0122 /* TripProfileBuilderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripProfileBuilderTests.swift; sourceTree = "<group>"; };
+		9E3CECA78579386CEF6E27E1 /* PackingIconAliasTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackingIconAliasTests.swift; sourceTree = "<group>"; };
 		437E7EF606A7B5BB82F0C9AB /* TripCodableTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripCodableTests.swift; sourceTree = "<group>"; };
 		6415E7B7CE59D69D17D20FDF /* TravelerCoversTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TravelerCoversTests.swift; sourceTree = "<group>"; };
 		A31F3847C24111A405B231A9 /* PackingHintsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackingHintsTests.swift; sourceTree = "<group>"; };
@@ -573,6 +575,7 @@
 				243C3F9E9D8E276F069A96F5 /* SocialEventsManagerTests.swift */,
 				3C4EBA454C84690979CF792A /* SupabaseConnectivityTests.swift */,
 				A9E41F2C188B934E07EA0122 /* TripProfileBuilderTests.swift */,
+				9E3CECA78579386CEF6E27E1 /* PackingIconAliasTests.swift */,
 				437E7EF606A7B5BB82F0C9AB /* TripCodableTests.swift */,
 				6415E7B7CE59D69D17D20FDF /* TravelerCoversTests.swift */,
 				A31F3847C24111A405B231A9 /* PackingHintsTests.swift */,
@@ -1176,6 +1179,7 @@
 				BA86402B7A48BA4398B9395E /* SocialEventsManagerTests.swift in Sources */,
 				FCEE3E01BC3D6E5F9D849BCF /* SupabaseConnectivityTests.swift in Sources */,
 				6BEBCD967A5242F171BD86CF /* TripProfileBuilderTests.swift in Sources */,
+				EFA91A326347C04416797A16 /* PackingIconAliasTests.swift in Sources */,
 				7A4C422CFCEDCEC800FCC591 /* TripCodableTests.swift in Sources */,
 				18C562B98B142CD6FC04DD74 /* TravelerCoversTests.swift in Sources */,
 				427D8B2D33CF322DA80FF2FA /* PackingHintsTests.swift in Sources */,

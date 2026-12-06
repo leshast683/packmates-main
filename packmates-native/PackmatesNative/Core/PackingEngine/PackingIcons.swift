@@ -26,22 +26,53 @@ enum PackingIcons {
         return PackingIconNames.lookup[genderless]
     }
 
-    /// For free-text custom items: case-insensitive substring match
-    /// against any known ITEM_DB name (either direction), returning the
-    /// first match's asset. Nil means no match — callers should show a
-    /// generic placeholder (e.g. SF Symbol "bag.fill").
+    /// Names the substring pass can't resolve well, pinned to an icon key.
+    ///
+    /// Two reasons an entry lands here: the thing simply isn't in ITEM_DB, so
+    /// there's nothing to match against (denim jacket, espadrilles and water
+    /// shoes are AI-only items — the artwork ships, the name doesn't), or the
+    /// item is named differently from its closest catalogue entry ("Evening
+    /// Top" is a blouse, "Motion Sickness Pills" is the cruise kit's Motion
+    /// Sickness Medication).
+    private static let iconKeyAliases: [String: String] = [
+        "motion sickness pills": "motion_sickness_med",
+        "evening top": "blouse",
+        "casual button-down shirt": "button_down",
+        "light cover-up": "denim_jacket",
+        "espadrilles": "espadrilles",
+        "boat shoes": "aqua_shoes",
+        "swimsuit": "swimsuit",
+        "hairbrush": "hair_brush",
+    ]
+
+    /// For free-text custom items: an alias lookup, then a case-insensitive
+    /// substring match against any known ITEM_DB name (either direction).
+    /// Nil means no match — callers should show a generic placeholder (e.g.
+    /// SF Symbol "bag.fill").
     static func assetNameForCustomItem(_ name: String) -> String? {
         let normalized = name.lowercased().trimmingCharacters(in: .whitespaces)
         guard !normalized.isEmpty else { return nil }
 
+        if let key = iconKeyAliases[normalized], let asset = PackingIconNames.byIconKey[key] {
+            return asset
+        }
+
+        // Longest catalogue name first, and deterministic on ties. Returning
+        // whatever the dictionary happened to yield first meant the same item
+        // could draw a different icon between launches, and a two-letter
+        // catalogue name could beat an obviously better one — "Antacids"
+        // came back with a photo-ID glyph that way.
+        var best: (name: String, asset: String)?
         for (key, asset) in PackingIconNames.lookup {
             let parts = key.components(separatedBy: "::")
             guard parts.count >= 2 else { continue }
             let itemName = parts[1].lowercased()
-            if normalized.contains(itemName) || itemName.contains(normalized) {
-                return asset
-            }
+            guard !itemName.isEmpty,
+                  normalized.contains(itemName) || itemName.contains(normalized) else { continue }
+            if let current = best,
+               (current.name.count, current.name) >= (itemName.count, itemName) { continue }
+            best = (itemName, asset)
         }
-        return nil
+        return best?.asset
     }
 }
