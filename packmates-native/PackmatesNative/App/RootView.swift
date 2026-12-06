@@ -141,14 +141,29 @@ private struct SplashView: View {
 private struct MainTabView: View {
     @Environment(TabRouter.self) private var tabRouter
 
+    /// Which tabs have been opened at least once. A `switch` here tore the
+    /// previous tab's view down and built the next one from scratch, which
+    /// took its @State view model with it — so every single tab switch
+    /// re-ran the screen's `.task` and showed its loading spinner again,
+    /// even on a tab whose data was already fetched a second earlier.
+    ///
+    /// Each visited tab now stays mounted and is simply hidden, so going
+    /// back to one is instant. Tracking visits (rather than mounting all
+    /// five up front) keeps launch doing exactly the work it did before:
+    /// only Home loads until another tab is actually opened.
+    @State private var visited: Set<TabRouter.Tab> = [.home]
+
     var body: some View {
         ZStack(alignment: .bottom) {
-            switch tabRouter.selected {
-            case .home: HomeView()
-            case .discover: DiscoverView()
-            case .newTrip: NewTripTabView()
-            case .packing: PackingTabView()
-            case .profile: ProfileView()
+            ZStack {
+                tab(.home) { HomeView() }
+                tab(.discover) { DiscoverView() }
+                tab(.newTrip) { NewTripTabView() }
+                tab(.packing) { PackingTabView() }
+                tab(.profile) { ProfileView() }
+            }
+            .onChange(of: tabRouter.selected, initial: true) { _, selected in
+                visited.insert(selected)
             }
 
             // Frosted glass that fades in from fully transparent to fully
@@ -169,6 +184,21 @@ private struct MainTabView: View {
             CustomTabBar()
         }
         .ignoresSafeArea(edges: .bottom)
+    }
+
+    /// Hidden rather than removed: opacity keeps the view in the hierarchy
+    /// so its state survives, while hit-testing and accessibility are turned
+    /// off so an invisible tab can't be tapped or read out.
+    @ViewBuilder
+    private func tab<Content: View>(_ which: TabRouter.Tab, @ViewBuilder content: () -> Content) -> some View {
+        if visited.contains(which) {
+            let isSelected = tabRouter.selected == which
+            content()
+                .opacity(isSelected ? 1 : 0)
+                .allowsHitTesting(isSelected)
+                .accessibilityHidden(!isSelected)
+                .zIndex(isSelected ? 1 : 0)
+        }
     }
 }
 

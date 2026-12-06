@@ -43,6 +43,12 @@ enum PackingIcons {
         "boat shoes": "aqua_shoes",
         "swimsuit": "swimsuit",
         "hairbrush": "hair_brush",
+        "memory cards": "usb_drive",
+        "cotton swabs": "qtips",
+        "electrolyte tablets": "electrolyte_packets",
+        // No separate journal artwork ships; the notebook icon is the
+        // same object.
+        "travel journal and pen": "notebook",
     ]
 
     /// For free-text custom items: an alias lookup, then a case-insensitive
