@@ -74,7 +74,7 @@ struct HomeView: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 8)
-                .padding(.bottom, 110)
+                .padding(.bottom, 88)
             }
         }
     }
@@ -233,23 +233,16 @@ struct HomeView: View {
                     sectionHeader(language.tr("dash.section.yourTrips"))
                     LazyVGrid(columns: [GridItem(.flexible())], spacing: 14) {
                         ForEach(viewModel.sortedTrips) { owned in
-                            NavigationLink {
-                                // index.js sends a trip card to
-                                // tripPreview.html, not to the packing list —
-                                // the overview is the trip's front page, and
-                                // the packing list is one tab inside it. The
-                                // hero card above already went here.
-                                TripOverviewView(trip: owned.trip)
-                            } label: {
-                                TripGridCardView(
-                                    owned: owned,
-                                    isActive: owned.id == viewModel.currentTrip?.id,
-                                    isPast: viewModel.isPast(owned.trip),
-                                    daysLabel: daysLabel(for: owned.trip),
-                                    onDelete: { Task { await viewModel.deleteOrLeaveTrip(owned) } }
-                                )
-                            }
-                            .buttonStyle(.plain)
+                            // The card owns its own NavigationLink now, so
+                            // that its Share and delete controls can sit
+                            // outside it and actually receive taps.
+                            TripGridCardView(
+                                owned: owned,
+                                isActive: owned.id == viewModel.currentTrip?.id,
+                                isPast: viewModel.isPast(owned.trip),
+                                daysLabel: daysLabel(for: owned.trip),
+                                onDelete: { Task { await viewModel.deleteOrLeaveTrip(owned) } }
+                            )
                         }
                     }
                 }

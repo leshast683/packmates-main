@@ -503,6 +503,57 @@ struct TripGridCardView: View {
     }
 
     var body: some View {
+        // The NavigationLink wraps ONLY the card's content, and the Share /
+        // delete controls are a sibling layered above it. They used to sit
+        // inside the link's label, where SwiftUI gives every tap to the link
+        // itself — the buttons rendered but did nothing, so a trip could not
+        // be deleted from here at all. Reserving their exact space with a
+        // .hidden() copy inside the content keeps the dates text from running
+        // underneath them.
+        ZStack(alignment: .bottomTrailing) {
+            NavigationLink {
+                TripOverviewView(trip: owned.trip)
+            } label: {
+                cardContent
+            }
+            .buttonStyle(.plain)
+
+            actionButtons
+                .padding(.horizontal, 16)
+                .padding(.bottom, 14)
+        }
+        .confirmationDialog(language.tr("dash.confirm.deleteTitle"), isPresented: $showDeleteConfirmation, titleVisibility: .visible) {
+            Button(language.tr("dash.confirm.deleteOk"), role: .destructive, action: onDelete)
+            Button(language.tr("profile.deleteModal.cancel"), role: .cancel) {}
+        }
+    }
+
+    private var actionButtons: some View {
+        HStack(spacing: 6) {
+            ShareLink(item: shareURL) {
+                HStack(spacing: 5) {
+                    Image(systemName: "square.and.arrow.up").font(.system(size: 10, weight: .bold))
+                    Text(language.tr("dash.share")).font(.montserrat(.bold, size: 11))
+                }
+                .foregroundStyle(Brand.greenDark)
+                .padding(.horizontal, 12).padding(.vertical, 7)
+                .background(Brand.green.opacity(0.14), in: Capsule())
+            }
+            .buttonStyle(.plain)
+
+            Button {
+                showDeleteConfirmation = true
+            } label: {
+                Image(systemName: "trash")
+                    .font(.system(size: 11, weight: .bold)).foregroundStyle(Color(hex: "c0392b"))
+                    .frame(width: 28, height: 28)
+                    .background(Brand.bg, in: RoundedRectangle(cornerRadius: 8))
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private var cardContent: some View {
         VStack(alignment: .leading, spacing: 0) {
             // The badge used to be a sibling inside a ZStack over the photo,
             // and it never appeared: a .scaledToFill() AsyncImage reports its
@@ -549,26 +600,9 @@ struct TripGridCardView: View {
                         }
                     }
                     Spacer()
-                    ShareLink(item: shareURL) {
-                        HStack(spacing: 5) {
-                            Image(systemName: "square.and.arrow.up").font(.system(size: 10, weight: .bold))
-                            Text(language.tr("dash.share")).font(.montserrat(.bold, size: 11))
-                        }
-                        .foregroundStyle(Brand.greenDark)
-                        .padding(.horizontal, 12).padding(.vertical, 7)
-                        .background(Brand.green.opacity(0.14), in: Capsule())
-                    }
-                    .buttonStyle(.plain)
-
-                    Button {
-                        showDeleteConfirmation = true
-                    } label: {
-                        Image(systemName: "trash")
-                            .font(.system(size: 11, weight: .bold)).foregroundStyle(Color(hex: "c0392b"))
-                            .frame(width: 28, height: 28)
-                            .background(Brand.bg, in: RoundedRectangle(cornerRadius: 8))
-                    }
-                    .buttonStyle(.plain)
+                    // Invisible stand-in so the layout reserves exactly the
+                    // space the real controls occupy above.
+                    actionButtons.hidden()
                 }
             }
             .padding(.horizontal, 16).padding(.top, 14).padding(.bottom, 14)
@@ -581,10 +615,6 @@ struct TripGridCardView: View {
             }
         }
         .shadow(color: .black.opacity(0.05), radius: 8, y: 2)
-        .confirmationDialog(language.tr("dash.confirm.deleteTitle"), isPresented: $showDeleteConfirmation, titleVisibility: .visible) {
-            Button(language.tr("dash.confirm.deleteOk"), role: .destructive, action: onDelete)
-            Button(language.tr("profile.deleteModal.cancel"), role: .cancel) {}
-        }
     }
 
     /// Port of index.css's .trip-card-badge. The web's third state,

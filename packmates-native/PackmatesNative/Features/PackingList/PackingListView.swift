@@ -76,6 +76,11 @@ struct PackingListView: View {
             .padding(.top, 16)
             .padding(.bottom, 110)
         }
+        // The city photo runs to the very top of the screen, behind the
+        // status bar, matching the trip overview's banner. Without this the
+        // ScrollView stops at the safe area and the page opens on a strip of
+        // background above the photo. cityBanner cancels the padding above.
+        .ignoresSafeArea(edges: .top)
     }
 
     // MARK: Destination photo banner
@@ -94,7 +99,9 @@ struct PackingListView: View {
                         Color(hex: "1a2634")
                     }
                 }
-                .frame(height: 170)
+                // Taller than it was (170) because it now also covers the
+                // status-bar area it sits behind.
+                .frame(height: 225)
                 .frame(maxWidth: .infinity)
                 .clipShape(DiagonalBannerClip())
                 .overlay(
@@ -104,7 +111,10 @@ struct PackingListView: View {
                     )
                     .clipShape(DiagonalBannerClip())
                 )
+                // Cancels the enclosing VStack's 16pt side and top padding so
+                // the photo is genuinely full-bleed and starts at y=0.
                 .padding(.horizontal, -16)
+                .padding(.top, -16)
             }
         }
     }

@@ -45,7 +45,10 @@ struct TripOverviewView: View {
                 beforeYouGoSection
                 weatherStrip
             }
-            .padding(.bottom, 40)
+            // Clears the floating tab bar, which overlays this screen — 40pt
+            // left the last card tucked underneath it. Matches HomeView's
+            // own bottom inset.
+            .padding(.bottom, 88)
         }
         .background(Brand.bg)
         // The banner photo runs to the very top of the screen, behind the

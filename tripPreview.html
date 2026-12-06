@@ -289,6 +289,13 @@
             padding: 12px 16px;
             margin-bottom: 16px;
         }
+        /* On desktop this wrapper isn't a box at all — `display: contents`
+           removes it from layout so .members-card sits exactly where it did
+           before, and the paired button is desktop-hidden because
+           .tripPreviewHeader already has its own Full Packing List button.
+           The mobile rules below turn it into the real two-up row. */
+        .trip-actions-row { display: contents; }
+        .trip-actions-packing { display: none; }
         .members-card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
         .members-list { display: flex; flex-direction: column; gap: 6px; }
         .member-row { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
@@ -973,6 +980,58 @@
             }
             .tripPreviewHeader { display: none !important; }
             .tripDivider { display: none; }
+
+            /* Port of the native trip screen's header row: Full Packing List
+               and Trip Members as two equal boxes directly under the banner,
+               with the invite card full-width below them. The desktop header
+               (and its Full Packing List button) is hidden on mobile, which
+               is why this row carries its own button.
+               .tripPreviewMain becomes a flex column purely so `order` can
+               lift the row above the invite card without moving either in
+               the DOM — the members card has to stay after the invite card
+               for the desktop layout. */
+            .tripPreviewMain { display: flex; flex-direction: column; }
+            .trip-actions-row {
+                display: flex;
+                align-items: stretch;
+                gap: 12px;
+                order: -1;
+                margin-bottom: 14px;
+            }
+            .trip-actions-row > * { flex: 1 1 0; min-width: 0; margin-bottom: 0; }
+            .trip-actions-packing {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                padding: 14px;
+                border: none;
+                border-radius: 14px;
+                cursor: pointer;
+                font-family: inherit;
+                font-size: 0.82rem;
+                font-weight: 700;
+                color: #fff;
+                text-align: center;
+                background: linear-gradient(90deg, var(--teal-a, #0c7a7a), var(--green, #5f9d30));
+            }
+            .trip-actions-packing svg {
+                width: 18px; height: 18px;
+                fill: none; stroke: #fff; stroke-width: 2;
+                stroke-linecap: round; stroke-linejoin: round;
+            }
+            /* The members card is a plain block elsewhere; inside the row it
+               has to centre like its native counterpart. */
+            .trip-actions-row .members-card {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+            }
+            .trip-actions-row .members-card-head { justify-content: center; }
+            .trip-actions-row .members-list { align-items: center; }
             .tripPreviewRight { display: none; }
             .itineraryList { gap: 0; }
             .itineraryItem { gap: 0 !important; }
@@ -1073,7 +1132,17 @@
                   </button>
                 </div>
 
-                <!-- Trip Members -->
+                <!-- Trip Members. On mobile this pairs with a Full Packing
+                     List button in one row (see .trip-actions-row), matching
+                     the native app. The wrapper is `display: contents` on
+                     desktop, so the members card stays exactly where it was
+                     and the button is hidden — the desktop header already
+                     carries its own Full Packing List button. -->
+                <div class="trip-actions-row">
+                <button class="trip-actions-packing" type="button" onclick="window.top.location.href='packing-list.html'">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7V5a2 2 0 012-2h8a2 2 0 012 2v2"/><rect x="3" y="7" width="18" height="14" rx="2"/></svg>
+                  <span data-i18n="tripPreview.fullPackingList">Full Packing List</span>
+                </button>
                 <div class="members-card" id="membersCard" style="display:none">
                   <div class="members-card-head">
                     <span class="invite-label" data-i18n="tripPreview.tripMembers">Trip Members</span>
@@ -1085,6 +1154,7 @@
                     <div id="addPackmateList"></div>
                   </div>
                 </div>
+                </div><!-- /.trip-actions-row -->
 
                 <section class="itinerarySection">
                     <div class="itinerary-section-head">

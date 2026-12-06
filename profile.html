@@ -458,7 +458,7 @@
 
     /* ── 1024px: tablet landscape ── */
     @media (max-width:1024px) {
-      .stats-row { grid-template-columns:repeat(2,1fr); }
+      .stats-row { grid-template-columns:repeat(4,1fr); }
       .profile-body-grid { grid-template-columns:1fr; }
       .timeline-insights-grid { grid-template-columns:1fr; }
     }
@@ -517,11 +517,17 @@
       .explorer-pct { font-size:.66rem; }
 
       /* Stats */
-      .stats-row { grid-template-columns:repeat(2,1fr); gap:8px; margin-bottom:12px; padding:0 12px; }
-      .stat-card { padding:14px 12px; }
-      .stat-icon { width:36px; height:36px; border-radius:10px; margin-bottom:6px; }
-      .stat-icon svg { width:17px; height:17px; }
-      .stat-num { font-size:1.3rem; }
+      /* All four stats on one row, centred — matching the native app's
+         Trips / Items Packed / Destinations / Packmates strip. They used to
+         wrap to a 2x2 block here. */
+      .stats-row { grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:12px; padding:0 12px; }
+      .stat-card { padding:12px 6px; align-items:center; text-align:center; }
+      .stat-icon { width:32px; height:32px; border-radius:10px; margin-bottom:5px; }
+      .stat-icon svg { width:16px; height:16px; }
+      .stat-num { font-size:1.2rem; }
+      .stat-lbl { font-size:.62rem; }
+      .stat-sub { font-size:.54rem; justify-content:center; gap:2px; }
+      .stat-sub svg { width:9px; height:9px; }
 
       /* Body grid: 1-col with padding */
       .profile-body-grid { padding:0 12px; gap:10px; margin-bottom:10px; }
@@ -573,10 +579,13 @@
       .hero-greeting { font-size:1.1rem; }
       .profile-streak-card { min-width:76px; padding:8px 10px; right:10px; }
       .profile-streak-num { font-size:1.6rem; }
-      .stats-row { grid-template-columns:repeat(2,1fr); }
-      .stat-card { padding:12px 10px; }
-      .stat-num { font-size:1.2rem; }
-      .stat-lbl { font-size:.66rem; }
+      .stats-row { grid-template-columns:repeat(4,1fr); gap:6px; }
+      .stat-card { padding:10px 4px; }
+      .stat-icon { width:28px; height:28px; border-radius:8px; margin-bottom:4px; }
+      .stat-icon svg { width:14px; height:14px; }
+      .stat-num { font-size:1.05rem; }
+      .stat-lbl { font-size:.56rem; }
+      .stat-sub { font-size:.5rem; }
     }
   </style>
 </head>
