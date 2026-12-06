@@ -11,6 +11,10 @@ struct TripItineraryView: View {
 
     @State private var tab = Tab.itinerary
     @State private var language = LanguageManager.shared
+    /// Supplied when this is shown as a floating card over Discover (the
+    /// normal case); nil only if it is ever pushed instead.
+    var onClose: (() -> Void)? = nil
+
     @State private var photoURL: String?
     @Environment(\.dismiss) private var dismiss
     private let pexels = PexelsService()
@@ -31,10 +35,8 @@ struct TripItineraryView: View {
                 banner
                 detailCard
             }
-            .padding(.bottom, 88)
         }
         .background(Brand.bg)
-        .ignoresSafeArea(edges: .top)
         .toolbar(.hidden, for: .navigationBar)
         // Same query InspirationCardView uses, so the cached photo is the one
         // the card showed — tapping through keeps the same image.
@@ -47,7 +49,7 @@ struct TripItineraryView: View {
     private var banner: some View {
         Color.clear
             .frame(maxWidth: .infinity)
-            .frame(height: 260)
+            .frame(height: 210)
             .background {
                 if let photoURL, let url = URL(string: photoURL) {
                     AsyncImage(url: url) { phase in
@@ -64,16 +66,21 @@ struct TripItineraryView: View {
                                startPoint: .top, endPoint: .bottom)
             }
             .overlay(alignment: .bottomLeading) { bannerTitle }
-            .overlay(alignment: .topLeading) {
-                Button { dismiss() } label: {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 13, weight: .bold))
+            // .overlay, not a ZStack child: anchored to this view's own
+            // bounds so the card's rounded clipShape can't cut it off, the
+            // same reason TravelerDetailView's close button is an overlay.
+            .overlay(alignment: .topTrailing) {
+                Button {
+                    if let onClose { onClose() } else { dismiss() }
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 14, weight: .bold))
                         .foregroundStyle(.white)
-                        .frame(width: 34, height: 34)
-                        .background(.black.opacity(0.3), in: Circle())
+                        .frame(width: 32, height: 32)
+                        .background(.black.opacity(0.4), in: Circle())
                 }
                 .buttonStyle(.plain)
-                .padding(.leading, 16).padding(.top, 60)
+                .padding(14)
             }
     }
 
@@ -144,18 +151,79 @@ struct TripItineraryView: View {
         }
     }
 
+    /// Port of discover.html's `.ti-pack-chips` — each item is its own chip
+    /// with its artwork in front of the name, rather than one comma-joined
+    /// paragraph per category, which gave the eye nothing to land on.
     private var packingList: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 16) {
             ForEach(trip.packing) { category in
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(category.cat).font(.subheadline.bold())
-                    Text(category.items.joined(separator: ", "))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(category.cat)
+                        .font(.montserrat(.heavy, size: 10)).tracking(1.1)
+                        .foregroundStyle(Brand.textTertiary)
+                    FlowLayout(spacing: 6) {
+                        ForEach(category.items, id: \.self) { itemChip($0) }
+                    }
                 }
                 .padding(.horizontal)
             }
         }
     }
 
+    private func itemChip(_ name: String) -> some View {
+        HStack(spacing: 6) {
+            if let asset = PackingIcons.assetNameForCustomItem(name), UIImage(named: asset) != nil {
+                Image(asset).resizable().scaledToFit().frame(width: 22, height: 22)
+            } else {
+                Image(systemName: "bag.fill")
+                    .font(.system(size: 10))
+                    .foregroundStyle(Brand.tealA)
+                    .frame(width: 22, height: 22)
+            }
+            Text(name).font(.montserrat(.semibold, size: 11.5)).foregroundStyle(Brand.textSecondary)
+        }
+        .padding(.leading, 4).padding(.trailing, 11).padding(.vertical, 4)
+        .background(Brand.surface, in: Capsule())
+        .overlay(Capsule().stroke(Brand.border, lineWidth: 1))
+    }
+
+}
+
+
+/// Simple flex-wrap equivalent for the item chips — same approach as
+/// TravelerDetailView's and PackingListView's own copies, kept private
+/// per-file for the reason noted there.
+private struct FlowLayout: Layout {
+    var spacing: CGFloat = 8
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let maxWidth = proposal.width ?? .infinity
+        var x: CGFloat = 0, y: CGFloat = 0, rowHeight: CGFloat = 0
+        for subview in subviews {
+            let size = subview.sizeThatFits(.unspecified)
+            if x > 0, x + size.width > maxWidth {
+                x = 0
+                y += rowHeight + spacing
+                rowHeight = 0
+            }
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+        }
+        return CGSize(width: maxWidth, height: y + rowHeight)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x = bounds.minX, y = bounds.minY, rowHeight: CGFloat = 0
+        for subview in subviews {
+            let size = subview.sizeThatFits(.unspecified)
+            if x > bounds.minX, x + size.width > bounds.maxX {
+                x = bounds.minX
+                y += rowHeight + spacing
+                rowHeight = 0
+            }
+            subview.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+        }
+    }
 }

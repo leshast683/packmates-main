@@ -4,6 +4,7 @@ import UIKit
 struct DiscoverView: View {
     @State private var viewModel = DiscoverViewModel()
     @State private var selectedTraveler: CommunityTraveler?
+    @State private var selectedTrip: SharedTrip?
     @State private var language = LanguageManager.shared
 
     var body: some View {
@@ -33,6 +34,22 @@ struct DiscoverView: View {
                 // same-layer overlay instead keeps the tab bar visible
                 // around/behind the card, like the real app's floating
                 // modal, rather than hiding it under a full-screen cover.
+                if let selectedTrip {
+                    Color.black.opacity(0.55)
+                        .ignoresSafeArea()
+                        .transition(.opacity)
+                        .onTapGesture { self.selectedTrip = nil }
+
+                    TripItineraryView(trip: selectedTrip) { self.selectedTrip = nil }
+                        .background(Brand.surface)
+                        .clipShape(RoundedRectangle(cornerRadius: 24))
+                        .shadow(color: .black.opacity(0.3), radius: 20, y: 8)
+                        .padding(.horizontal, 36)
+                        .padding(.top, 50)
+                        .padding(.bottom, 100)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+
                 if let selectedTraveler {
                     Color.black.opacity(0.55)
                         .ignoresSafeArea()
@@ -60,6 +77,7 @@ struct DiscoverView: View {
                 }
             }
             .animation(.spring(duration: 0.3), value: selectedTraveler?.id)
+            .animation(.spring(duration: 0.3), value: selectedTrip?.id)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar(.hidden, for: .navigationBar)
             .task {
@@ -150,9 +168,7 @@ struct DiscoverView: View {
             sectionHeader(icon: "sparkles", gradient: [Color(hex: "4a8c1c"), Color(hex: "2d6010")], title: language.tr("discover.inspirationForYou"))
             VStack(spacing: 14) {
                 ForEach(viewModel.sharedTrips) { trip in
-                    NavigationLink {
-                        TripItineraryView(trip: trip)
-                    } label: {
+                    Button { selectedTrip = trip } label: {
                         InspirationCardView(trip: trip)
                     }
                     .buttonStyle(.plain)
