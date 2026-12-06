@@ -1019,7 +1019,9 @@ private struct IdentifiableURL: Identifiable {
 /// (`M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z`, viewBox 24x24) plus its
 /// hollow center ring (`circle cx="12" cy="10" r="3"`) - stroked only, no
 /// fill, matching the web markup exactly.
-private struct LocationPinIcon: Shape {
+/// Shared with HeroCardView on Home, which shows the same destination row —
+/// not private for that reason.
+struct LocationPinIcon: Shape {
     func path(in rect: CGRect) -> Path {
         let scale = rect.width / 24
         func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x * scale, y: y * scale) }

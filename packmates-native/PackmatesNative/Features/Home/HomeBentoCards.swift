@@ -63,16 +63,25 @@ struct HeroCardView: View {
                         .foregroundStyle(.white)
                         .lineLimit(1)
                         .shadow(color: .black.opacity(0.45), radius: 6, y: 2)
+                    // Full white with a soft halo plus a tight shadow, the
+                    // same two-shadow trick ExploreCardView uses: these sat
+                    // at 60-70% white over a photo, which washed out against
+                    // a bright sky. The pin is the profile page's shape
+                    // (a port of the site's own SVG), not an SF Symbol.
                     HStack(spacing: 5) {
-                        Image(systemName: "mappin.circle.fill").font(.system(size: 13))
+                        LocationPinIcon()
+                            .stroke(style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round))
+                            .frame(width: 13, height: 13)
                         Text(trip.destination).font(.montserrat(.medium, size: 14))
                     }
-                    .foregroundStyle(.white.opacity(0.7))
-                    .shadow(color: .black.opacity(0.4), radius: 5, y: 2)
+                    .foregroundStyle(.white)
+                    .shadow(color: .black.opacity(0.6), radius: 6, y: 2)
+                    .shadow(color: .black.opacity(0.5), radius: 2)
                     Text(dateRangeText(trip))
-                        .font(.montserrat(size: 11))
-                        .foregroundStyle(.white.opacity(0.6))
-                        .shadow(color: .black.opacity(0.4), radius: 5, y: 2)
+                        .font(.montserrat(size: 12.5))
+                        .foregroundStyle(.white)
+                        .shadow(color: .black.opacity(0.6), radius: 6, y: 2)
+                        .shadow(color: .black.opacity(0.5), radius: 2)
                 }
                 .padding(.horizontal, 20)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
@@ -274,7 +283,11 @@ struct WeatherCardView: View {
         VStack(alignment: .leading, spacing: 12) {
             if let destination, let weather {
                 HStack(spacing: 5) {
-                    Image(systemName: "mappin.circle.fill").font(.system(size: 11))
+                    // Same pin as the profile page and the hero card above,
+                    // rather than a third shape from SF Symbols.
+                    LocationPinIcon()
+                        .stroke(style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round))
+                        .frame(width: 11, height: 11)
                     Text(destination.uppercased()).font(.montserrat(.bold, size: 10)).tracking(0.5)
                 }
                 .foregroundStyle(.white.opacity(0.85))
