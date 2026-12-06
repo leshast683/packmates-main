@@ -100,8 +100,11 @@ for (const [cat, items] of Object.entries(ITEM_DB)) {
    the items that section exists to cover. Keep it short — every entry is
    real bytes in the app. */
 const AI_ONLY_ICON_KEYS = [
-  // Style jackets — never required, but reasonable to offer.
-  'leather_jacket', 'denim_jacket', 'bomber_jacket',
+  // Style pieces — never required, but reasonable to offer.
+  'leather_jacket', 'denim_jacket', 'bomber_jacket', 'chinos', 'espadrilles',
+  // Optional gear. These were `suggest: true` in Electronics, so a tripod
+  // and a drone rode along on every single trip anyone ever planned.
+  'smart_watch', 'tripod', 'drone', 'usb_drive',
   // Warmer variants of something the list already carries. These were
   // dropped from ITEM_DB because suggesting both Wool Socks AND Thermal
   // Socks (or Sweater AND Fleece Sweater) is the same item twice — but
