@@ -120,12 +120,23 @@ struct HomeView: View {
         }
     }
 
+    static func initials(_ name: String) -> String {
+        name.split(whereSeparator: \.isWhitespace)
+            .prefix(2)
+            .compactMap { $0.first.map { String($0).uppercased() } }
+            .joined()
+    }
+
     @ViewBuilder private var avatar: some View {
         Group {
             if let data = viewModel.avatarImageData, let uiImage = UIImage(data: data) {
                 Image(uiImage: uiImage).resizable().scaledToFill()
             } else {
-                Text(viewModel.firstName.prefix(2).uppercased())
+                // One initial per word, capped at two: "Alex" -> "A",
+                // "Alex Stoliarchuk" -> "AS". prefix(2) took two letters off
+                // whatever string it was given, so a single first name came
+                // out as "AL" instead of an initial.
+                Text(Self.initials(viewModel.fullName))
                     .font(.blauerNue(.heavy, size: 15))
                     .foregroundStyle(Brand.navy)
             }

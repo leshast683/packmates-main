@@ -36,6 +36,10 @@ final class HomeViewModel {
     private(set) var currentTrip: OwnedTrip?
     private(set) var userGender: Gender = ""
     private(set) var firstName = "Traveler"
+    /// The whole stored name, kept alongside `firstName` because the avatar
+    /// shows one initial per word ("Alex Stoliarchuk" -> "AS") while the
+    /// greeting stays on the first name alone.
+    private(set) var fullName = "Traveler"
     private(set) var avatarImageData: Data?
     let timeOfDay = TimeOfDay.now
 
@@ -97,6 +101,8 @@ final class HomeViewModel {
         let profile = await fetchedProfile
 
         firstName = Self.firstName(from: profile?.name)
+        let storedName = profile?.name?.trimmingCharacters(in: .whitespaces) ?? ""
+        fullName = storedName.isEmpty ? firstName : storedName
         userGender = profile?.gender ?? ""
         if let avatar = profile?.avatar, let data = Self.decodeDataURL(avatar) {
             avatarImageData = data

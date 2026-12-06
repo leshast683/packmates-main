@@ -1,4 +1,5 @@
 import Foundation
+import OSLog
 import Supabase
 
 enum TravelMode: String {
@@ -33,6 +34,8 @@ final class NewTripViewModel {
     var isLoadingWeather = false
     var isSaving = false
     var errorMessage: String?
+
+    private static let log = Logger(subsystem: "com.packmatesai.app", category: "NewTrip")
 
     var airlineMatches: [AirlineInfo] {
         AirlineData.search(airlineQuery)
@@ -175,7 +178,7 @@ final class NewTripViewModel {
                 activityCategories: Self.activityChipCategories.filter { selectedActivities.contains($0) }.map(\.rawValue),
                 activities: [],
                 notes: notes.isEmpty ? nil : notes,
-                airline: selectedAirline?.name ?? (airlineQuery.trimmingCharacters(in: .whitespaces).isEmpty ? nil : airlineQuery),
+                airline: (selectedAirline?.name ?? (airlineQuery.trimmingCharacters(in: .whitespaces).isEmpty ? nil : airlineQuery)).map(AirlineName.init),
                 inviteCode: inviteCode,
                 weatherTags: weatherTags,
                 createdAt: ISO8601DateFormatter().string(from: Date()),
@@ -199,6 +202,13 @@ final class NewTripViewModel {
 
             return true
         } catch {
+            /* The user-facing string is deliberately generic, but swallowing
+               the underlying error entirely made "Create Trip does nothing"
+               undiagnosable — there was no record anywhere of *why* the
+               upsert failed (RLS, a CHECK constraint, an expired session, no
+               network). Log the real one; it costs nothing and it's the only
+               trace that survives. */
+            Self.log.error("save failed: \(String(describing: error), privacy: .public)")
             errorMessage = LanguageManager.shared.tr("newTrip.saveError")
             return false
         }

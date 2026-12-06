@@ -176,14 +176,10 @@ struct ProfileView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
                 Text(greetingText).font(.blauerNue(.heavy, size: 18)).foregroundStyle(.white)
-                if let gender = viewModel.profile.gender, !gender.isEmpty {
-                    Text(gender.uppercased())
-                        .font(.montserrat(.bold, size: 8)).tracking(0.5)
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 8).padding(.vertical, 3)
-                        .background(.white.opacity(0.18), in: Capsule())
-                        .overlay(Capsule().stroke(.white.opacity(0.3), lineWidth: 1))
-                }
+                // Gender is deliberately NOT shown here. It's collected to pick
+                // gendered packing items, not as something to display back on
+                // the profile card; it still lives under Personal Data, where
+                // it can be read and changed.
                 Button {
                     editName = viewModel.profile.name ?? ""
                     editLocation = viewModel.profile.location ?? ""
@@ -1084,7 +1080,14 @@ private struct FlowLayout: Layout {
 private struct InstagramGlyph: View {
     var body: some View {
         GeometryReader { geo in
-            let side = min(geo.size.width, geo.size.height)
+            // `side` is the drawn glyph, already inset — the inset has to be
+            // subtracted here rather than added back as .padding() afterwards.
+            // Padding applied after .frame(side) grew the view past the
+            // GeometryReader's own bounds, and since a GeometryReader lays its
+            // content out top-leading, the overflow all landed on one side and
+            // the glyph sat low and right of the green box's centre.
+            let inset = min(geo.size.width, geo.size.height) * 0.06
+            let side = min(geo.size.width, geo.size.height) - inset * 2
             let lineWidth = side * 0.09
             ZStack {
                 RoundedRectangle(cornerRadius: side * 0.22)
@@ -1098,7 +1101,7 @@ private struct InstagramGlyph: View {
                     .offset(x: side * 0.22, y: -side * 0.22)
             }
             .frame(width: side, height: side)
-            .padding(side * 0.12)
+            .frame(width: geo.size.width, height: geo.size.height)
         }
     }
 }

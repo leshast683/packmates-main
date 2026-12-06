@@ -16,7 +16,7 @@ import UIKit
 enum TravelerCovers {
     /// Bumped by scripts/add-traveler-covers.js, which writes both the web
     /// files and the `traveler_cover_<N>` imagesets this loads.
-    static let count = 21
+    static let count = 24
 
     /// Which cover a given traveler gets.
     ///

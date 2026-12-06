@@ -25,12 +25,51 @@ struct Trip: Codable, Identifiable, Sendable, Equatable {
     /// with real entries.
     var activities: [TripActivity]
     var notes: String?
-    var airline: String?
+    var airline: AirlineName?
     var inviteCode: String?
     var weatherTags: [String]
     var createdAt: String?
     var ownerEmail: String?
     var imageUrl: String?
+}
+
+/// `trips.data.airline` has two shapes in the wild, because the two clients
+/// that write it never agreed on one: newTrip.html stores the whole
+/// PACKMATES_AIRLINES entry (`{name, iata, carry, checked}`), while this app
+/// stores just the airline's name. Both write the same Supabase row.
+///
+/// Declaring it `String?` meant a single web-created trip with an airline
+/// picked made the *entire* trips response undecodable — `fetchTrips` decodes
+/// an array, so one bad element throws and every trip vanishes at once. That
+/// reads as "I have no trips" and "creating a trip does nothing", not as a
+/// parsing error. index.js:569 already normalises the same field in the other
+/// direction; this is the matching half.
+///
+/// Encoding always emits the plain name. That collapses a web-written object
+/// if a native client re-saves the trip, which loses nothing real: index.js
+/// looks the full entry back up by name from PACKMATES_AIRLINES.
+struct AirlineName: Codable, Sendable, Equatable, ExpressibleByStringLiteral {
+    var name: String?
+
+    init(_ name: String?) { self.name = name }
+    init(stringLiteral value: String) { self.name = value }
+
+    private enum CodingKeys: String, CodingKey { case name }
+
+    init(from decoder: any Decoder) throws {
+        if let single = try? decoder.singleValueContainer(),
+           let plain = try? single.decode(String.self) {
+            name = plain
+            return
+        }
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        name = try container.decodeIfPresent(String.self, forKey: .name)
+    }
+
+    func encode(to encoder: any Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(name)
+    }
 }
 
 /// Port of tripPreview.html's itinerary activity shape exactly

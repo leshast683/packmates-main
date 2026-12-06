@@ -21,20 +21,20 @@ struct TravelerCoversTests {
     func countInSync() {
         // Bumped by scripts/add-traveler-covers.js in both files at once; if
         // this ever fails, one of the two writes didn't land.
-        #expect(TravelerCovers.count == 21)
+        #expect(TravelerCovers.count == 24)
     }
 
     @Test("matches the JS index for demo traveler avatar codes")
     func demoTravelers() {
-        #expect(TravelerCovers.index(for: "SM") == 18)
-        #expect(TravelerCovers.index(for: "JR") == 4)
-        #expect(TravelerCovers.index(for: "CV") == 20)
-        #expect(TravelerCovers.index(for: "EL") == 11)
+        #expect(TravelerCovers.index(for: "SM") == 3)
+        #expect(TravelerCovers.index(for: "JR") == 13)
+        #expect(TravelerCovers.index(for: "CV") == 8)
+        #expect(TravelerCovers.index(for: "EL") == 20)
     }
 
     @Test("matches the JS index for a real user's UUID")
     func realTraveler() {
-        #expect(TravelerCovers.index(for: "a7f3e2c1-0b4d-4e8a-9c2f-1234567890ab") == 1)
+        #expect(TravelerCovers.index(for: "a7f3e2c1-0b4d-4e8a-9c2f-1234567890ab") == 13)
     }
 
     @Test("matches the JS index for an empty key")
@@ -50,8 +50,14 @@ struct TravelerCoversTests {
         // yields UTF-16 code units, so a flag emoji is four units to JS and
         // two scalars to Swift. A .unicodeScalars port passes every other
         // test here and fails exactly this one.
-        #expect(TravelerCovers.index(for: "Reykjavík 🇮🇸") == 2)
-        #expect(TravelerCovers.index(for: "Simon Mitchell") == 17)
+        //
+        // At count 24 this expectation happens to collide with the plain-ASCII
+        // ones below, which makes it look like it stopped testing anything.
+        // It didn't: a .unicodeScalars port of this key lands on 21, not 5.
+        // Re-check that when the count changes, and pick another non-BMP key
+        // if the two ever agree.
+        #expect(TravelerCovers.index(for: "Reykjavík 🇮🇸") == 5)
+        #expect(TravelerCovers.index(for: "Simon Mitchell") == 5)
     }
 
     @Test("always lands inside the bundled range")
@@ -68,7 +74,7 @@ struct TravelerCoversTests {
         // position: a real traveler's index used to shift with however many
         // other people were discoverable that day.
         #expect(TravelerCovers.index(for: "SM") == TravelerCovers.index(for: "SM"))
-        #expect(TravelerCovers.assetName(for: "SM") == "traveler_cover_19")
+        #expect(TravelerCovers.assetName(for: "SM") == "traveler_cover_4")
     }
 
     @Test("every cover the chooser can return is actually bundled")
