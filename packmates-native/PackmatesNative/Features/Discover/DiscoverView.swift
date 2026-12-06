@@ -324,8 +324,20 @@ private struct InspirationCardView: View {
     let trip: SharedTrip
     @State private var photoURL: String?
     @State private var isBookmarked = false
+    @State private var brief: DestinationBrief?
     @State private var language = LanguageManager.shared
     private let pexels = PexelsService()
+    private let briefService = DestinationBriefService()
+
+    /// One line of the AI brief, short enough to sit on a card. The packing
+    /// tip is the useful one here — it's the only field that says something
+    /// you'd act on before opening the trip — with the forecast as a
+    /// fallback for a brief that came back without tips.
+    private var aiLine: String? {
+        if let tip = brief?.packingTips.first(where: { !$0.isEmpty }) { return tip }
+        guard let weather = brief?.weather, !weather.isEmpty else { return nil }
+        return weather
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -398,17 +410,47 @@ private struct InspirationCardView: View {
             }
             .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
 
-            HStack(spacing: 4) {
-                Text(trip.country.uppercased()).font(.montserrat(.bold, size: 11)).foregroundStyle(Brand.green)
-                Text("•").foregroundStyle(Brand.textTertiary)
-                Text(trip.dates).font(.montserrat(size: 11)).foregroundStyle(Brand.textTertiary)
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 4) {
+                    Text(trip.country.uppercased()).font(.montserrat(.bold, size: 11)).foregroundStyle(Brand.green)
+                    Text("•").foregroundStyle(Brand.textTertiary)
+                    Text(trip.dates).font(.montserrat(size: 11)).foregroundStyle(Brand.textTertiary)
+                }
+
+                if let aiLine {
+                    HStack(alignment: .top, spacing: 7) {
+                        Text("AI")
+                            .font(.montserrat(.bold, size: 9)).tracking(0.5)
+                            .foregroundStyle(Brand.tealA)
+                            .padding(.horizontal, 7).padding(.vertical, 2)
+                            .background(Color(hex: "e2f5ec"), in: Capsule())
+                            .overlay(Capsule().stroke(Color(hex: "b8e8d0"), lineWidth: 1))
+                        Text(aiLine)
+                            .font(.montserrat(size: 11))
+                            .foregroundStyle(Brand.textSecondary)
+                            .lineSpacing(2)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 14).padding(.vertical, 12)
         }
         .background(Brand.surface)
         .overlay(RoundedRectangle(cornerRadius: 20).stroke(Brand.border, lineWidth: 1.5))
         .clipShape(RoundedRectangle(cornerRadius: 20))
-        .task { photoURL = await pexels.photoURL(for: trip.query) }
+        .task {
+            // Both run concurrently, and the brief is cached per destination
+            // under the same key TripItineraryView reads, so opening the trip
+            // from here costs nothing extra. A failed fetch falls back to the
+            // bundled brief, and a card with neither simply omits the line.
+            async let photo = pexels.photoURL(for: trip.query)
+            async let fetched = briefService.brief(destination: trip.dest, country: trip.country, dates: trip.dates)
+            photoURL = await photo
+            brief = await fetched
+        }
     }
 
     private var fallback: some View {
