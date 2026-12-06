@@ -280,7 +280,7 @@ struct WeatherCardView: View {
                 .foregroundStyle(.white.opacity(0.85))
 
                 HStack(spacing: 14) {
-                    Text(weather.icon).font(.system(size: 40))
+                    AnimatedWeatherIcon(emoji: weather.icon, code: weather.code, size: 40)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(tempUnit.formatTemp(weather.temp)).font(.blauerNue(.heavy, size: 26)).foregroundStyle(.white)
                         Text(conditionLabel(weather.code)).font(.montserrat(size: 12)).foregroundStyle(.white.opacity(0.85))
@@ -650,4 +650,101 @@ struct TripGridCardView: View {
               let data = try? Data(contentsOf: url) else { return nil }
         return UIImage(data: data)
     }()
+}
+
+/// Port of index.css's `wx-*` keyframes and index.js's `wxAnimClass()` — the
+/// weather glyph moves according to what it depicts: sun pulses, clouds
+/// drift, rain shakes downward, snow rocks, storms jolt, fog breathes.
+///
+/// The motion is driven by an explicit `withAnimation` in `onAppear`, never
+/// by `.animation(_:value:)`. A `repeatForever` attached as a modifier also
+/// animates the view's POSITION when an enclosing ScrollView lays it out, so
+/// the icon drifts across the screen instead of in place — the same trap the
+/// welcome screen's orb hit.
+///
+/// Used only for the single large icon on the weather card. The seven small
+/// icons in a forecast row stay static on purpose: seven glyphs all moving at
+/// once reads as noise, not weather.
+struct AnimatedWeatherIcon: View {
+    let emoji: String
+    let code: Int
+    var size: CGFloat
+
+    private enum Motion { case sunny, cloudy, foggy, rainy, snowy, stormy, idle }
+
+    private var motion: Motion {
+        switch code {
+        case 0, 1: .sunny
+        case 2, 3: .cloudy
+        case 45, 48: .foggy
+        case 51...67, 80...82: .rainy
+        case 71...77: .snowy
+        case 95...99: .stormy
+        default: .idle
+        }
+    }
+
+    /// Half each web duration, because autoreversing covers the keyframes'
+    /// out-and-back in one repeat.
+    private var duration: Double {
+        switch motion {
+        case .sunny: 1.5
+        case .cloudy: 2.0
+        case .foggy: 1.5
+        case .rainy: 1.1
+        case .snowy: 1.75
+        case .stormy: 0.9
+        case .idle: 2.5
+        }
+    }
+
+    private func scale(_ on: Bool) -> CGFloat {
+        guard on else { return 1 }
+        switch motion {
+        case .sunny: return 1.10
+        case .foggy: return 0.95
+        case .snowy: return 1.05
+        case .stormy: return 1.07
+        default: return 1
+        }
+    }
+
+    private func rotation(_ on: Bool) -> Double {
+        switch motion {
+        case .rainy: return on ? 4 : -4
+        case .snowy: return on ? 12 : -12
+        default: return 0
+        }
+    }
+
+    private func offsetY(_ on: Bool) -> CGFloat {
+        guard on else { return 0 }
+        switch motion {
+        case .cloudy, .idle: return -6
+        case .rainy: return 5
+        default: return 0
+        }
+    }
+
+    private func opacity(_ on: Bool) -> Double {
+        motion == .foggy && on ? 0.6 : 1
+    }
+
+    var body: some View {
+        // phaseAnimator, not `withAnimation(.repeatForever)` in onAppear: the
+        // weather card rebuilds when its data arrives, which drops a
+        // repeating animation started on appear and leaves the glyph frozen
+        // at the end of its cycle (confirmed — two screenshots a second apart
+        // were pixel-identical). A phase animator keeps cycling across body
+        // updates.
+        Text(emoji)
+            .font(.system(size: size))
+            .phaseAnimator([false, true]) { content, on in
+                content
+                    .scaleEffect(scale(on))
+                    .rotationEffect(.degrees(rotation(on)))
+                    .offset(y: offsetY(on))
+                    .opacity(opacity(on))
+            } animation: { _ in .easeInOut(duration: duration) }
+    }
 }

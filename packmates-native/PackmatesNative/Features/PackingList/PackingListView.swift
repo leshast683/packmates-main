@@ -641,7 +641,7 @@ struct PackingListView: View {
             if let uiImage = Self.bundledImage(badge.bundledIconName) {
                 Image(uiImage: uiImage).resizable().scaledToFit().frame(width: 26, height: 26)
             }
-            Text(badge.label).font(.montserrat(.semibold, size: 11)).foregroundStyle(Brand.textSecondary)
+            Text(badge.label).font(.montserrat(.bold, size: 11)).foregroundStyle(Brand.textSecondary)
         }
         .padding(.leading, 4).padding(.trailing, 11).padding(.vertical, 4)
         .background(Brand.surface, in: Capsule())
