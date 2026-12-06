@@ -504,34 +504,36 @@ struct TripGridCardView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ZStack(alignment: .topLeading) {
-                Group {
-                    if let urlString = owned.trip.imageUrl, let url = URL(string: urlString) {
-                        AsyncImage(url: url) { phase in
-                            if let image = phase.image { image.resizable().scaledToFill() } else { Brand.border }
+            // The badge used to be a sibling inside a ZStack over the photo,
+            // and it never appeared: a .scaledToFill() AsyncImage reports its
+            // native pixel width, that width became the ZStack's, and the
+            // oversized stack got centre-aligned inside this card — so its
+            // top-leading corner, badge and all, sat outside the .clipped()
+            // region. HeroCardView and VideoCardView work around the same
+            // leak by taking an explicit width. Here the photo goes in a
+            // .background instead, which can never grow its primary view, so
+            // the fixed-size container defines the bounds and the badge is
+            // an overlay inside them.
+            Color.clear
+                .frame(maxWidth: .infinity)
+                .frame(height: 110)
+                .background {
+                    Group {
+                        if let urlString = owned.trip.imageUrl, let url = URL(string: urlString) {
+                            AsyncImage(url: url) { phase in
+                                if let image = phase.image { image.resizable().scaledToFill() } else { Brand.border }
+                            }
+                        } else if let placeholder = Self.placeholderTripImage {
+                            Image(uiImage: placeholder).resizable().scaledToFill()
+                        } else {
+                            Brand.border
                         }
-                    } else if let placeholder = Self.placeholderTripImage {
-                        Image(uiImage: placeholder).resizable().scaledToFill()
-                    } else {
-                        Brand.border
                     }
+                    .saturation(isPast ? 0.65 : 1)
+                    .brightness(isPast ? -0.12 : 0)
                 }
-                .saturation(isPast ? 0.65 : 1)
-                .brightness(isPast ? -0.12 : 0)
-
-                Text((isPast ? language.tr("dash.pastTrip") : isActive ? language.tr("dash.tripCard.active") : language.tr("dash.tripCard.switch")).uppercased())
-                    .font(.montserrat(.bold, size: 9))
-                    .tracking(0.9)
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 8).padding(.vertical, 3)
-                    .background(
-                        (isPast ? Color(hex: "e67e22") : isActive ? Brand.green : Color.black.opacity(0.62)),
-                        in: RoundedRectangle(cornerRadius: 6)
-                    )
-                    .padding(10)
-            }
-            .frame(height: 110)
-            .clipped()
+                .clipped()
+                .overlay(alignment: .topLeading) { badge }
 
             VStack(alignment: .leading, spacing: 8) {
                 Text(owned.trip.name?.isEmpty == false ? owned.trip.name! : owned.trip.destination)
@@ -582,6 +584,26 @@ struct TripGridCardView: View {
         .confirmationDialog(language.tr("dash.confirm.deleteTitle"), isPresented: $showDeleteConfirmation, titleVisibility: .visible) {
             Button(language.tr("dash.confirm.deleteOk"), role: .destructive, action: onDelete)
             Button(language.tr("profile.deleteModal.cancel"), role: .cancel) {}
+        }
+    }
+
+    /// Port of index.css's .trip-card-badge. The web's third state,
+    /// `--switch`, is `opacity: 0` until the card is hovered, so on a touch
+    /// screen its resting appearance is no badge at all — showing a
+    /// permanent "SWITCH" chip here would read as a difference from the web,
+    /// not a match.
+    @ViewBuilder private var badge: some View {
+        if isPast || isActive {
+            Text((isPast ? language.tr("dash.pastTrip") : language.tr("dash.tripCard.active")).uppercased())
+                .font(.montserrat(.bold, size: 9))
+                .tracking(0.9)
+                .foregroundStyle(.white)
+                .padding(.horizontal, 8).padding(.vertical, 3)
+                .background(
+                    isPast ? Color(hex: "e67e22") : Brand.green,
+                    in: RoundedRectangle(cornerRadius: 6)
+                )
+                .padding(10)
         }
     }
 

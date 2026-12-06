@@ -234,7 +234,12 @@ struct HomeView: View {
                     LazyVGrid(columns: [GridItem(.flexible())], spacing: 14) {
                         ForEach(viewModel.sortedTrips) { owned in
                             NavigationLink {
-                                PackingListView(trip: owned.trip)
+                                // index.js sends a trip card to
+                                // tripPreview.html, not to the packing list —
+                                // the overview is the trip's front page, and
+                                // the packing list is one tab inside it. The
+                                // hero card above already went here.
+                                TripOverviewView(trip: owned.trip)
                             } label: {
                                 TripGridCardView(
                                     owned: owned,

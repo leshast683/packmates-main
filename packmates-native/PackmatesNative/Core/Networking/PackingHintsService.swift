@@ -55,8 +55,10 @@ actor PackingHintsService {
     }
 
     /// Must match HINTS_PAYLOAD_VERSION in lib/packing-items.js. Bumped
-    /// whenever the payload gains or changes a field.
-    static let payloadVersion = 2
+    /// whenever the payload gains or changes a field, or whenever the
+    /// prompt changes what the payload should contain — see that constant's
+    /// comment for why a reworded prompt alone never reaches existing trips.
+    static let payloadVersion = 3
 
     struct Result: Sendable, Equatable {
         let hints: Hints
