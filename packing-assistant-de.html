@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <script src="https://analytics.ahrefs.com/analytics.js" data-key="ZwbceU4znFxojIMuQlrb0Q" async></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <script>
+    /* App-only: pinch/double-tap zoom reads as a bug in a native app
+       (nothing here is meant to be zoomable), but disabling it on the
+       public website would hurt pinch-zoom accessibility for browser
+       visitors - so this only overrides the viewport inside Capacitor. */
+    if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
+      document.querySelector('meta[name="viewport"]').setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover');
+    }
+  </script>
+  <!-- Google tag (gtag.js) - gated on Profile > Privacy > Analytics (default on) -->
+  <script>
+    (function () {
+      var on = true;
+      try { on = (JSON.parse(localStorage.getItem('pm_profile') || '{}').privacy || {}).analytics ?? true; } catch (e) {}
+      if (!on) return;
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { dataLayer.push(arguments); };
+      gtag("js", new Date());
+      /* Google Consent Mode v2 - defaults to denied until lib/cookie-consent.js
+         reads a stored choice or the person picks one from the banner. Must run
+         before any gtag("config"/"event") call below, which is why it's inserted
+         directly into this existing inline block rather than left to the
+         separately-loaded cookie-consent.js (whose <script> tag could execute
+         after this one's gtag("config", ...) already fired). */
+      gtag("consent", "default", {
+        analytics_storage: "denied", ad_storage: "denied",
+        ad_user_data: "denied", ad_personalization: "denied",
+        wait_for_update: 500
+      });
+      gtag("config", "G-5QYXT3Q3HW");
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-5QYXT3Q3HW';
+      document.head.appendChild(s);
+    })();
+  </script>
+      <script src="lib/cookie-consent.js?v=788e1b6c"></script>
+  <title>Packassistent — Packmates AI | Jetzt im App Store</title>
+  <meta name="description" content="Packmates AI erstellt deine Packliste aus echtem Wetter, deinen Reisedaten und Aktivitäten und hält sie live mit deiner Gruppe synchron. Jetzt im App Store.">
+  <meta name="keywords" content="Packassistent, Packassistent App, Packlisten App, KI Packassistent, Packliste erstellen">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Packassistent — Packmates AI | Jetzt im App Store">
+  <meta property="og:description" content="Packmates AI ist ein Packassistent, der deine Packliste aus echtem Wetter, deinen Reisedaten und Aktivitäten erstellt und sie live mit deiner Gruppe synchron hält. Jetzt im App Store.">
+  <meta property="og:image" content="https://packmatesai.com/img/og-share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://packmatesai.com/packing-assistant-de.html">
+  <link rel="canonical" href="https://packmatesai.com/packing-assistant-de.html">
+  <link rel="alternate" hreflang="en" href="https://packmatesai.com/packing-assistant.html">
+  <link rel="alternate" hreflang="es" href="https://packmatesai.com/packing-assistant-es.html">
+  <link rel="alternate" hreflang="uk" href="https://packmatesai.com/packing-assistant-uk.html">
+  <link rel="alternate" hreflang="pt-BR" href="https://packmatesai.com/packing-assistant-pt.html">
+  <link rel="alternate" hreflang="de" href="https://packmatesai.com/packing-assistant-de.html">
+  <link rel="alternate" hreflang="fr" href="https://packmatesai.com/packing-assistant-fr.html">
+  <link rel="alternate" hreflang="ja" href="https://packmatesai.com/packing-assistant-ja.html">
+  <link rel="alternate" hreflang="x-default" href="https://packmatesai.com/packing-assistant.html">
+  <link rel="icon" type="image/png" href="img/appIcon.png">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0d3347">
+  <link rel="apple-touch-icon" href="/img/icon-192.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Packassistent: Das ist Packmates AI",
+    "description": "Packmates AI ist ein Packassistent, der eine Packliste aus deinem echten Reiseziel, deinen Daten, dem Wetter und deinen Aktivitäten erstellt und sie live mit deiner Gruppe synchron hält. Jetzt im App Store verfügbar.",
+    "author": { "@type": "Organization", "name": "Packmates AI" },
+    "publisher": { "@type": "Organization", "name": "Packmates AI" }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Packmates AI",
+    "applicationCategory": "TravelApplication",
+    "operatingSystem": "iOS",
+    "url": "https://packmatesai.com/packing-assistant-de.html",
+    "downloadUrl": "https://apps.apple.com/us/app/packmates-ai/id6796205889",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "aggregateRating": { "@type": "AggregateRating", "ratingValue": "5.0", "ratingCount": "7" }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Was ist ein Packassistent?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Ein Packassistent erstellt deine Packliste für dich, statt dich vor einer leeren Seite sitzen zu lassen. Packmates AI arbeitet mit deinem echten Reiseziel, deinen Reisedaten, dem Wetter und deinen geplanten Aktivitäten und hält diese Liste live mit allen synchron, die mit dir reisen."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Gibt es den Packassistenten von Packmates AI für das iPhone?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Ja. Packmates AI ist jetzt im App Store für das iPhone verfügbar und funktioniert außerdem in jedem Webbrowser unter packmatesai.com."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Ist der Packassistent kostenlos?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Ja, du kannst Packmates AI kostenlos im Web ausprobieren oder im App Store herunterladen."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Worin unterscheidet sich ein Packassistent von einer Checklisten-App?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Eine einfache Checklisten-App gibt dir eine leere Liste oder eine generische Vorlage. Ein Packassistent wie Packmates AI erstellt die Liste für dich aus den echten Daten deiner Reise und einer Datenbank mit über 250 Gegenständen und aktualisiert sie, wenn sich deine Pläne ändern."
+        }
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="fonts.css?v=9ce42ac2">
+  <link rel="stylesheet" href="standalone.css?v=43474315">
+  <style>
+    :root {
+      --teal-1: #082233; --teal-2: #0d3347; --teal-3: #113a58;
+      --green: #5f9d30; --green2: #7cc63e;
+      --amber: #d99a2b; --amber-bg: #fdf3e2;
+      --ink: #16222c; --paper: #f6f8f9; --line: #e2e8ec;
+    }
+    body { font-family: 'Montserrat', sans-serif; background: var(--paper); color: var(--ink); }
+
+    .pg-header { position: relative; background: linear-gradient(160deg, rgba(9,36,54,0.58) 0%, rgba(8,34,51,0.88) 78%, rgba(8,34,51,0.97) 100%), url('img/hero-packing-assistant.jpg') 22% 58%/cover no-repeat; color: #fff; padding: 28px 24px 64px; overflow: hidden; }
+    .pg-header::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, rgba(95,157,48,0.22), transparent 40%); pointer-events: none; }
+    .pg-header-inner { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; }
+    .pg-logo-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 40px; }
+    .pg-logo-row-brand { display: flex; align-items: center; gap: 10px; }
+    .pg-logo-row img { width: 30px; height: 30px; border-radius: 8px; }
+    .pg-logo-row span { font-family: 'Blauer Nue', sans-serif; font-weight: 700; font-size: 0.82rem; letter-spacing: 0.1em; text-transform: uppercase; }
+    .pg-lang-switch { display: flex; align-items: center; gap: 2px; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.03em; }
+    .pg-lang-switch a, .pg-lang-switch span.current { padding: 4px 8px; border-radius: 6px; text-decoration: none; }
+    .pg-lang-switch a { color: rgba(255,255,255,0.5); }
+    .pg-lang-switch a:hover { color: #fff; background: rgba(255,255,255,0.1); }
+    .pg-lang-switch span.current { color: #fff; background: rgba(255,255,255,0.16); }
+    .pg-eyebrow { display: inline-flex; align-items: center; gap: 7px; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: #fff; background: linear-gradient(120deg, var(--green), var(--green2)); padding: 6px 14px; border-radius: 20px; margin-bottom: 18px; box-shadow: 0 8px 20px rgba(95,157,48,0.35); }
+    .pg-h1 { font-family: 'Blauer Nue', sans-serif; font-weight: 700; font-size: clamp(2rem, 4.4vw, 2.8rem); line-height: 1.08; letter-spacing: -0.02em; margin-bottom: 16px; text-wrap: balance; max-width: 560px; text-shadow: 0 2px 18px rgba(0,0,0,0.35); }
+    .pg-intro { font-size: 0.95rem; line-height: 1.7; color: rgba(255,255,255,0.85); max-width: 480px; margin-bottom: 22px; text-shadow: 0 1px 10px rgba(0,0,0,0.3); }
+    .pg-trust-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 32px; }
+    .pg-trust-pill { display: flex; align-items: center; gap: 6px; font-size: 0.72rem; font-weight: 600; color: rgba(255,255,255,0.92); background: rgba(8,34,51,0.55); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.22); padding: 7px 13px 7px 10px; border-radius: 20px; }
+    .pg-trust-pill svg { flex-shrink: 0; color: var(--green2); }
+
+    .store-row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+    .appstore-btn { display: inline-flex; align-items: center; gap: 10px; padding: 11px 20px; background: #000; color: #fff; border-radius: 12px; text-decoration: none; border: 1px solid rgba(255,255,255,0.2); transition: transform 0.2s, background 0.2s; }
+    .appstore-btn:hover { transform: translateY(-1px); background: #1a1a1a; }
+    .appstore-btn svg { flex-shrink: 0; }
+    .appstore-btn-text { line-height: 1.15; }
+    .appstore-btn-text small { display: block; font-size: 0.6rem; font-weight: 500; color: rgba(255,255,255,0.75); letter-spacing: 0.02em; }
+    .appstore-btn-text span { display: block; font-size: 1rem; font-weight: 700; font-family: -apple-system, 'Helvetica Neue', sans-serif; }
+    .web-link { font-size: 0.82rem; font-weight: 700; color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+
+    .pg-body { max-width: 720px; margin: 0 auto; padding: 0 24px 80px; }
+    .pg-section { margin-bottom: 48px; }
+    .pg-section:first-of-type { margin-top: 56px; }
+    .pg-tint { background: linear-gradient(180deg, #eef6e2, #f3f8ee); border-radius: 26px; padding: 40px 26px 6px; margin-left: -18px; margin-right: -18px; }
+
+    .pg-gallery-section { margin: 28px 0 52px; }
+    .shot-gallery-wrap { margin: 0 -24px; overflow: hidden; }
+    .shot-gallery { display: flex; gap: 16px; overflow-x: auto; padding: 18px 24px 14px; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .shot-gallery::-webkit-scrollbar { display: none; }
+    .shot-card { flex: 0 0 auto; width: 172px; scroll-snap-align: start; text-align: center; }
+    .shot-card img { width: 100%; display: block; border-radius: 20px; border: 1px solid var(--line); box-shadow: 0 16px 34px rgba(13,51,71,0.14); margin-bottom: 10px; }
+    .shot-card span { font-size: 0.76rem; font-weight: 700; color: var(--teal-2); }
+
+    .intro-row { display: flex; align-items: center; gap: 40px; }
+    .intro-row-img { flex: 0 0 40%; }
+    .intro-row-img img { width: 100%; display: block; border-radius: 20px; box-shadow: 0 22px 50px rgba(13,51,71,0.18); }
+    .intro-row-text { flex: 1; min-width: 0; }
+    .intro-row-text .pg-h2 { margin-bottom: 14px; }
+
+    @media (max-width: 640px) {
+      .intro-row { flex-direction: column; gap: 22px; text-align: center; }
+      .intro-row-text .pg-h2, .intro-row-text .pg-lede { text-align: center !important; }
+    }
+    .pg-h2 { font-family: 'Blauer Nue', sans-serif; font-weight: 700; font-size: 1.4rem; color: var(--teal-2); margin-bottom: 8px; letter-spacing: -0.01em; text-align: center; }
+    .pg-h2-sub { font-size: 0.85rem; color: #6b7c88; line-height: 1.6; margin-bottom: 26px; text-align: center; max-width: 480px; margin-left: auto; margin-right: auto; }
+    .pg-lede { font-size: 0.92rem; line-height: 1.75; color: #45565f; text-align: center; max-width: 600px; margin: 0 auto; }
+    .pg-lede strong { color: var(--teal-2); }
+
+    .why-num { flex-shrink: 0; font-family: 'Blauer Nue', sans-serif; font-weight: 800; font-size: 0.78rem; color: var(--amber); background: var(--amber-bg); width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    .why-num.c-green { color: var(--green); background: #eef7e2; }
+    .why-num.c-teal { color: var(--teal-3); background: #e7eef4; }
+
+    .feat-card { display: flex; align-items: flex-start; gap: 18px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px; margin-bottom: 14px; }
+    .feat-card-text h3 { font-family: 'Blauer Nue', sans-serif; font-size: 1.08rem; font-weight: 700; color: var(--teal-2); margin-bottom: 6px; letter-spacing: -0.01em; }
+    .feat-card-text p { font-size: 0.85rem; line-height: 1.68; color: #5c6d78; }
+    .pg-tint .feat-card { background: #fff; }
+
+    .steps-row { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 6px; }
+    .steps-row::before { content: ''; position: absolute; top: 27px; left: 16.6%; right: 16.6%; height: 2px; background-image: repeating-linear-gradient(90deg, #ced9e0 0 8px, transparent 8px 18px); }
+    .step-card { position: relative; z-index: 1; text-align: center; }
+    .step-icon { width: 54px; height: 54px; border-radius: 50%; margin: 0 auto 16px; background: linear-gradient(135deg, var(--green2), var(--teal-2)); color: #fff; display: flex; align-items: center; justify-content: center; font-family: 'Blauer Nue', sans-serif; font-weight: 800; font-size: 1.15rem; box-shadow: 0 10px 22px rgba(13,51,71,0.28); }
+    .step-card h4 { font-family: 'Blauer Nue', sans-serif; font-size: 0.92rem; font-weight: 700; color: var(--teal-2); margin-bottom: 6px; }
+    .step-card p { font-size: 0.8rem; line-height: 1.6; color: #5c6d78; }
+
+    .battle-wrap { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .battle-vs { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 2; width: 44px; height: 44px; border-radius: 50%; background: var(--paper); border: 2px solid #fff; box-shadow: 0 6px 16px rgba(13,51,71,0.18); display: flex; align-items: center; justify-content: center; font-family: 'Blauer Nue', sans-serif; font-weight: 800; font-size: 0.68rem; color: #8a99a4; letter-spacing: 0.02em; }
+    .battle-card { border-radius: 18px; padding: 26px 20px; }
+    .battle-card--them { background: #fff; border: 1px solid var(--line); }
+    .battle-card--us { background: linear-gradient(160deg, var(--teal-2), var(--teal-1)); box-shadow: 0 20px 46px rgba(13,51,71,0.28); }
+    .battle-label { font-size: 0.64rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 18px; }
+    .battle-card--them .battle-label { color: #a7b3bb; }
+    .battle-card--us .battle-label { color: var(--green2); }
+    .battle-card ul { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+    .battle-card li { display: flex; align-items: flex-start; gap: 9px; font-size: 0.82rem; line-height: 1.5; }
+    .battle-card--them li { color: #7c8a94; }
+    .battle-card--us li { color: rgba(255,255,255,0.92); font-weight: 500; }
+    .battle-card--them li::before { content: '✕'; color: #c7d2d9; font-weight: 700; font-size: 0.68rem; margin-top: 2px; flex-shrink: 0; }
+    .battle-card--us li::before { content: '✓'; color: var(--green2); font-weight: 700; font-size: 0.68rem; margin-top: 2px; flex-shrink: 0; }
+
+    .pg-faq-item { background: #fff; border: 1px solid var(--line); border-radius: 14px; margin-bottom: 10px; overflow: hidden; }
+
+    /* ── Media mentions ── */
+    .media-sub { color: rgba(255,255,255,0.62); font-size: 0.86rem; margin-bottom: 20px; }
+    /* The section breaks the page's white rhythm: a full-bleed navy band
+       the (unchanged) white cards sit on top of. Negative margins pull it
+       past .pg-body's 720px column and its 24px gutter. */
+    .media-band {
+      position: relative;
+      /* A contained panel, not a full-bleed stripe: it reaches the page's
+         own 24px gutter and stops, so it reads as part of the column rather
+         than a band cutting across the window. */
+      margin-left: -24px; margin-right: -24px;
+      padding: 44px 24px 40px;
+      border-radius: 26px;
+      /* The artwork runs green on the left into navy on the right, with the
+         plane top-right. The heading sits on the green end, so a scrim
+         weighted to the left carries it to readable contrast while leaving
+         the plane and the deep navy untouched. */
+      background:
+        linear-gradient(100deg, rgba(8,34,51,0.78) 0%, rgba(8,34,51,0.42) 42%, rgba(8,34,51,0.12) 68%, rgba(8,34,51,0.30) 100%),
+        url('img/media-band-bg.jpg') center/cover no-repeat,
+        linear-gradient(165deg, var(--teal-3) 0%, var(--teal-1) 70%);
+      overflow: hidden;
+    }
+    .media-band-inner { position: relative; max-width: 720px; margin: 0 auto; }
+    .media-eyebrow { display: inline-flex; font-size: 0.6rem; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; color: #fff; background: linear-gradient(120deg, var(--green), var(--green2)); padding: 6px 14px; border-radius: 20px; box-shadow: 0 8px 20px rgba(95,157,48,0.35); }
+    .media-h2 { font-family: 'Blauer Nue', sans-serif; font-weight: 700; font-size: 1.6rem; color: #fff; letter-spacing: -0.01em; margin: 14px 0 6px; }
+    .media-rail { position: relative; }
+    /* Hints that the row continues past the edge. */
+    .media-rail::after {
+      content: ''; position: absolute; top: 0; right: -2px; bottom: 14px; width: 54px;
+      background: linear-gradient(90deg, transparent, rgba(8,34,51,0.72));
+      pointer-events: none; opacity: 0; transition: opacity .2s;
+    }
+    .media-rail.has-more::after { opacity: 1; }
+    .media-arrow {
+      position: absolute; top: calc(50% - 26px); right: 10px; z-index: 2;
+      width: 40px; height: 40px; border-radius: 50%; border: none; cursor: pointer;
+      background: #fff; color: var(--teal-2); display: none;
+      align-items: center; justify-content: center;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.3); transition: transform .15s;
+    }
+    .media-arrow svg { width: 18px; height: 18px; }
+    .media-arrow:hover { transform: scale(1.08); }
+    .media-rail.has-more .media-arrow { display: flex; }
+    /* Three across, the rest reachable by scrolling right — the list will
+       keep growing and a wrapping grid would push the page down with it. */
+    .media-grid { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 28px) / 3); gap: 14px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 8px; -webkit-overflow-scrolling: touch; }
+    .media-grid::-webkit-scrollbar { height: 6px; }
+    .media-grid::-webkit-scrollbar-thumb { background: #cdd8df; border-radius: 3px; }
+    .media-card { scroll-snap-align: start; }
+    .media-card { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; text-decoration: none; color: inherit; transition: transform .18s, box-shadow .18s; }
+    .media-card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(13,51,71,0.13); }
+    .media-thumb { aspect-ratio: 16 / 9; width: 100%; object-fit: cover; display: block; background: var(--paper); border-bottom: 1px solid var(--line); }
+    /* Shown when a mention has no artwork of its own: the outlet's initial
+       on the brand gradient, so a card is never a broken image. */
+    .media-thumb--fallback { display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--teal-2), var(--teal-1)); color: #fff; font-family: 'Blauer Nue', sans-serif; font-weight: 800; font-size: 2.2rem; letter-spacing: 0.02em; }
+    .media-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .media-outlet { font-size: 0.6rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--green); }
+    .media-title { font-family: 'Blauer Nue', sans-serif; font-weight: 700; font-size: 1rem; line-height: 1.3; color: var(--teal-2); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+    .media-date { margin-top: auto; font-size: 0.68rem; color: #8a99a4; }
+    @media (max-width: 640px) {
+      .media-grid { grid-auto-columns: 78%; }
+      .media-band { margin-left: -16px; margin-right: -16px; padding: 34px 16px 30px; border-radius: 20px; }
+    }
+    .pg-faq-item summary { cursor: pointer; padding: 18px 22px; font-family: 'Blauer Nue', sans-serif; font-size: 0.9rem; font-weight: 700; color: var(--teal-2); display: flex; align-items: center; justify-content: space-between; gap: 16px; list-style: none; }
+    .pg-faq-item summary::-webkit-details-marker { display: none; }
+    .faq-chevron { flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--paper); display: flex; align-items: center; justify-content: center; transition: transform 0.25s ease; }
+    .faq-chevron::after { content: ''; width: 7px; height: 7px; border-right: 1.6px solid #8a99a4; border-bottom: 1.6px solid #8a99a4; transform: rotate(45deg) translate(-1px, -1px); }
+    .pg-faq-item[open] .faq-chevron { transform: rotate(180deg); background: var(--amber-bg); }
+    .pg-faq-item[open] .faq-chevron::after { border-color: var(--amber); }
+    .pg-faq-item p { padding: 0 22px 20px; font-size: 0.84rem; line-height: 1.6; color: #5c6d78; }
+
+    .pg-cta { background: linear-gradient(135deg, var(--teal-2), var(--teal-1)); border-radius: 20px; padding: 40px 32px; text-align: center; color: #fff; margin: 8px 0 40px; }
+    .pg-cta h3 { font-family: 'Blauer Nue', sans-serif; font-size: 1.3rem; margin-bottom: 10px; }
+    .pg-cta p { font-size: 0.86rem; color: rgba(255,255,255,0.65); margin-bottom: 22px; max-width: 440px; margin-left: auto; margin-right: auto; line-height: 1.6; }
+    .pg-cta-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; }
+    .pg-cta-btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 30px; background: var(--green); color: #fff; border-radius: 12px; text-decoration: none; font-weight: 700; font-size: 0.84rem; transition: background 0.2s, transform 0.2s; }
+    .pg-cta-btn:hover { background: var(--green2); transform: translateY(-1px); }
+    .pg-footer { text-align: center; font-size: 0.76rem; color: #8a99a4; }
+    .pg-footer a { color: #8a99a4; margin: 0 8px; }
+    .pg-footer-social { display: flex; justify-content: center; margin-bottom: 14px; }
+    .pg-footer-social a { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 10px; background: #fff; border: 1px solid var(--line); color: var(--green); transition: color 0.2s, border-color 0.2s; }
+    .pg-footer-social a:hover { color: var(--green2); border-color: #c7d2d9; }
+
+    @media (max-width: 640px) {
+      .steps-row { grid-template-columns: 1fr; gap: 24px; }
+      .steps-row::before { display: none; }
+      .battle-wrap { grid-template-columns: 1fr; gap: 34px; }
+      .battle-vs { top: auto; bottom: -30px; left: 50%; transform: translateX(-50%); }
+      .store-row { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="pg-header">
+    <div class="pg-header-inner">
+      <div class="pg-logo-row">
+        <div class="pg-logo-row-brand">
+          <img src="img/appIcon.png" alt="Packmates AI">
+          <span>Packmates AI</span>
+        </div>
+        <nav class="pg-lang-switch" aria-label="Sprache">
+          <a href="packing-assistant.html">EN</a>
+          <a href="packing-assistant-es.html">ES</a>
+          <a href="packing-assistant-uk.html">UK</a>
+          <a href="packing-assistant-pt.html">PT</a>
+          <span class="current">DE</span>
+          <a href="packing-assistant-fr.html">FR</a>
+          <a href="packing-assistant-ja.html">JA</a>
+        </nav>
+      </div>
+      <div class="pg-eyebrow">Packassistent</div>
+      <h1 class="pg-h1">Dein persönlicher Packassistent</h1>
+      <p class="pg-intro">Packmates AI ist ein Packassistent, der deine Packliste aus deinem echten Reiseziel, deinen Reisedaten, dem Wetter und deinen Aktivitäten erstellt — und sie live mit allen auf der Reise synchron hält. Jetzt im App Store verfügbar.</p>
+      <div class="pg-trust-row">
+        <span class="pg-trust-pill"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Jetzt im App Store</span>
+        <span class="pg-trust-pill"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Über 250 Gegenstände in der Datenbank</span>
+        <span class="pg-trust-pill"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Live synchron mit deiner Gruppe</span>
+      </div>
+      <div class="store-row">
+        <a class="appstore-btn" href="https://apps.apple.com/us/app/packmates-ai/id6796205889" target="_blank" rel="noopener">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 12.536c-.03-3.06 2.5-4.53 2.61-4.6-1.43-2.09-3.65-2.38-4.44-2.41-1.89-.19-3.69 1.11-4.65 1.11-.96 0-2.44-1.08-4.01-1.05-2.06.03-3.97 1.2-5.03 3.04-2.15 3.73-.55 9.25 1.55 12.28 1.02 1.48 2.24 3.14 3.84 3.08 1.55-.06 2.13-.99 4-.99 1.87 0 2.39.99 4.02.96 1.66-.03 2.71-1.51 3.72-2.99 1.18-1.71 1.66-3.37 1.68-3.45-.04-.02-3.22-1.24-3.25-4.98zM14.04 3.5c.85-1.03 1.42-2.46 1.26-3.89-1.22.05-2.7.81-3.58 1.84-.79.91-1.48 2.37-1.29 3.76 1.36.11 2.75-.69 3.61-1.71z"/></svg>
+          <span class="appstore-btn-text"><small>Laden im</small><span>App Store</span></span>
+        </a>
+        <a class="web-link" href="signup.html">oder kostenlos im Web testen →</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="pg-body">
+
+    <section class="pg-gallery-section">
+      <div class="shot-gallery-wrap">
+        <div class="shot-gallery">
+          <div class="shot-card"><img src="img/04_new_trip.png" alt="Bildschirm zum Anlegen deiner Reise" loading="lazy"><span>Reise anlegen</span></div>
+          <div class="shot-card"><img src="img/01_home.png" alt="Bildschirm mit echtem Wetter" loading="lazy"><span>Echtes Wetter sehen</span></div>
+          <div class="shot-card"><img src="img/02_trip_itinerary_.png" alt="Bildschirm zum Einladen von Packmates" loading="lazy"><span>Packmates einladen</span></div>
+          <div class="shot-card"><img src="img/03_discover.png" alt="Bildschirm zum Entdecken von Reisezielen" loading="lazy"><span>Reiseziele entdecken</span></div>
+          <div class="shot-card"><img src="img/08_profile.png" alt="Bildschirm mit deiner Pack-Serie" loading="lazy"><span>Serie verfolgen</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pg-section intro-row">
+      <div class="intro-row-img">
+        <img src="img/packing-assistant-suitcase.jpg" alt="Offener Koffer mit gerollter Kleidung, Kamera und Reiseausrüstung, umgeben von Symbolen für Kleidung, Schuhe, Kosmetik, Kamera, Reisepass und Wetter" loading="lazy">
+      </div>
+      <div class="intro-row-text">
+        <h2 class="pg-h2" style="text-align:left">Was ist ein Packassistent?</h2>
+        <p class="pg-lede" style="text-align:left;margin:0">Ein <strong>Packassistent</strong> erstellt deine Packliste für dich, statt dich am Abend vor der Reise vor eine leere Seite zu setzen. Statt einer starren Vorlage oder eines Chatbots, der sich etwas ausdenkt, arbeitet Packmates AI mit deinem echten Reiseziel, deinen Reisedaten, dem echten Wetter und deinen geplanten Aktivitäten — und hält alle, die mit dir reisen, auf derselben Live-Liste.</p>
+      </div>
+    </section>
+
+    <section class="pg-section">
+      <h2 class="pg-h2">Warum es als Packassistent funktioniert</h2>
+      <p class="pg-h2-sub">Kein Chatbot, der eine Liste improvisiert — ein System, das genau fürs Packen gebaut wurde.</p>
+
+      <div class="feat-card">
+        <div class="why-num">01</div>
+        <div class="feat-card-text">
+          <h3>Aus deiner echten Reise, nicht geraten</h3>
+          <p>Dein Packassistent erstellt eine Liste aus deinem echten Reiseziel, deinen Reisedaten und Aktivitäten — keine Vorlage von der Stange.</p>
+        </div>
+      </div>
+
+      <div class="feat-card">
+        <div class="why-num c-teal">02</div>
+        <div class="feat-card-text">
+          <h3>Er sieht wirklich aufs Wetter</h3>
+          <p>Die echten Bedingungen an deinem Reiseziel und zu deinen Daten entscheiden, was auf der Liste landet — Regensachen erscheinen nur, wenn es wirklich regnen wird.</p>
+        </div>
+      </div>
+
+      <div class="feat-card">
+        <div class="why-num c-green">03</div>
+        <div class="feat-card-text">
+          <h3>Eine Liste, live synchron mit deiner Gruppe</h3>
+          <p>Lade deine Packmates per Link ein, und alle sehen dieselbe Liste in Echtzeit — keine „Hat schon jemand das Ladegerät eingepackt?"-Nachrichten mehr.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="pg-section pg-tint">
+      <h2 class="pg-h2">Mehr als nur eine Checkliste</h2>
+      <p class="pg-h2-sub">Dein Packassistent hilft dir auch, die nächste Reise zu finden — und zählt dabei mit.</p>
+      <div class="feat-card">
+        <div class="why-num c-teal">04</div>
+        <div class="feat-card-text">
+          <h3>Entdecke dein nächstes Reiseziel</h3>
+          <p>Stöbere durch beliebte Reiseziele und sieh, was andere Reisende einpacken, noch bevor du buchst.</p>
+        </div>
+      </div>
+      <div class="feat-card">
+        <div class="why-num c-green">05</div>
+        <div class="feat-card-text">
+          <h3>Bau dir eine Pack-Serie auf</h3>
+          <p>Verfolge Reisen, Reiseziele und eingepackte Gegenstände und steige vom Anfänger zum Abenteurer auf, je mehr du reist.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="pg-section">
+      <h2 class="pg-h2">So funktioniert dein Packassistent</h2>
+      <p class="pg-h2-sub">Von der leeren Reise zur geteilten Liste in drei Schritten.</p>
+      <div class="steps-row">
+        <div class="step-card">
+          <div class="step-icon">1</div>
+          <h4>Reise anlegen</h4>
+          <p>Reiseziel, Daten, wer mitkommt und was ihr vorhabt.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-icon">2</div>
+          <h4>Liste erhalten</h4>
+          <p>Dein Packassistent erstellt eine Liste aus echtem Wetter, Ort und Aktivitätsdaten.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-icon">3</div>
+          <h4>Gemeinsam packen</h4>
+          <p>Alle haken ab und ergänzen Gegenstände live, synchron für die ganze Gruppe.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="pg-section">
+      <h2 class="pg-h2">Packassistent vs. einfache Checklisten-App</h2>
+      <p class="pg-h2-sub">Dieselben Fragen zur Reise, zwei sehr unterschiedliche Antworten.</p>
+      <div class="battle-wrap">
+        <div class="battle-vs">VS</div>
+        <div class="battle-card battle-card--them">
+          <div class="battle-label">Einfache Checklisten-App</div>
+          <ul>
+            <li>Jedes Mal dieselbe generische Liste</li>
+            <li>Berücksichtigt das Wetter nicht</li>
+            <li>Du bearbeitest sie von Hand, wenn sich Pläne ändern</li>
+            <li>Jede Person führt ihre eigene Liste</li>
+          </ul>
+        </div>
+        <div class="battle-card battle-card--us">
+          <div class="battle-label">Packmates AI</div>
+          <ul>
+            <li>Aus deinem echten Reiseziel, deinen Daten und Aktivitäten</li>
+            <li>Passt sich automatisch an Hitze, Kälte, Regen oder Feuchtigkeit an</li>
+            <li>Aktualisiert sich selbst, wenn du Daten oder Aktivitäten änderst</li>
+            <li>Eine geteilte Liste, live synchron für die ganze Gruppe</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="pg-section">
+      <h2 class="pg-h2">Häufige Fragen</h2>
+      <details class="pg-faq-item" open>
+        <summary>Was ist ein Packassistent?<span class="faq-chevron"></span></summary>
+        <p>Ein Packassistent erstellt deine Packliste für dich, statt dich vor einer leeren Seite sitzen zu lassen. Packmates AI arbeitet mit deinem echten Reiseziel, deinen Reisedaten, dem Wetter und deinen geplanten Aktivitäten und hält diese Liste live mit allen synchron, die mit dir reisen.</p>
+      </details>
+      <details class="pg-faq-item">
+        <summary>Gibt es den Packassistenten von Packmates AI für das iPhone?<span class="faq-chevron"></span></summary>
+        <p>Ja. Packmates AI ist jetzt im App Store für das iPhone verfügbar und funktioniert außerdem in jedem Webbrowser unter packmatesai.com.</p>
+      </details>
+      <details class="pg-faq-item">
+        <summary>Ist der Packassistent kostenlos?<span class="faq-chevron"></span></summary>
+        <p>Ja, du kannst Packmates AI kostenlos im Web ausprobieren oder im App Store herunterladen.</p>
+      </details>
+      <details class="pg-faq-item">
+        <summary>Worin unterscheidet sich ein Packassistent von einer Checklisten-App?<span class="faq-chevron"></span></summary>
+        <p>Eine einfache Checklisten-App gibt dir eine leere Liste oder eine generische Vorlage. Ein Packassistent wie Packmates AI erstellt die Liste für dich aus den echten Daten deiner Reise und einer Datenbank mit über 250 Gegenständen und aktualisiert sie, wenn sich deine Pläne ändern.</p>
+      </details>
+    </section>
+
+    <!-- ── Media ──────────────────────────────────────────────────────
+         Every entry is one object below. `image` is optional: a path under
+         img/ if there's artwork for the piece, otherwise the card falls
+         back to the outlet's initial so it can never render broken.
+         The whole section hides itself while the list is empty, so an
+         unpopulated Media block never ships as a bare heading. -->
+    <section class="pg-section media-band" id="mediaSection" hidden>
+      <div class="media-band-inner">
+        <span class="media-eyebrow">Bekannt aus</span>
+        <h2 class="media-h2">Medien</h2>
+        <p class="media-sub">Wo über Packmates AI geschrieben wurde.</p>
+        <div class="media-rail">
+          <div class="media-grid" id="mediaGrid"></div>
+          <button class="media-arrow" id="mediaNext" type="button" aria-label="Weitere Artikel anzeigen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+    <script>
+      /* Titles are the headlines as actually published — each page was
+         fetched and its <title> read, rather than guessed from the URL
+         slug. Add `image: 'img/media-….jpg'` to any entry to give it a
+         thumbnail; without one the card shows the outlet's initial. */
+      const MEDIA_MENTIONS = [
+        { url: 'https://www.destinoabordo.com.br/aplicativos-essenciais-para-qualquer-viagem/',
+          outlet: 'Destino a Bordo',
+          title: 'Melhores Aplicativos de Viagem: Apps Indispensáveis para 2027',
+          date: 'Dec 7, 2026',
+          image: 'img/media-destino-a-bordo.jpg' },
+        { url: 'https://tripvaultguide.com/pack-for-your-dates-not-the-season/',
+          outlet: 'Trip Vault Guide',
+          title: 'Pack for Your Dates, Not the Season: A Simple Packing Guide',
+          date: 'Dec 7, 2026',
+          image: 'img/media-trip-vault-guide.jpg' },
+        { url: 'https://dev.ua/news/aleks-1794807854',
+          outlet: 'dev.ua',
+          title: 'Український розробник створив ШІ-застосунок, який збирає валізу за прогнозом погоди та планами на поїздку. Як працює Packmates AI',
+          date: 'Nov 16, 2026',
+          image: 'img/media-dev-ua.jpg' },
+        { url: 'https://stonebridgeherald.com/article/cloud-based-collaboration-platforms/',
+          outlet: 'Stonebridge Herald',
+          title: 'Cloud-Based Collaboration Platforms: 46 Experts Share Top Setup Tips',
+          date: 'Nov 13, 2026',
+          image: 'img/media-stonebridge-herald.jpg' },
+        { url: 'https://www.wayhours.com/blog/never-forget-travel-essentials-packing-system',
+          outlet: 'Wayhours',
+          title: 'Never Forget the Essentials Again',
+          date: 'Nov 13, 2026',
+          image: 'https://images.unsplash.com/photo-1643046322163-cc1eadb6bd6b?w=1600&q=80&auto=format&fit=crop' },
+        { url: 'https://travellingease.com/why-your-packing-list-should-start-with-the-forecast-not-your-wardrobe/',
+          outlet: 'Travelling Ease',
+          title: 'Why Your Packing List Should Start With the Forecast, Not Your Wardrobe',
+          date: 'Nov 10, 2026',
+          image: 'img/media-travelling-ease.jpg' },
+        { url: 'https://bazartravels.com/group-trips-one-packing-list-no-duplicates/',
+          outlet: 'Bazar Travels',
+          title: 'Group Trips: One Packing List, No Duplicates',
+          date: 'Nov 9, 2026',
+          image: 'img/media-bazar-travels.jpg' },
+      ];
+
+      (function renderMedia() {
+        if (!MEDIA_MENTIONS.length) return;   // stays hidden until there's something to show
+        const grid = document.getElementById('mediaGrid');
+        const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => (
+          { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+        ));
+        grid.innerHTML = MEDIA_MENTIONS.map(m => `
+          <a class="media-card" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">
+            ${m.image
+              ? `<img class="media-thumb" src="${esc(m.image)}" alt="" loading="lazy" data-letter="${esc((m.outlet || '?').trim().charAt(0).toUpperCase())}">`
+              : `<div class="media-thumb media-thumb--fallback">${esc((m.outlet || '?').trim().charAt(0).toUpperCase())}</div>`}
+            <div class="media-body">
+              <span class="media-outlet">${esc(m.outlet)}</span>
+              <span class="media-title">${esc(m.title)}</span>
+              ${m.date ? `<span class="media-date">${esc(m.date)}</span>` : ''}
+            </div>
+          </a>`).join('');
+        /* These previews load from the publishers' own CDNs. If one stops
+           resolving, swap that card to the lettered tile rather than leave
+           a broken thumbnail on the page. */
+        grid.querySelectorAll('img.media-thumb').forEach(img => {
+          img.addEventListener('error', () => {
+            const tile = document.createElement('div');
+            tile.className = 'media-thumb media-thumb--fallback';
+            tile.textContent = img.dataset.letter || '?';
+            img.replaceWith(tile);
+          }, { once: true });
+        });
+        document.getElementById('mediaSection').hidden = false;
+
+        /* The arrow and the right-hand fade only appear when the rail
+           actually overflows — with three or fewer mentions there is
+           nothing to scroll to, and a dead control is worse than none. */
+        const rail = document.querySelector('.media-rail');
+        const syncRail = () => {
+          const more = grid.scrollWidth - grid.clientWidth - grid.scrollLeft > 8;
+          rail.classList.toggle('has-more', more);
+        };
+        document.getElementById('mediaNext').addEventListener('click', () => {
+          grid.scrollBy({ left: grid.clientWidth * 0.8, behavior: 'smooth' });
+        });
+        grid.addEventListener('scroll', syncRail, { passive: true });
+        window.addEventListener('resize', syncRail);
+        syncRail();
+      })();
+    </script>
+
+    <div class="pg-cta">
+      <h3>Hol dir deinen eigenen Packassistenten</h3>
+      <p>Lade Packmates AI im App Store herunter oder teste es kostenlos im Web — sag, wohin und wann du reist, und es erstellt eine Liste aus echtem Wetter und über 250 Gegenständen.</p>
+      <div class="pg-cta-actions">
+        <a class="appstore-btn" href="https://apps.apple.com/us/app/packmates-ai/id6796205889" target="_blank" rel="noopener">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 12.536c-.03-3.06 2.5-4.53 2.61-4.6-1.43-2.09-3.65-2.38-4.44-2.41-1.89-.19-3.69 1.11-4.65 1.11-.96 0-2.44-1.08-4.01-1.05-2.06.03-3.97 1.2-5.03 3.04-2.15 3.73-.55 9.25 1.55 12.28 1.02 1.48 2.24 3.14 3.84 3.08 1.55-.06 2.13-.99 4-.99 1.87 0 2.39.99 4.02.96 1.66-.03 2.71-1.51 3.72-2.99 1.18-1.71 1.66-3.37 1.68-3.45-.04-.02-3.22-1.24-3.25-4.98zM14.04 3.5c.85-1.03 1.42-2.46 1.26-3.89-1.22.05-2.7.81-3.58 1.84-.79.91-1.48 2.37-1.29 3.76 1.36.11 2.75-.69 3.61-1.71z"/></svg>
+          <span class="appstore-btn-text"><small>Laden im</small><span>App Store</span></span>
+        </a>
+        <a class="pg-cta-btn" href="signup.html">
+          Kostenlos im Web testen
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="pg-footer-social">
+      <a href="https://www.instagram.com/packmatesai/" target="_blank" rel="noopener" aria-label="Packmates AI auf Instagram">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+      </a>
+    </div>
+    <div style="display:flex; justify-content:center; align-items:center; margin:8px 0 24px;">
+      <a href="https://www.producthunt.com/products/packmates-ai-smart-packing-assistant?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-packmates-ai-smart-packing-assistant" target="_blank" rel="noopener noreferrer"><img alt="Packmates AI - Smart Packing Assistant - AI packing lists built from your real trip, synced live | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1252187&amp;theme=light&amp;t=1790148742957"></a>
+    </div>
+    <div class="pg-footer">
+      <a href="welcome.html">← Packmates AI</a>
+      <a href="adaptive-ai-packing-list.html">Adaptive Packliste</a>
+      <a href="packing-guide.html">Pack-Ratgeber</a>
+      <a href="new-york-packing-list.html">Packliste für New York</a>
+      <a href="paris-packing-list.html">Packliste für Paris</a>
+      <a href="bali-packing-list.html">Packliste für Bali</a>
+    </div>
+  </main>
+
+</body>
+</html>

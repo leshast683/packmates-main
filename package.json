@@ -6,7 +6,9 @@
     "test": "vitest run",
     "test:rls": "node scripts/rls-smoke-test.js",
     "test:parity": "node packmates-native/Scripts/check_parity.js",
-    "check:hints": "node scripts/check-hints-version.js"
+    "check:hints": "node scripts/check-hints-version.js",
+    "check:locales": "node scripts/build-locale-pages.js --check",
+    "build:locales": "node scripts/build-locale-pages.js"
   },
   "dependencies": {
     "firebase-admin": "^13.0.0"
