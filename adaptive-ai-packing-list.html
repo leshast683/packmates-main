@@ -182,6 +182,13 @@
     /* --- FAQ accordion --- */
     .pg-sub { text-align: center; color: #5d6e7a; font-size: 0.86rem; margin: -2px 0 18px; }
     /* ── What changes when the trip changes ── */
+    .adapt-head { display: flex; align-items: center; gap: 26px; margin-bottom: 22px; }
+    .adapt-figure { flex: 0 0 38%; margin: 0; }
+    .adapt-figure img { width: 100%; display: block; border-radius: 18px; box-shadow: 0 18px 40px rgba(13,51,71,0.14); }
+    .adapt-head-copy { flex: 1; }
+    /* .pg-h2 is centred for the standalone section headings; here it sits
+       beside the figure, so it reads left-aligned instead. */
+    .adapt-head-copy .pg-h2, .adapt-head-copy .pg-sub { text-align: left; margin-left: 0; }
     .adapt-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
     .adapt-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px 18px 20px; }
     .adapt-trigger { display: inline-flex; align-items: center; gap: 7px; font-size: 0.6rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--green); margin-bottom: 10px; }
@@ -189,7 +196,12 @@
     .adapt-card h3 { font-family: 'Blauer Nue', sans-serif; font-weight: 700; font-size: 0.98rem; color: var(--teal-2); margin-bottom: 7px; }
     .adapt-card p { font-size: 0.82rem; line-height: 1.6; color: #4b5a66; }
     .adapt-card em { font-style: normal; color: var(--teal-2); font-weight: 600; }
-    @media (max-width: 640px) { .adapt-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) {
+      .adapt-grid { grid-template-columns: 1fr; }
+      .adapt-head { flex-direction: column; gap: 18px; }
+      .adapt-figure { flex: 0 0 auto; width: 100%; }
+      .adapt-head-copy .pg-h2, .adapt-head-copy .pg-sub { text-align: center; }
+    }
     /* ── Media mentions ── */
     .media-sub { color: rgba(255,255,255,0.62); font-size: 0.86rem; margin-bottom: 20px; }
     /* The section breaks the page's white rhythm: a full-bleed navy band
@@ -393,8 +405,15 @@
     </section>
 
     <section class="pg-section">
-      <h2 class="pg-h2">What changes when your trip changes</h2>
-      <p class="pg-sub">Adaptive isn't a label — it's four specific things the list does on its own.</p>
+      <div class="adapt-head">
+        <figure class="adapt-figure">
+          <img src="img/adaptive-list-card.jpg" alt="An open suitcase above a valley at sunrise, labelled weather-based, activity-ready, airline rules and personalized for your trip" loading="lazy">
+        </figure>
+        <div class="adapt-head-copy">
+          <h2 class="pg-h2">What changes when your trip changes</h2>
+          <p class="pg-sub">Adaptive isn't a label — it's four specific things the list does on its own, without you editing anything.</p>
+        </div>
+      </div>
       <div class="adapt-grid">
         <div class="adapt-card">
           <span class="adapt-trigger">The forecast moves</span>
