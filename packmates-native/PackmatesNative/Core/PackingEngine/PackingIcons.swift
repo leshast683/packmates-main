@@ -77,6 +77,7 @@ enum PackingIcons {
         "day bag": "day_bag",
         "daypack": "day_bag",
         "day pack": "day_bag",
+        "binoculars": "binoculars",
     ]
 
     /// For free-text custom items: an alias lookup, then a case-insensitive

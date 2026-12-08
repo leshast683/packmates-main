@@ -1245,6 +1245,7 @@ enum PackingIconNames {
         "belt": "icon_item_belt",
         "beret": "icon_item_beret",
         "bikini": "icon_item_bikini",
+        "binoculars": "icon_item_binoculars",
         "blazer": "icon_item_blazer",
         "blister_bandages": "icon_item_blister_bandages",
         "blouse": "icon_item_blouse",
