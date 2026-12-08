@@ -41,7 +41,19 @@ const MAX_ADDED     = 3;
    always include. Eight leaves one slot spare without inviting padding —
    the prompt, not this number, is what keeps the shelf short on an ordinary
    trip. */
-const MAX_MAYBE     = 8;
+/* Worst case, every condition true at once — a 10-day sub-zero camping
+   trip by train with dining: tripod + drone (always) = 2, travel games +
+   headlamp + laundry bag = 3, fleece + thermal socks + hand warmers = 3,
+   two style pieces + the evening outfit = 3. Eleven. The validator
+   truncates silently, so anything lower quietly drops items the prompt
+   promises. A typical trip still lands on three or four — the prompt
+   governs that, not this number. */
+/* The shelf is a deliberate feature, not a leftovers bin: the user wants
+   a usefully long one. This is a prompt target rather than something the
+   validator can enforce — it can drop a bad item but it cannot invent a
+   good one — so a short shelf is a weak model response, not a bug here. */
+const MIN_MAYBE     = 10;
+const MAX_MAYBE     = 12;
 const MAX_WHY_LEN   = 80;
 const MAX_NAME_LEN  = 40;
 const MAX_QTY       = 99;
@@ -142,5 +154,5 @@ function validateItems(rawList, out, max, category, label, seen, dropped) {
 
 module.exports = {
     validateHints, strip, AI_CATEGORY,
-    MAX_ADDED, MAX_MAYBE, MAX_WHY_LEN, MAX_NAME_LEN, MAX_QTY, MAX_QTY_HINTS,
+    MAX_ADDED, MIN_MAYBE, MAX_MAYBE, MAX_WHY_LEN, MAX_NAME_LEN, MAX_QTY, MAX_QTY_HINTS,
 };

@@ -14,7 +14,7 @@
  * costs no function invocation and no model call.
  */
 const { checkRateLimit } = require('./_rate-limit');
-const { validateHints, strip, MAX_ADDED, MAX_MAYBE, MAX_QTY } = require('./_packing-hints-validate');
+const { validateHints, strip, MAX_ADDED, MIN_MAYBE, MAX_MAYBE, MAX_QTY } = require('./_packing-hints-validate');
 const {
   buildTripProfile, getSuggestedItemKeys, defaultQtyFor,
   hintsInputsHash, tripDays, ITEM_DB, HINTS_PAYLOAD_VERSION,
@@ -187,11 +187,13 @@ Rules:
   (a) A STYLE PIECE — the shelf's main purpose. Something nobody NEEDS but most people would want the option of. Normally include one or two, using these EXACT names and icons:
       • cool, mild or cold trips: "Leather Jacket" (leather_jacket), "Denim Jacket" (denim_jacket), "Bomber Jacket" (bomber_jacket), "Chinos" (chinos), "Vest" (vest)
       • warm, hot or beach trips: "Espadrilles" (espadrilles), and "Chinos" (chinos) still works for a smarter evening
+      Add "Casual Evening Outfit" (evening_outfit) whenever Dining or Cruise is among the activities — somewhere smarter to be in the evening.
       Pick whichever genuinely suits the destination and the forecast.
   (b) GEAR. ALWAYS include both "Tripod" (tripod) and "Drone" (drone), on every single trip, whatever the destination, forecast or activities — they are the shelf's fixed pair and must never be omitted. Add "Travel Games" (travel_games) whenever the trip is by train — long hours in a seat with company. Add "Headlamp" (headlamp) whenever Camping is among the activities — hands-free light after dark. Add "Laundry Bag" (laundry_bag) whenever the trip runs longer than 8 days — by then there is dirty washing to keep apart from clean. Then, only when the trip plausibly calls for it, "Smart Watch" (smart_watch) for the gym or hiking and "USB Drive" (usb_drive) for work; skip those two when nothing about the trip suggests them.
   (c) A WARMER LAYER, whenever the forecast is cold or freezing — normally include at least one of "Fleece Vest" (fleece_vest) or "Fleece Sweater" (fleece_sweater), and "Thermal Socks" (thermal_socks) only when the "freeze" tag is present, i.e. the forecast low is below 0°C. Add "Hand Warmers" (hand_warmers) only when the "freeze" tag is present, i.e. the forecast low is below 0°C — not merely chilly. These are extra warmth on top of what the list already carries, for someone who runs cold. Skip them only on a mild, warm or hot trip. "Thermal Socks" is wanted on a sub-zero trip even if "Wool Socks" happens to be on the required list — they are a deliberately warmer spare, not a repeat of it, and this is the one exception to the no-repeats rule below.
-  (d) Anything else genuinely optional: a spare pair of shoes, something for a weather turn that probably won't happen.
-  At most ${MAX_MAYBE}. If you would exceed that, drop from (d), then (a), then (c) — never the fixed pair in (b). Never repeat anything from "added" or anything already on the list above. There is a style piece for every climate, so an empty array should be rare.
+  (d) ANYTHING ELSE this particular trip makes sense of. You are NOT limited to the names listed above — invent whatever genuinely fits, and lean on this to reach the target length. Match the item to the trip, not to a generic travel checklist: gaiters and a compass for a wet mountain hike, reusable utensils for a long journey, a dry bag for a boat day, a door wedge for a hostel, a power strip for a shared room, blister plasters for a walking city. Each still needs an "icon" from the list below, so pick the closest one that reads correctly.
+  Aim for AT LEAST ${MIN_MAYBE} items and never more than ${MAX_MAYBE}. Work through (a), (b) and (c) first — every one of those that applies to this trip belongs on the shelf — then fill the rest from (d) until you reach ${MIN_MAYBE}. If you somehow exceed ${MAX_MAYBE}, drop from (d), then (a), then (c) — never the fixed pair in (b).
+  Never repeat anything from "added" or anything already on the list above, and never two items that are the same thing under different names. A shelf shorter than ${MIN_MAYBE} means you stopped thinking about the trip too early; padding it with things nobody would ever pack is just as wrong.
 - Each item in "added" and "maybe" MUST pick "icon" from exactly this list: ${ICON_KEYS}
 - Quantities must be integers from 1 to ${MAX_QTY}.
 

@@ -36,6 +36,7 @@ struct PackingIconAliasTests {
             "Sunburn Relief Spray": "sunburn_relief",
             "After-Sun Lotion": "sunburn_relief",
             "Compass": "compass",
+            "Casual Evening Outfit": "evening_outfit",
         ]
         for (itemName, iconKey) in expected {
             let wanted = PackingIconNames.byIconKey[iconKey]

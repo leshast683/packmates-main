@@ -64,6 +64,7 @@ enum PackingIcons {
         "sunburn relief spray": "sunburn_relief",
         "after-sun lotion": "sunburn_relief",
         "compass": "compass",
+        "casual evening outfit": "evening_outfit",
     ]
 
     /// For free-text custom items: an alias lookup, then a case-insensitive
