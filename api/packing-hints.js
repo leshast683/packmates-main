@@ -237,7 +237,21 @@ Rules:
     try { parsed = JSON.parse(match[0]); }
     catch { return res.status(502).json({ error: 'AI returned a malformed response.' }); }
 
-    validated = validateHints(parsed, suggestedKeys);
+    /* The trip facts the shelf's conditions are judged against. Without
+       this the "only when the forecast is sub-zero" style rules are advice
+       the model is free to ignore — which is how hand warmers reached a
+       mild Barcelona trip. */
+    const shelfContext = {
+      freezing: !!profile.freezing,
+      cold: !!profile.cold,
+      camping: !!profile.camping,
+      beach: !!profile.beach,
+      dining: !!profile.dining,
+      cruise: !!profile.cruise,
+      train: tripData.travelMode === 'train',
+      days,
+    };
+    validated = validateHints(parsed, suggestedKeys, shelfContext);
   } catch {
     await rateLimitWrite.catch(() => {});
     return res.status(503).json({ error: 'AI service temporarily unavailable.' });

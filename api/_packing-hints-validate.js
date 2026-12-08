@@ -78,7 +78,39 @@ const CATALOGUE_NAMES = new Set(
  * @param {string[]} suggestedKeys  "Cat::Name" keys the engine actually suggested
  * @returns {{ v:1, qty:Object, added:Array, dropped:string[] }}
  */
-function validateHints(raw, suggestedKeys) {
+/* Shelf items the prompt offers only under a condition, and the condition
+   as a function of the trip.
+ 
+   These were prompt instructions alone, which is to say advisory: nothing
+   checked them, so the model could — and did — put hand warmers on a mild
+   Barcelona trip. Keyed by icon as well as name, because a renamed variant
+   ("Hand Warmer Packs") still carries the icon the prompt specified for it.
+ 
+   An unknown item is always allowed; this only polices the ones the prompt
+   itself gates. */
+const CONDITIONAL_SHELF_ITEMS = [
+    { icon: 'hand_warmers',   name: 'hand warmers',   ok: t => t.freezing },
+    { icon: 'thermal_socks',  name: 'thermal socks',  ok: t => t.freezing },
+    { icon: 'fleece_vest',    name: 'fleece vest',    ok: t => t.cold },
+    { icon: 'fleece_sweater', name: 'fleece sweater', ok: t => t.cold },
+    { icon: 'headlamp',       name: 'headlamp',       ok: t => t.camping },
+    { icon: 'travel_games',   name: 'travel games',   ok: t => t.train },
+    { icon: 'laundry_bag',    name: 'laundry bag',    ok: t => t.days > 8 },
+    { icon: 'beach_mat',      name: 'beach mat',      ok: t => t.beach },
+    { icon: 'evening_outfit', name: 'casual evening outfit', ok: t => t.dining || t.cruise },
+];
+
+function shelfItemAllowed(item, trip) {
+    if (!trip) return true;            // no context supplied: behave as before
+    const icon = String(item.icon || '').toLowerCase();
+    const name = String(item.name || '').toLowerCase().trim();
+    for (const rule of CONDITIONAL_SHELF_ITEMS) {
+        if (icon === rule.icon || name === rule.name) return !!rule.ok(trip);
+    }
+    return true;
+}
+
+function validateHints(raw, suggestedKeys, trip) {
     const allowed = new Set(suggestedKeys || []);
     const dropped = [];
     const out = { v: HINTS_PAYLOAD_VERSION, qty: {}, added: [], maybe: [] };
@@ -110,6 +142,13 @@ function validateHints(raw, suggestedKeys) {
        headers saying the same thing. The buckets stay separate on the
        wire because the prompt asks for them separately. */
     validateItems(raw && raw.maybe, out.maybe, MAX_MAYBE, AI_CATEGORY, 'maybe', seen, dropped);
+    /* Enforce the prompt's own conditions. Done after validateItems so the
+       shape checks have already run and `dropped` reads consistently. */
+    out.maybe = out.maybe.filter(item => {
+        if (shelfItemAllowed(item, trip)) return true;
+        dropped.push(`maybe:${item.name}:condition-not-met`);
+        return false;
+    });
 
     return { ...out, dropped };
 }
@@ -154,5 +193,5 @@ function validateItems(rawList, out, max, category, label, seen, dropped) {
 
 module.exports = {
     validateHints, strip, AI_CATEGORY,
-    MAX_ADDED, MIN_MAYBE, MAX_MAYBE, MAX_WHY_LEN, MAX_NAME_LEN, MAX_QTY, MAX_QTY_HINTS,
+    MAX_ADDED, MIN_MAYBE, MAX_MAYBE, CONDITIONAL_SHELF_ITEMS, MAX_WHY_LEN, MAX_NAME_LEN, MAX_QTY, MAX_QTY_HINTS,
 };
