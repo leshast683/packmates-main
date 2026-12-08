@@ -25,6 +25,10 @@ struct PackingIconAliasTests {
             "Travel Journal and Pen": "notebook",
             "Thermal Base Layer": "thermal_base_layer",
             "Swimwear": "swimming_trunks",
+            "Pain Relievers": "pain_relievers",
+            "Boarding Passes": "boarding_pass",
+            "Printed Boarding Pass": "boarding_pass",
+            "Laundry Bag": "laundry_bag",
         ]
         for (itemName, iconKey) in expected {
             let wanted = PackingIconNames.byIconKey[iconKey]

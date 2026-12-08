@@ -44,6 +44,9 @@ ankle_socks:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image 
 band_aids:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_band_aids.png" x="0" y="0" width="20" height="20"/></svg>`,
 allergy_medication:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/allergy_medication.png" x="0" y="0" width="20" height="20"/></svg>`,
 prescription_medication:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/prescription_medication.png" x="0" y="0" width="20" height="20"/></svg>`,
+pain_relievers:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_pain_relievers.png" x="0" y="0" width="20" height="20"/></svg>`,
+boarding_pass:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_boarding_pass.png" x="0" y="0" width="20" height="20"/></svg>`,
+laundry_bag:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_laundry_bag.png" x="0" y="0" width="20" height="20"/></svg>`,
 vitamins:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_vitamins.png" x="0" y="0" width="20" height="20"/></svg>`,
 qtips:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_qtips.png" x="0" y="0" width="20" height="20"/></svg>`,
 floss:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_floss.png" x="0" y="0" width="20" height="20"/></svg>`,
@@ -500,6 +503,8 @@ function getItemIcon(name, cat, gender) {
   if (n.includes('tote'))                                return PACKING_ICONS.tote_bag;
   if (n.includes('sleeping bag'))                        return PACKING_ICONS.sleeping_bag;
   if (n.includes('crossbody') || n.includes('cross-body') || n.includes('cross body')) return PACKING_ICONS.crossbody_bag;
+  // Before the catch-all `bag` rule below, which otherwise claims this.
+  if (n.includes('laundry'))                             return PACKING_ICONS.laundry_bag;
   if (n.includes('bag'))                                 return PACKING_ICONS.tote_bag;
   // Towels
   if (n.includes('beach towel'))                         return PACKING_ICONS.beach_towel;
@@ -522,6 +527,8 @@ function getItemIcon(name, cat, gender) {
   if (n.includes('eye drop'))                            return PACKING_ICONS.eye_drops;
   if (n.includes('contact lens'))                        return PACKING_ICONS.contact_lenses;
   if (n.includes('allergy'))                             return PACKING_ICONS.allergy_medication;
+  if (n.includes('pain reliev') || n.includes('ibuprofen') || n.includes('painkiller')) return PACKING_ICONS.pain_relievers;
+  if (n.includes('boarding pass'))                       return PACKING_ICONS.boarding_pass;
   if (n.includes('prescription glasses'))                return PACKING_ICONS.prescription_glasses;
   if (n.includes('prescription'))                        return PACKING_ICONS.prescription_medication;
   if (n.includes('vitamin'))                              return PACKING_ICONS.vitamins;

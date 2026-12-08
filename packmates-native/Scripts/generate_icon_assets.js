@@ -106,6 +106,9 @@ const AI_ONLY_ICON_KEYS = [
   // Optional gear. These were `suggest: true` in Electronics, so a tripod
   // and a drone rode along on every single trip anyone ever planned.
   'smart_watch', 'tripod', 'drone', 'usb_drive',
+  // Not an ITEM_DB name — it appears on shared/demo trips and on the AI
+  // shelf, so nothing would bundle its artwork otherwise.
+  'pain_relievers', 'boarding_pass', 'laundry_bag',
   // Warmer variants of something the list already carries. These were
   // dropped from ITEM_DB because suggesting both Wool Socks AND Thermal
   // Socks (or Sweater AND Fleece Sweater) is the same item twice — but

@@ -53,6 +53,10 @@ enum PackingIcons {
         // already draws this artwork — the name just never matched.
         "thermal base layer": "thermal_base_layer",
         "swimwear": "swimming_trunks",
+        "pain relievers": "pain_relievers",
+        "boarding passes": "boarding_pass",
+        "printed boarding pass": "boarding_pass",
+        "laundry bag": "laundry_bag",
     ]
 
     /// For free-text custom items: an alias lookup, then a case-insensitive
