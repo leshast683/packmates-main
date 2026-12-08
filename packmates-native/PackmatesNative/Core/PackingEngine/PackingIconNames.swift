@@ -1282,6 +1282,7 @@ enum PackingIconNames {
         "credit_card": "icon_credit_card",
         "crocs": "icon_crocs",
         "crossbody_bag": "icon_item_crossbody_bag",
+        "day_bag": "icon_item_day_bag",
         "denim_jacket": "icon_item_denim_jacket",
         "deodorant": "icon_item_deodorant",
         "diaper_bag": "icon_item_diaper_bag",

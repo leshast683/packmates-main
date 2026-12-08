@@ -71,6 +71,12 @@ enum PackingIcons {
         "beach mat": "beach_mat",
         "mini sewing kit": "sewing_kit",
         "sewing kit": "sewing_kit",
+        // The substring pass would hand these to the catalogue's Gym Bag
+        // or Beach Bag — any ITEM_DB name ending in "bag" is a substring
+        // candidate, and none of them is a day bag.
+        "day bag": "day_bag",
+        "daypack": "day_bag",
+        "day pack": "day_bag",
     ]
 
     /// For free-text custom items: an alias lookup, then a case-insensitive
