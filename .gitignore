@@ -5,3 +5,4 @@ node_modules
 # (capacitor.config.json's experimental.ios.spm.packageOptions symlink
 # workaround) - would point at another machine's filesystem if committed.
 ios-app/ios/App/CapApp-SPM/symlinks/
+.env*.local
