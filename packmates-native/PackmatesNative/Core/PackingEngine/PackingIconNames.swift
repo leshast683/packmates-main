@@ -1239,6 +1239,7 @@ enum PackingIconNames {
         "bandana": "icon_item_bandana",
         "beach_bag": "icon_item_beach_bag",
         "beach_kimono": "icon_item_beach_kimono",
+        "beach_mat": "icon_item_beach_mat",
         "beach_towel": "icon_item_beach_towel",
         "beanie": "icon_item_beanie",
         "belt": "icon_item_belt",
