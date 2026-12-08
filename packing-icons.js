@@ -54,6 +54,7 @@ sunburn_relief:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><ima
 compass:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_compass.png" x="0" y="0" width="20" height="20"/></svg>`,
 evening_outfit:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_evening_outfit.png" x="0" y="0" width="20" height="20"/></svg>`,
 gaiters:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_gaiters.png" x="0" y="0" width="20" height="20"/></svg>`,
+trail_runners:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_trail_runners.png" x="0" y="0" width="20" height="20"/></svg>`,
 reusable_utensils:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_reusable_utensils.png" x="0" y="0" width="20" height="20"/></svg>`,
 vitamins:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_vitamins.png" x="0" y="0" width="20" height="20"/></svg>`,
 qtips:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_qtips.png" x="0" y="0" width="20" height="20"/></svg>`,
@@ -489,6 +490,8 @@ function getItemIcon(name, cat, gender) {
   if (n.includes('walking shoe'))                        return PACKING_ICONS.walking_shoes;
   if (n.includes('sneaker'))                             return PACKING_ICONS.sneaker;
   if (n.includes('espadrille'))                           return PACKING_ICONS.espadrilles;
+  // Above the running-shoe rule, which otherwise claims "trail running shoes".
+  if (n.includes('trail runner') || n.includes('trail running')) return PACKING_ICONS.trail_runners;
   if (n.includes('running shoe')) return PACKING_ICONS.running_shoes;
   if (n.includes('sport') && n.includes('shoe')) return PACKING_ICONS.sports_shoes;
   // Bags

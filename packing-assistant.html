@@ -223,6 +223,21 @@
     .battle-card--us li::before { content: '✓'; color: var(--green2); font-weight: 700; font-size: 0.68rem; margin-top: 2px; flex-shrink: 0; }
 
     .pg-faq-item { background: #fff; border: 1px solid var(--line); border-radius: 14px; margin-bottom: 10px; overflow: hidden; }
+
+    /* ── Media mentions ── */
+    .media-sub { text-align: center; color: #5d6e7a; font-size: 0.86rem; margin-bottom: 18px; }
+    .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .media-card { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; text-decoration: none; color: inherit; transition: transform .18s, box-shadow .18s; }
+    .media-card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(13,51,71,0.13); }
+    .media-thumb { aspect-ratio: 16 / 9; width: 100%; object-fit: cover; display: block; background: var(--paper); border-bottom: 1px solid var(--line); }
+    /* Shown when a mention has no artwork of its own: the outlet's initial
+       on the brand gradient, so a card is never a broken image. */
+    .media-thumb--fallback { display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--teal-2), var(--teal-1)); color: #fff; font-family: 'Blauer Nue', sans-serif; font-weight: 800; font-size: 2.2rem; letter-spacing: 0.02em; }
+    .media-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .media-outlet { font-size: 0.6rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--green); }
+    .media-title { font-family: 'Blauer Nue', sans-serif; font-weight: 700; font-size: 1rem; line-height: 1.3; color: var(--teal-2); }
+    .media-date { margin-top: auto; font-size: 0.68rem; color: #8a99a4; }
+    @media (max-width: 640px) { .media-grid { grid-template-columns: 1fr; } }
     .pg-faq-item summary { cursor: pointer; padding: 18px 22px; font-family: 'Blauer Nue', sans-serif; font-size: 0.9rem; font-weight: 700; color: var(--teal-2); display: flex; align-items: center; justify-content: space-between; gap: 16px; list-style: none; }
     .pg-faq-item summary::-webkit-details-marker { display: none; }
     .faq-chevron { flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--paper); display: flex; align-items: center; justify-content: center; transition: transform 0.25s ease; }
@@ -425,6 +440,47 @@
         <p>A plain checklist app gives you a blank list or one generic template. A packing assistant like Packmates AI generates the list for you from your real trip details and a database of 250+ packing items, and keeps it updated as your plans change.</p>
       </details>
     </section>
+
+    <!-- ── Media ──────────────────────────────────────────────────────
+         Every entry is one object below. `image` is optional: a path under
+         img/ if there's artwork for the piece, otherwise the card falls
+         back to the outlet's initial so it can never render broken.
+         The whole section hides itself while the list is empty, so an
+         unpopulated Media block never ships as a bare heading. -->
+    <section class="pg-section" id="mediaSection" hidden>
+      <h2 class="pg-h2">Media</h2>
+      <p class="media-sub">Where Packmates AI has been written about.</p>
+      <div class="media-grid" id="mediaGrid"></div>
+    </section>
+    <script>
+      const MEDIA_MENTIONS = [
+        // { url: 'https://example.com/article',
+        //   outlet: 'Publication name',
+        //   title: 'Headline as published',
+        //   date: 'March 2026',
+        //   image: 'img/media-example.jpg' },
+      ];
+
+      (function renderMedia() {
+        if (!MEDIA_MENTIONS.length) return;   // stays hidden until there's something to show
+        const grid = document.getElementById('mediaGrid');
+        const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => (
+          { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+        ));
+        grid.innerHTML = MEDIA_MENTIONS.map(m => `
+          <a class="media-card" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">
+            ${m.image
+              ? `<img class="media-thumb" src="${esc(m.image)}" alt="" loading="lazy">`
+              : `<div class="media-thumb media-thumb--fallback">${esc((m.outlet || '?').trim().charAt(0).toUpperCase())}</div>`}
+            <div class="media-body">
+              <span class="media-outlet">${esc(m.outlet)}</span>
+              <span class="media-title">${esc(m.title)}</span>
+              ${m.date ? `<span class="media-date">${esc(m.date)}</span>` : ''}
+            </div>
+          </a>`).join('');
+        document.getElementById('mediaSection').hidden = false;
+      })();
+    </script>
 
     <div class="pg-cta">
       <h3>Get your own packing assistant</h3>

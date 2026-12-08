@@ -67,6 +67,7 @@ enum PackingIcons {
         "casual evening outfit": "evening_outfit",
         "gaiters": "gaiters",
         "reusable utensils": "reusable_utensils",
+        "trail runners": "trail_runners",
     ]
 
     /// For free-text custom items: an alias lookup, then a case-insensitive

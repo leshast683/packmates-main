@@ -1446,6 +1446,7 @@ enum PackingIconNames {
         "toothpaste": "icon_item_toothpaste",
         "tote_bag": "icon_item_beach_bag",
         "tracksuit": "icon_item_tracksuit",
+        "trail_runners": "icon_item_trail_runners",
         "travel_adapter": "icon_travel-adapter",
         "travel_games": "icon_item_travel_games",
         "travel_guidebook": "icon_travel_guidebook",
