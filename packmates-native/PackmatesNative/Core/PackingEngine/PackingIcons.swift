@@ -63,6 +63,7 @@ enum PackingIcons {
         "blister plasters": "blister_bandages",
         "sunburn relief spray": "sunburn_relief",
         "after-sun lotion": "sunburn_relief",
+        "compass": "compass",
     ]
 
     /// For free-text custom items: an alias lookup, then a case-insensitive

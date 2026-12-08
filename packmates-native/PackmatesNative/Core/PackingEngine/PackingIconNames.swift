@@ -1273,6 +1273,7 @@ enum PackingIconNames {
         "coat": "icon_item_coat",
         "cocktail_dress": "icon_item_cocktail_dress",
         "comb": "icon_item_comb",
+        "compass": "icon_item_compass",
         "conditioner": "icon_item_conditioner",
         "contact_lenses": "icon_item_contact_lenses",
         "cowboy_hat": "icon_item_cowboy_hat",

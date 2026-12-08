@@ -51,6 +51,7 @@ travel_games:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image
 ziplock_bags:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_ziplock_bags.png" x="0" y="0" width="20" height="20"/></svg>`,
 headlamp:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_headlamp.png" x="0" y="0" width="20" height="20"/></svg>`,
 sunburn_relief:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_sunburn_relief.png" x="0" y="0" width="20" height="20"/></svg>`,
+compass:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_compass.png" x="0" y="0" width="20" height="20"/></svg>`,
 vitamins:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_vitamins.png" x="0" y="0" width="20" height="20"/></svg>`,
 qtips:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_qtips.png" x="0" y="0" width="20" height="20"/></svg>`,
 floss:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_floss.png" x="0" y="0" width="20" height="20"/></svg>`,
@@ -511,6 +512,7 @@ function getItemIcon(name, cat, gender) {
   // Before the catch-all `bag` rule below, which otherwise claims this.
   if (n.includes('ziploc') || n.includes('zip lock') || n.includes('zip-lock')) return PACKING_ICONS.ziplock_bags;
   if (n.includes('headlamp') || n.includes('head lamp') || n.includes('headtorch')) return PACKING_ICONS.headlamp;
+  if (n.includes('compass'))                             return PACKING_ICONS.compass;
   /* Names that appear on shared/demo trips and the AI shelf but aren't
      ITEM_DB entries, so no earlier rule claims them. Mirrors the alias
      table in PackingIcons.swift — without these the web drew a generic
