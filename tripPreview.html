@@ -1032,6 +1032,14 @@
             }
             .trip-actions-row .members-card-head { justify-content: center; }
             .trip-actions-row .members-list { align-items: center; }
+            /* The owner-only "+ Add packmate" control doesn't fit the
+               narrow two-up members box — it overflowed the card's right
+               edge and pushed the whole row wider than the screen. The
+               invite card directly below already covers inviting on mobile,
+               via its Copy Link button. !important because the control is
+               revealed with an inline style.display for trip owners. */
+            .trip-actions-row #addPackmateBtn,
+            .trip-actions-row #addPackmatePanel { display: none !important; }
             .tripPreviewRight { display: none; }
             .itineraryList { gap: 0; }
             .itineraryItem { gap: 0 !important; }
