@@ -237,17 +237,15 @@
       margin-left: -24px; margin-right: -24px;
       padding: 44px 24px 40px;
       border-radius: 26px;
+      /* The artwork runs green on the left into navy on the right, with the
+         plane top-right. The heading sits on the green end, so a scrim
+         weighted to the left carries it to readable contrast while leaving
+         the plane and the deep navy untouched. */
       background:
-        radial-gradient(900px 300px at 18% -10%, rgba(124,198,62,0.22), transparent 62%),
-        radial-gradient(700px 320px at 92% 110%, rgba(13,51,71,0.9), transparent 60%),
+        linear-gradient(100deg, rgba(8,34,51,0.78) 0%, rgba(8,34,51,0.42) 42%, rgba(8,34,51,0.12) 68%, rgba(8,34,51,0.30) 100%),
+        url('img/media-band-bg.jpg') center/cover no-repeat,
         linear-gradient(165deg, var(--teal-3) 0%, var(--teal-1) 70%);
       overflow: hidden;
-    }
-    /* A faint repeating rule, like newsprint columns, kept almost invisible. */
-    .media-band::before {
-      content: ''; position: absolute; inset: 0; pointer-events: none;
-      background-image: repeating-linear-gradient(90deg, rgba(255,255,255,0.05) 0 1px, transparent 1px 86px);
-      mask-image: linear-gradient(180deg, transparent, #000 35%, #000 65%, transparent);
     }
     .media-band-inner { position: relative; max-width: 720px; margin: 0 auto; }
     .media-eyebrow { display: inline-flex; font-size: 0.6rem; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; color: #fff; background: linear-gradient(120deg, var(--green), var(--green2)); padding: 6px 14px; border-radius: 20px; box-shadow: 0 8px 20px rgba(95,157,48,0.35); }
