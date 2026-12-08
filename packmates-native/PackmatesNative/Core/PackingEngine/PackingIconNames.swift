@@ -1423,6 +1423,7 @@ enum PackingIconNames {
         "stroller": "icon_item_stroller",
         "suit": "icon_item_suit",
         "sun_hat": "icon_panama_hat",
+        "sunburn_relief": "icon_item_sunburn_relief",
         "sunglasses": "icon_item_sunglasses",
         "sunscreen": "icon_item_sunscreen",
         "sweater": "icon_item_sweater",

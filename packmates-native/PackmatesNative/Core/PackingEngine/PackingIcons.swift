@@ -61,6 +61,8 @@ enum PackingIcons {
         // "Blister Bandages" is the catalogue name; the substring pass
         // can't bridge to the British term on its own.
         "blister plasters": "blister_bandages",
+        "sunburn relief spray": "sunburn_relief",
+        "after-sun lotion": "sunburn_relief",
     ]
 
     /// For free-text custom items: an alias lookup, then a case-insensitive

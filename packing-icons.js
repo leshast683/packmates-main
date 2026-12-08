@@ -50,6 +50,7 @@ laundry_bag:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image 
 travel_games:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_travel_games.png" x="0" y="0" width="20" height="20"/></svg>`,
 ziplock_bags:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_ziplock_bags.png" x="0" y="0" width="20" height="20"/></svg>`,
 headlamp:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_headlamp.png" x="0" y="0" width="20" height="20"/></svg>`,
+sunburn_relief:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_sunburn_relief.png" x="0" y="0" width="20" height="20"/></svg>`,
 vitamins:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_vitamins.png" x="0" y="0" width="20" height="20"/></svg>`,
 qtips:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_qtips.png" x="0" y="0" width="20" height="20"/></svg>`,
 floss:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_floss.png" x="0" y="0" width="20" height="20"/></svg>`,
@@ -344,6 +345,7 @@ function getItemIcon(name, cat, gender) {
   if (n.includes('toothpaste'))                          return PACKING_ICONS.toothpaste;
   if (n.includes('razor'))                               return PACKING_ICONS.razor;
   if (n.includes('nail clipper'))                        return PACKING_ICONS.nail_clippers;
+  if (n.includes('sunburn') || n.includes('after-sun') || n.includes('after sun')) return PACKING_ICONS.sunburn_relief;
   if (n.includes('baby') && n.includes('sunscreen'))     return PACKING_ICONS.baby_sunscreen;
   if (n.includes('sunscreen') || n.includes('spf'))      return PACKING_ICONS.sunscreen;
   if (n.includes('lip balm'))                            return PACKING_ICONS.lip_balm;
