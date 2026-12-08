@@ -59,6 +59,7 @@ enum PackingIcons {
         "laundry bag": "laundry_bag",
         "travel games": "travel_games",
         "ziplock bags": "ziplock_bags",
+        "headlamp": "headlamp",
     ]
 
     /// For free-text custom items: an alias lookup, then a case-insensitive

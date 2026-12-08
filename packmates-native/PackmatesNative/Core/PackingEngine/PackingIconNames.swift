@@ -1328,6 +1328,7 @@ enum PackingIconNames {
         "hand_warmers": "icon_item_hand_warmers",
         "handbag": "icon_item_handbag",
         "headband": "icon_item_headband",
+        "headlamp": "icon_item_headlamp",
         "headphones": "icon_headphones",
         "heavy_coat": "icon_item_heavy_coat",
         "heels": "icon_item_heels",
