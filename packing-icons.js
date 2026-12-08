@@ -54,6 +54,7 @@ sunburn_relief:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><ima
 compass:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_compass.png" x="0" y="0" width="20" height="20"/></svg>`,
 evening_outfit:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_evening_outfit.png" x="0" y="0" width="20" height="20"/></svg>`,
 gaiters:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_gaiters.png" x="0" y="0" width="20" height="20"/></svg>`,
+sewing_kit:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_sewing_kit.png" x="0" y="0" width="20" height="20"/></svg>`,
 beach_mat:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_beach_mat.png" x="0" y="0" width="20" height="20"/></svg>`,
 trail_runners:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_trail_runners.png" x="0" y="0" width="20" height="20"/></svg>`,
 reusable_utensils:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_reusable_utensils.png" x="0" y="0" width="20" height="20"/></svg>`,
@@ -521,6 +522,7 @@ function getItemIcon(name, cat, gender) {
   if (n.includes('ziploc') || n.includes('zip lock') || n.includes('zip-lock')) return PACKING_ICONS.ziplock_bags;
   if (n.includes('headlamp') || n.includes('head lamp') || n.includes('headtorch')) return PACKING_ICONS.headlamp;
   if (n.includes('compass'))                             return PACKING_ICONS.compass;
+  if (n.includes('sewing'))                              return PACKING_ICONS.sewing_kit;
   if (n.includes('evening outfit'))                      return PACKING_ICONS.evening_outfit;
   if (n.includes('gaiter'))                              return PACKING_ICONS.gaiters;
   if (n.includes('utensil') || n.includes('cutlery') || n.includes('spork')) return PACKING_ICONS.reusable_utensils;

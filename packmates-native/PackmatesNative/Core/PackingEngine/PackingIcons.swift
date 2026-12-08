@@ -69,6 +69,8 @@ enum PackingIcons {
         "reusable utensils": "reusable_utensils",
         "trail runners": "trail_runners",
         "beach mat": "beach_mat",
+        "mini sewing kit": "sewing_kit",
+        "sewing kit": "sewing_kit",
     ]
 
     /// For free-text custom items: an alias lookup, then a case-insensitive

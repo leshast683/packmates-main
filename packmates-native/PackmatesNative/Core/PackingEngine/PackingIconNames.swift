@@ -1408,6 +1408,7 @@ enum PackingIconNames {
         "sarong": "icon_item_sarong",
         "scarf": "icon_item_scarf",
         "selfie_stick": "icon_selfie_stick",
+        "sewing_kit": "icon_item_sewing_kit",
         "shampoo": "icon_item_shampoo",
         "shaving_cream": "icon_item_shaving_cream",
         "shorts": "icon_item_shorts",
