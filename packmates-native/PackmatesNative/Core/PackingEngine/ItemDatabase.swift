@@ -183,7 +183,6 @@ enum ItemDatabase {
             PackingItem(name: "Hoodie", suggest: { p, _ in !p.hot && !p.beach }),
             PackingItem(name: "Cardigan", suggest: { p, _ in !p.hot || p.business }),
             PackingItem(name: "Sweater", suggest: { p, _ in p.cold || p.snowy }),
-            PackingItem(name: "Vest", suggest: { p, _ in p.cold || p.hiking }),
             PackingItem(name: "Jeans", per: .few, suggest: { p, _ in !p.hot && !p.beach }),
             PackingItem(name: "Pants", per: .few, suggest: { p, _ in !p.beach || p.business || p.hiking }),
             PackingItem(name: "Sweatpants", per: .few, suggest: { p, _ in p.gym || p.camping }),

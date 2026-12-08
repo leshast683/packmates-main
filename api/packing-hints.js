@@ -181,7 +181,7 @@ Rules:
 - "added" is for things the catalogue cannot contain: plug/socket type, cultural dress requirements, cash customs, altitude, specific local hazards. Prefer FEWER - zero, one or two is the normal answer, ${MAX_ADDED} is the hard maximum. An empty array is a good answer and is better than padding with anything merely plausible or generic. Only include an item a well-travelled friend would actually think to mention about THIS destination.
 - "maybe" is the "Just in case" shelf: optional nice-to-haves, not things the trip requires. Three kinds belong here, in this order of preference:
   (a) A STYLE PIECE — the shelf's main purpose. Something nobody NEEDS but most people would want the option of. Normally include one or two, using these EXACT names and icons:
-      • cool, mild or cold trips: "Leather Jacket" (leather_jacket), "Denim Jacket" (denim_jacket), "Bomber Jacket" (bomber_jacket), "Chinos" (chinos)
+      • cool, mild or cold trips: "Leather Jacket" (leather_jacket), "Denim Jacket" (denim_jacket), "Bomber Jacket" (bomber_jacket), "Chinos" (chinos), "Vest" (vest)
       • warm, hot or beach trips: "Espadrilles" (espadrilles), and "Chinos" (chinos) still works for a smarter evening
       Pick whichever genuinely suits the destination and the forecast.
   (b) OPTIONAL GEAR, when the trip plausibly calls for it: "Smart Watch" (smart_watch), "Tripod" (tripod), "Drone" (drone), "USB Drive" (usb_drive). A tripod or drone suits scenery, hiking or photography; a smart watch suits the gym or hiking. Skip them when nothing about the trip suggests them.

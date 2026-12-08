@@ -49,7 +49,13 @@ struct TravelerDetailView: View {
                     }
 
                     HStack(spacing: 5) {
-                        Image(systemName: "mappin.circle.fill").font(.system(size: 12)).foregroundStyle(Color(hex: "e74c3c"))
+                        // The one pin shape used across the app (profile,
+                        // hero and weather cards), in the signature green —
+                        // this was an SF Symbol in a red found nowhere else.
+                        LocationPinIcon()
+                            .stroke(style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round))
+                            .foregroundStyle(Brand.green)
+                            .frame(width: 12, height: 12)
                         Text(traveler.city).font(.montserrat(size: 12)).foregroundStyle(Brand.textTertiary)
                     }
 

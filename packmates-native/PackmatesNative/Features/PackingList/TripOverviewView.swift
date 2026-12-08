@@ -555,6 +555,16 @@ struct TripOverviewView: View {
             excluding: trip.imageUrl
         )
 
+        // Warm the packing state for this trip while the overview renders,
+        // so "Full Packing List" opens on content instead of a spinner.
+        // Fire-and-forget: nothing here waits on it, and it only populates
+        // PackingStateRepository.cached.
+        Task {
+            if let userId = try? await supabase.auth.session.user.id {
+                _ = try? await PackingStateRepository().fetch(tripId: trip.id, userId: userId)
+            }
+        }
+
         members = await fetchedMembers
         activities = trip.activities.isEmpty ? Self.defaultActivities(for: trip.destination) : trip.activities
         brief = await fetchedBrief

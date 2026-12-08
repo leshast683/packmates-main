@@ -115,10 +115,27 @@ final class PackingListViewModel {
 
     init(trip: Trip) {
         self.trip = trip
+        // Reopening a trip's list shouldn't show a spinner for data already
+        // in hand. If this trip's state was fetched earlier this session,
+        // start from it and render immediately; load() still runs and
+        // refreshes in the background.
+        if let userId = ProfileGenderCache.userId,
+           let cached = PackingStateRepository.cached[PackingStateRepository.cacheKey(tripId: trip.id, userId: userId)] {
+            self.userId = userId
+            itemState = cached.itemState
+            dismissed = cached.dismissed
+            customItems = cached.customItems
+            isFinished = cached.finished
+            userGender = ProfileGenderCache.gender ?? ""
+            isLoading = false
+        }
     }
 
     func load() async {
-        isLoading = true
+        // Only block the screen when there is genuinely nothing to show —
+        // a refresh over seeded data happens behind the already-rendered list.
+        let showSpinner = itemState.isEmpty && dismissed.isEmpty && customItems.isEmpty
+        isLoading = showSpinner
         defer { isLoading = false }
         do {
             userId = try await supabase.auth.session.user.id
@@ -135,6 +152,8 @@ final class PackingListViewModel {
             isFinished = state.finished
             let profile = await profileRow
             userGender = profile?.gender ?? ""
+            ProfileGenderCache.userId = userId
+            ProfileGenderCache.gender = userGender
             // Trust the last known membership for this trip so a returning
             // member renders the same union the other member sees, instead
             // of a solo list that only corrects itself once the async
@@ -387,4 +406,15 @@ final class PackingListViewModel {
         // another trip member live.
         Task { await collab.broadcastPackUpdate(itemState: itemState) }
     }
+}
+
+
+/// The signed-in user's id and profile gender, remembered for the life of
+/// the process so a packing list opened a second time can seed itself
+/// synchronously rather than waiting on a profile round-trip just to know
+/// which gendered items to show.
+@MainActor
+enum ProfileGenderCache {
+    static var userId: UUID?
+    static var gender: Gender?
 }

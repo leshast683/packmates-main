@@ -63,10 +63,17 @@ enum PackingListEngine {
         return String(h, radix: 36)
     }
 
+    /// Only the two binary genders get a filtered list: male sees the unisex
+    /// items plus the male ones, female the unisex plus the female ones.
+    /// Everything else — nonbinary, an unset gender, and the shared-trip
+    /// sentinel — gets the union of both, so nothing gendered is hidden from
+    /// someone who didn't pick one of the two. Mirrors getSuggestedItemKeys
+    /// in lib/packing-items.js; see its comment for why the union is decided
+    /// here rather than left to the individual suggest rules.
     private static func suggested(_ item: PackingItem, profile: TripProfile, userGender: Gender) -> Bool {
-        userGender == sharedListGender
-            ? (item.suggest(profile, "male") || item.suggest(profile, "female"))
-            : item.suggest(profile, userGender)
+        (userGender == "male" || userGender == "female")
+            ? item.suggest(profile, userGender)
+            : (item.suggest(profile, "male") || item.suggest(profile, "female"))
     }
 
     static func suggestedItemKeys(

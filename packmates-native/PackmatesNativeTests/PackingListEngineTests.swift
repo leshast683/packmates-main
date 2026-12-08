@@ -82,6 +82,41 @@ struct PackingListEngineTests {
         #expect(femaleKeys.contains(PackingListEngine.itemKey(.businessTrip, "Pencil Skirt")))
     }
 
+    @Test("nonbinary and unset get the union of both gendered lists")
+    func nonBinaryGetsBothGenderedLists() {
+        // The rule is: male sees unisex + male, female sees unisex + female,
+        // and anyone who isn't one of those two sees everything. It can't be
+        // left to the ~300 individual suggest rules — most male items are
+        // written `g != "female"`, which nonbinary already passes, but
+        // Accessories::Chain is gated on an exclusive `g == "male"`, so
+        // nonbinary used to lose exactly that one item while getting every
+        // other male one.
+        var profile = TripProfile()
+        profile.business = true
+        profile.nightOut = true
+
+        let male = Set(PackingListEngine.suggestedItemKeys(profile: profile, userGender: "male", dismissed: []))
+        let female = Set(PackingListEngine.suggestedItemKeys(profile: profile, userGender: "female", dismissed: []))
+        let union = male.union(female)
+
+        for gender: Gender in ["nonbinary", "", PackingListEngine.sharedListGender] {
+            let keys = Set(PackingListEngine.suggestedItemKeys(profile: profile, userGender: gender, dismissed: []))
+            #expect(keys == union, "gender \(gender) should see every gendered item")
+        }
+
+        // The one item that exposed the gap.
+        let chain = PackingListEngine.itemKey(.accessories, "Chain")
+        #expect(male.contains(chain))
+        #expect(!female.contains(chain))
+        for gender: Gender in ["nonbinary", "", PackingListEngine.sharedListGender] {
+            #expect(PackingListEngine.suggestedItemKeys(profile: profile, userGender: gender, dismissed: []).contains(chain))
+        }
+
+        // And a binary gender still never picks up the other's items.
+        #expect(!male.contains(PackingListEngine.itemKey(.nightOut, "Heels")))
+        #expect(!female.contains(PackingListEngine.itemKey(.businessTrip, "Tie")))
+    }
+
     @Test("Jeans (an AND-of-negations predicate) is suggested for a cold non-beach trip")
     func andOfNegationsPredicateWorksDirectly() {
         // Jeans: suggest: p => !p.hot && !p.beach — a direct profile-based

@@ -102,6 +102,7 @@ for (const [cat, items] of Object.entries(ITEM_DB)) {
 const AI_ONLY_ICON_KEYS = [
   // Style pieces — never required, but reasonable to offer.
   'leather_jacket', 'denim_jacket', 'bomber_jacket', 'chinos', 'espadrilles',
+  'vest',
   // Optional gear. These were `suggest: true` in Electronics, so a tripod
   // and a drone rode along on every single trip anyone ever planned.
   'smart_watch', 'tripod', 'drone', 'usb_drive',

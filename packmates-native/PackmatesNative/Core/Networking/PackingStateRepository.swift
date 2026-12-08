@@ -63,7 +63,24 @@ actor PackingStateRepository {
         }
     }
 
+    /// Last state seen for a trip, so reopening a packing list can render
+    /// immediately instead of sitting on a spinner while the same row is
+    /// fetched again. @MainActor and plain static because the only reader is
+    /// PackingListViewModel's init, which has to be synchronous to decide
+    /// whether a spinner is needed at all.
+    @MainActor
+    static var cached: [String: PackingState] = [:]
+
+    @MainActor
+    static func cacheKey(tripId: String, userId: UUID) -> String { "\(tripId)|\(userId.uuidString)" }
+
     func fetch(tripId: String, userId: UUID) async throws -> PackingState {
+        let state = try await fetchUncached(tripId: tripId, userId: userId)
+        await MainActor.run { Self.cached[Self.cacheKey(tripId: tripId, userId: userId)] = state }
+        return state
+    }
+
+    private func fetchUncached(tripId: String, userId: UUID) async throws -> PackingState {
         let rows: [SelectRow] = try await supabase
             .from("packing_state")
             .select("item_state,dismissed,custom_items,finished")
