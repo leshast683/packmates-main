@@ -223,6 +223,70 @@
     .battle-card--us li::before { content: '✓'; color: var(--green2); font-weight: 700; font-size: 0.68rem; margin-top: 2px; flex-shrink: 0; }
 
     .pg-faq-item { background: #fff; border: 1px solid var(--line); border-radius: 14px; margin-bottom: 10px; overflow: hidden; }
+    /* ── Media mentions ── */
+    .media-sub { color: rgba(255,255,255,0.62); font-size: 0.86rem; margin-bottom: 20px; }
+    /* The section breaks the page's white rhythm: a full-bleed navy band
+       the (unchanged) white cards sit on top of. Negative margins pull it
+       past .pg-body's 720px column and its 24px gutter. */
+    .media-band {
+      position: relative;
+      /* A contained panel, not a full-bleed stripe: it reaches the page's
+         own 24px gutter and stops, so it reads as part of the column rather
+         than a band cutting across the window. */
+      margin-left: -24px; margin-right: -24px;
+      padding: 44px 24px 40px;
+      border-radius: 26px;
+      /* The artwork runs green on the left into navy on the right, with the
+         plane top-right. The heading sits on the green end, so a scrim
+         weighted to the left carries it to readable contrast while leaving
+         the plane and the deep navy untouched. */
+      background:
+        linear-gradient(100deg, rgba(8,34,51,0.78) 0%, rgba(8,34,51,0.42) 42%, rgba(8,34,51,0.12) 68%, rgba(8,34,51,0.30) 100%),
+        url('img/media-band-bg.jpg') center/cover no-repeat,
+        linear-gradient(165deg, var(--teal-3) 0%, var(--teal-1) 70%);
+      overflow: hidden;
+    }
+    .media-band-inner { position: relative; max-width: 720px; margin: 0 auto; }
+    .media-eyebrow { display: inline-flex; font-size: 0.6rem; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; color: #fff; background: linear-gradient(120deg, var(--green), var(--green2)); padding: 6px 14px; border-radius: 20px; box-shadow: 0 8px 20px rgba(95,157,48,0.35); }
+    .media-h2 { font-family: 'Blauer Nue', sans-serif; font-weight: 700; font-size: 1.6rem; color: #fff; letter-spacing: -0.01em; margin: 14px 0 6px; }
+    .media-rail { position: relative; }
+    /* Hints that the row continues past the edge. */
+    .media-rail::after {
+      content: ''; position: absolute; top: 0; right: -2px; bottom: 14px; width: 54px;
+      background: linear-gradient(90deg, transparent, rgba(8,34,51,0.72));
+      pointer-events: none; opacity: 0; transition: opacity .2s;
+    }
+    .media-rail.has-more::after { opacity: 1; }
+    .media-arrow {
+      position: absolute; top: calc(50% - 26px); right: 10px; z-index: 2;
+      width: 40px; height: 40px; border-radius: 50%; border: none; cursor: pointer;
+      background: #fff; color: var(--teal-2); display: none;
+      align-items: center; justify-content: center;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.3); transition: transform .15s;
+    }
+    .media-arrow svg { width: 18px; height: 18px; }
+    .media-arrow:hover { transform: scale(1.08); }
+    .media-rail.has-more .media-arrow { display: flex; }
+    /* Three across, the rest reachable by scrolling right — the list will
+       keep growing and a wrapping grid would push the page down with it. */
+    .media-grid { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 28px) / 3); gap: 14px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 8px; -webkit-overflow-scrolling: touch; }
+    .media-grid::-webkit-scrollbar { height: 6px; }
+    .media-grid::-webkit-scrollbar-thumb { background: #cdd8df; border-radius: 3px; }
+    .media-card { scroll-snap-align: start; }
+    .media-card { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; text-decoration: none; color: inherit; transition: transform .18s, box-shadow .18s; }
+    .media-card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(13,51,71,0.13); }
+    .media-thumb { aspect-ratio: 16 / 9; width: 100%; object-fit: cover; display: block; background: var(--paper); border-bottom: 1px solid var(--line); }
+    /* Shown when a mention has no artwork of its own: the outlet's initial
+       on the brand gradient, so a card is never a broken image. */
+    .media-thumb--fallback { display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--teal-2), var(--teal-1)); color: #fff; font-family: 'Blauer Nue', sans-serif; font-weight: 800; font-size: 2.2rem; letter-spacing: 0.02em; }
+    .media-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .media-outlet { font-size: 0.6rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--green); }
+    .media-title { font-family: 'Blauer Nue', sans-serif; font-weight: 700; font-size: 1rem; line-height: 1.3; color: var(--teal-2); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+    .media-date { margin-top: auto; font-size: 0.68rem; color: #8a99a4; }
+    @media (max-width: 640px) {
+      .media-grid { grid-auto-columns: 78%; }
+      .media-band { margin-left: -16px; margin-right: -16px; padding: 34px 16px 30px; border-radius: 20px; }
+    }
     .pg-faq-item summary { cursor: pointer; padding: 18px 22px; font-family: 'Blauer Nue', sans-serif; font-size: 0.9rem; font-weight: 700; color: var(--teal-2); display: flex; align-items: center; justify-content: space-between; gap: 16px; list-style: none; }
     .pg-faq-item summary::-webkit-details-marker { display: none; }
     .faq-chevron { flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--paper); display: flex; align-items: center; justify-content: center; transition: transform 0.25s ease; }
@@ -425,6 +489,110 @@
         <p>Um app de checklist comum te dá uma lista em branco ou um modelo genérico. Um assistente de malas como o Packmates AI gera a lista para você a partir dos detalhes reais da sua viagem e de um banco de dados com mais de 250 itens, e a mantém atualizada conforme seus planos mudam.</p>
       </details>
     </section>
+
+    <!-- ── Media ──────────────────────────────────────────────────────
+         Every entry is one object below. `image` is optional: a path under
+         img/ if there's artwork for the piece, otherwise the card falls
+         back to the outlet's initial so it can never render broken.
+         The whole section hides itself while the list is empty, so an
+         unpopulated Media block never ships as a bare heading. -->
+    <section class="pg-section media-band" id="mediaSection" hidden>
+      <div class="media-band-inner">
+        <span class="media-eyebrow">Falaram de nós</span>
+        <h2 class="media-h2">Imprensa</h2>
+        <p class="media-sub">Onde escreveram sobre o Packmates AI.</p>
+        <div class="media-rail">
+          <div class="media-grid" id="mediaGrid"></div>
+          <button class="media-arrow" id="mediaNext" type="button" aria-label="Ver mais artigos">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+    <script>
+      /* Titles are the headlines as actually published — each page was
+         fetched and its <title> read, rather than guessed from the URL
+         slug. Add `image: 'img/media-….jpg'` to any entry to give it a
+         thumbnail; without one the card shows the outlet's initial. */
+      const MEDIA_MENTIONS = [
+        { url: 'https://www.destinoabordo.com.br/aplicativos-essenciais-para-qualquer-viagem/',
+          outlet: 'Destino a Bordo',
+          title: 'Melhores Aplicativos de Viagem: Apps Indispensáveis para 2027',
+          date: 'Dec 7, 2026',
+          image: 'img/media-destino-a-bordo.jpg' },
+        { url: 'https://tripvaultguide.com/pack-for-your-dates-not-the-season/',
+          outlet: 'Trip Vault Guide',
+          title: 'Pack for Your Dates, Not the Season: A Simple Packing Guide',
+          date: 'Dec 7, 2026',
+          image: 'img/media-trip-vault-guide.jpg' },
+        { url: 'https://dev.ua/news/aleks-1794807854',
+          outlet: 'dev.ua',
+          title: 'Український розробник створив ШІ-застосунок, який збирає валізу за прогнозом погоди та планами на поїздку. Як працює Packmates AI',
+          date: 'Nov 16, 2026',
+          image: 'img/media-dev-ua.jpg' },
+        { url: 'https://stonebridgeherald.com/article/cloud-based-collaboration-platforms/',
+          outlet: 'Stonebridge Herald',
+          title: 'Cloud-Based Collaboration Platforms: 46 Experts Share Top Setup Tips',
+          date: 'Nov 13, 2026',
+          image: 'img/media-stonebridge-herald.jpg' },
+        { url: 'https://www.wayhours.com/blog/never-forget-travel-essentials-packing-system',
+          outlet: 'Wayhours',
+          title: 'Never Forget the Essentials Again',
+          date: 'Nov 13, 2026',
+          image: 'https://images.unsplash.com/photo-1643046322163-cc1eadb6bd6b?w=1600&q=80&auto=format&fit=crop' },
+        { url: 'https://travellingease.com/why-your-packing-list-should-start-with-the-forecast-not-your-wardrobe/',
+          outlet: 'Travelling Ease',
+          title: 'Why Your Packing List Should Start With the Forecast, Not Your Wardrobe',
+          date: 'Nov 10, 2026',
+          image: 'img/media-travelling-ease.jpg' },
+      ];
+
+      (function renderMedia() {
+        if (!MEDIA_MENTIONS.length) return;   // stays hidden until there's something to show
+        const grid = document.getElementById('mediaGrid');
+        const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => (
+          { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+        ));
+        grid.innerHTML = MEDIA_MENTIONS.map(m => `
+          <a class="media-card" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">
+            ${m.image
+              ? `<img class="media-thumb" src="${esc(m.image)}" alt="" loading="lazy" data-letter="${esc((m.outlet || '?').trim().charAt(0).toUpperCase())}">`
+              : `<div class="media-thumb media-thumb--fallback">${esc((m.outlet || '?').trim().charAt(0).toUpperCase())}</div>`}
+            <div class="media-body">
+              <span class="media-outlet">${esc(m.outlet)}</span>
+              <span class="media-title">${esc(m.title)}</span>
+              ${m.date ? `<span class="media-date">${esc(m.date)}</span>` : ''}
+            </div>
+          </a>`).join('');
+        /* These previews load from the publishers' own CDNs. If one stops
+           resolving, swap that card to the lettered tile rather than leave
+           a broken thumbnail on the page. */
+        grid.querySelectorAll('img.media-thumb').forEach(img => {
+          img.addEventListener('error', () => {
+            const tile = document.createElement('div');
+            tile.className = 'media-thumb media-thumb--fallback';
+            tile.textContent = img.dataset.letter || '?';
+            img.replaceWith(tile);
+          }, { once: true });
+        });
+        document.getElementById('mediaSection').hidden = false;
+
+        /* The arrow and the right-hand fade only appear when the rail
+           actually overflows — with three or fewer mentions there is
+           nothing to scroll to, and a dead control is worse than none. */
+        const rail = document.querySelector('.media-rail');
+        const syncRail = () => {
+          const more = grid.scrollWidth - grid.clientWidth - grid.scrollLeft > 8;
+          rail.classList.toggle('has-more', more);
+        };
+        document.getElementById('mediaNext').addEventListener('click', () => {
+          grid.scrollBy({ left: grid.clientWidth * 0.8, behavior: 'smooth' });
+        });
+        grid.addEventListener('scroll', syncRail, { passive: true });
+        window.addEventListener('resize', syncRail);
+        syncRail();
+      })();
+    </script>
 
     <div class="pg-cta">
       <h3>Tenha seu próprio assistente de malas</h3>
