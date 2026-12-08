@@ -518,7 +518,7 @@ function getItemIcon(name, cat, gender) {
   if (n.includes('boat shoes'))                          return PACKING_ICONS.aqua_shoes;
   if (n.includes('hairbrush'))                           return PACKING_ICONS.hair_brush;
   if (n.includes('memory card'))                         return PACKING_ICONS.usb_drive;
-  if (n.includes('travel journal'))                      return PACKING_ICONS.notebook;
+  if (n.includes('travel journal'))                      return PACKING_ICONS.travel_guidebook;
   if (n.includes('swimwear'))                            return PACKING_ICONS.swimming_trunks;
   if (n.includes('laundry'))                             return PACKING_ICONS.laundry_bag;
   if (n.includes('travel game') || n.includes('card game') || n.includes('board game')) return PACKING_ICONS.travel_games;

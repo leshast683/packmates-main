@@ -46,9 +46,7 @@ enum PackingIcons {
         "memory cards": "usb_drive",
         "cotton swabs": "qtips",
         "electrolyte tablets": "electrolyte_packets",
-        // No separate journal artwork ships; the notebook icon is the
-        // same object.
-        "travel journal and pen": "notebook",
+        "travel journal and pen": "travel_guidebook",
         // Same garment as the catalogue's Thermal Underwear, which
         // already draws this artwork — the name just never matched.
         "thermal base layer": "thermal_base_layer",
@@ -60,6 +58,9 @@ enum PackingIcons {
         "travel games": "travel_games",
         "ziplock bags": "ziplock_bags",
         "headlamp": "headlamp",
+        // "Blister Bandages" is the catalogue name; the substring pass
+        // can't bridge to the British term on its own.
+        "blister plasters": "blister_bandages",
     ]
 
     /// For free-text custom items: an alias lookup, then a case-insensitive
