@@ -1479,10 +1479,15 @@
       document.getElementById('airlineSelected').classList.remove('visible');
     });
 
+    /* Persisted on the trip, not just a toggle for the airline field: the
+       packing hints shelf offers travel games on a train journey, and
+       nothing downstream could know the mode otherwise. */
+    let selectedTravelMode = null;
     document.querySelectorAll('#travelModeGroup .nt-mode-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('#travelModeGroup .nt-mode-btn').forEach(b => b.classList.remove('selected'));
         btn.classList.add('selected');
+        selectedTravelMode = btn.dataset.mode || null;
 
         const airlineSection = document.getElementById('airlineSection');
         if (btn.dataset.mode === 'flying') {
@@ -1769,6 +1774,7 @@
         fromDate, toDate, travelers,
         activityCategories, activities: [], notes,
         airline: selectedAirline || null,
+        travelMode: selectedTravelMode,
         // From the geocoding dropdown selection above — null if the user
         // typed a destination without picking a suggestion. Used by
         // buildTripProfile() (lib/packing-items.js) to suggest Passport
@@ -1814,6 +1820,7 @@
               travelers: tripData.travelers || 1,
               activityCategories: tripData.activityCategories || [],
               weatherTags: weatherTags || [],
+              travelMode: selectedTravelMode || '',
             }),
           });
         } catch (e) {}

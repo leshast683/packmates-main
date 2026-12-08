@@ -179,6 +179,7 @@ final class NewTripViewModel {
                 activities: [],
                 notes: notes.isEmpty ? nil : notes,
                 airline: (selectedAirline?.name ?? (airlineQuery.trimmingCharacters(in: .whitespaces).isEmpty ? nil : airlineQuery)).map(AirlineName.init),
+                travelMode: travelMode?.rawValue,
                 inviteCode: inviteCode,
                 weatherTags: weatherTags,
                 createdAt: ISO8601DateFormatter().string(from: Date()),

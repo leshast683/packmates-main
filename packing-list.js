@@ -1088,6 +1088,7 @@ async function refineWithAi({ silent = true } = {}) {
                 travelers: tripData.travelers || 1,
                 activityCategories: tripData.activityCategories || [],
                 weatherTags: tripData.weatherTags || [],
+                travelMode: tripData.travelMode || '',
             }),
             signal: ctrl.signal,
         });

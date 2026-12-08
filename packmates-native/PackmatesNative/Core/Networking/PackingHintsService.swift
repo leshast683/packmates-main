@@ -58,7 +58,7 @@ actor PackingHintsService {
     /// whenever the payload gains or changes a field, or whenever the
     /// prompt changes what the payload should contain — see that constant's
     /// comment for why a reworded prompt alone never reaches existing trips.
-    static let payloadVersion = 7
+    static let payloadVersion = 8
 
     struct Result: Sendable, Equatable {
         let hints: Hints
@@ -129,6 +129,7 @@ actor PackingHintsService {
             let travelers: Int
             let activityCategories: [String]
             let weatherTags: [String]
+            let travelMode: String
         }
         request.httpBody = try? JSONEncoder().encode(Body(
             tripId: trip.id,
@@ -138,7 +139,8 @@ actor PackingHintsService {
             toDate: trip.toDate ?? "",
             travelers: trip.travelers,
             activityCategories: trip.activityCategories,
-            weatherTags: trip.weatherTags
+            weatherTags: trip.weatherTags,
+            travelMode: trip.travelMode ?? ""
         ))
 
         let data: Data

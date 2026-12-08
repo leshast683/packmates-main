@@ -57,6 +57,8 @@ enum PackingIcons {
         "boarding passes": "boarding_pass",
         "printed boarding pass": "boarding_pass",
         "laundry bag": "laundry_bag",
+        "travel games": "travel_games",
+        "ziplock bags": "ziplock_bags",
     ]
 
     /// For free-text custom items: an alias lookup, then a case-insensitive

@@ -1441,6 +1441,7 @@ enum PackingIconNames {
         "tote_bag": "icon_item_beach_bag",
         "tracksuit": "icon_item_tracksuit",
         "travel_adapter": "icon_travel-adapter",
+        "travel_games": "icon_item_travel_games",
         "travel_guidebook": "icon_travel_guidebook",
         "travel_pillow": "icon_item_travel_pillow",
         "travel_potty_seat": "icon_item_travel_potty_seat",
@@ -1465,5 +1466,6 @@ enum PackingIconNames {
         "workout_clothes": "icon_item_workout_clothes",
         "wristband": "icon_item_wristband",
         "yoga_mat": "icon_item_yoga_mat",
+        "ziplock_bags": "icon_item_ziplock_bags",
     ]
 }

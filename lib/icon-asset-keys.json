@@ -220,6 +220,7 @@
   "tote_bag",
   "tracksuit",
   "travel_adapter",
+  "travel_games",
   "travel_guidebook",
   "travel_pillow",
   "travel_potty_seat",
@@ -243,5 +244,6 @@
   "wool_socks",
   "workout_clothes",
   "wristband",
-  "yoga_mat"
+  "yoga_mat",
+  "ziplock_bags"
 ]

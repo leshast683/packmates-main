@@ -34,14 +34,14 @@ struct PackingHintsTests {
         let t = trip(destination: "Lisbon", country: "Portugal",
                      from: "2027-03-01", to: "2027-03-05", travelers: 2,
                      activities: ["City Sightseeing"], weather: ["rain"])
-        #expect(PackingListEngine.hintsInputsHash(trip: t) == "1ivjd1d")
+        #expect(PackingListEngine.hintsInputsHash(trip: t) == "z4xkt9")
     }
 
     @Test("matches the JS hash when every optional field is empty")
     func emptyTrip() {
         let t = trip(destination: "", country: nil, from: nil, to: nil,
                      travelers: 1, activities: [], weather: [])
-        #expect(PackingListEngine.hintsInputsHash(trip: t) == "174ewic")
+        #expect(PackingListEngine.hintsInputsHash(trip: t) == "2fepd4")
     }
 
     @Test("matches the JS hash with multiple activities and weather tags")
@@ -49,7 +49,7 @@ struct PackingHintsTests {
         let t = trip(destination: "Tokyo", country: "Japan",
                      from: "2027-08-01", to: "2027-08-10", travelers: 3,
                      activities: ["Hiking", "Beach"], weather: ["warm", "rain"])
-        #expect(PackingListEngine.hintsInputsHash(trip: t) == "3b7jj2")
+        #expect(PackingListEngine.hintsInputsHash(trip: t) == "128sug2")
     }
 
     @Test("lower-cases and trims the destination the same way JS does")
@@ -60,7 +60,7 @@ struct PackingHintsTests {
         let t = trip(destination: "  SÃO PAULO ", country: "Brazil",
                      from: "2027-01-02", to: "2027-01-03", travelers: 1,
                      activities: [], weather: [])
-        #expect(PackingListEngine.hintsInputsHash(trip: t) == "1rr1rk3")
+        #expect(PackingListEngine.hintsInputsHash(trip: t) == "17wco67")
     }
 
     @Test("matches JS for a destination containing a non-BMP character")
@@ -72,7 +72,7 @@ struct PackingHintsTests {
         let t = trip(destination: "Reykjavík 🇮🇸", country: "Iceland",
                      from: "2027-02-01", to: "2027-02-04", travelers: 4,
                      activities: ["Snow Sports"], weather: ["snow"])
-        #expect(PackingListEngine.hintsInputsHash(trip: t) == "1n30zzh")
+        #expect(PackingListEngine.hintsInputsHash(trip: t) == "vxvi5t")
     }
 
     @Test("activity and weather order doesn't change the hash")

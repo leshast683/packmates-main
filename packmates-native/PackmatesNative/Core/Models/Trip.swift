@@ -26,6 +26,10 @@ struct Trip: Codable, Identifiable, Sendable, Equatable {
     var activities: [TripActivity]
     var notes: String?
     var airline: AirlineName?
+    /// "flying" | "car" | "train". Stored, not just a toggle for the
+    /// airline field: the hints shelf offers travel games on a train
+    /// journey, and nothing downstream could know the mode otherwise.
+    var travelMode: String?
     var inviteCode: String?
     var weatherTags: [String]
     var createdAt: String?

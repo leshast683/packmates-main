@@ -56,6 +56,7 @@ enum PackingListEngine {
             String(trip.travelers),
             trip.activityCategories.sorted().joined(separator: ","),
             trip.weatherTags.sorted().joined(separator: ","),
+            (trip.travelMode ?? "").lowercased().trimmingCharacters(in: .whitespaces),
         ].joined(separator: "|")
 
         var h: UInt32 = 5381
@@ -118,7 +119,7 @@ enum PackingListEngine {
     /// one extreme to be true to prove it's reachable). Port of
     /// packing-list.js's _ALL_P / _ALL_P_FALSE.
     private static let allTrueProfile = TripProfile(
-        hot: true, cold: true, freezing: true, snowy: true, rainy: true, windy: true,
+        hot: true, cold: true, freezing: true, bitterCold: true, snowy: true, rainy: true, windy: true,
         beach: true, ski: true, hiking: true, camping: true, swimming: true,
         gym: true, business: true, nightOut: true, baby: true, themePark: true,
         festival: true, roadTrip: true, citySightseeing: true, dining: true,
