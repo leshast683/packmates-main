@@ -15,6 +15,9 @@ struct TripProfile: Sendable {
     /// at 41-66F was told to pack mittens, ear muffs and thermal underwear.
     /// Freezing implies cold; cold does not imply freezing.
     var freezing = false
+    /// Colder again than `freezing`: below -5C. Kept separate so a -1C
+    /// city break doesn't inherit gear meant for a genuinely bitter one.
+    var bitterCold = false
     var snowy = false
     var rainy = false
     var windy = false

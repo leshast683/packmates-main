@@ -20,7 +20,7 @@ struct ItemDatabaseReachabilityTests {
     ]
 
     static let allTrueProfile = TripProfile(
-        hot: true, cold: true, freezing: true, snowy: true, rainy: true, windy: true,
+        hot: true, cold: true, freezing: true, bitterCold: true, snowy: true, rainy: true, windy: true,
         beach: true, ski: true, hiking: true, camping: true, swimming: true,
         gym: true, business: true, nightOut: true, baby: true,
         themePark: true, festival: true, roadTrip: true, citySightseeing: true,
@@ -39,6 +39,9 @@ struct ItemDatabaseReachabilityTests {
         var out: [TripProfile] = []
         let setters: [(inout TripProfile) -> Void] = [
             { $0.hot = true }, { $0.cold = true }, { $0.freezing = true; $0.cold = true },
+            // bitterCold implies the two tiers above it, exactly as
+            // TripProfileBuilder derives them.
+            { $0.bitterCold = true; $0.freezing = true; $0.cold = true },
             { $0.snowy = true; $0.freezing = true; $0.cold = true },
             { $0.rainy = true }, { $0.windy = true },
             { $0.beach = true; $0.hot = true; $0.swimming = true },

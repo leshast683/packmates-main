@@ -23,6 +23,8 @@ struct PackingIconAliasTests {
             "Cotton Swabs": "qtips",
             "Electrolyte Tablets": "electrolyte_packets",
             "Travel Journal and Pen": "notebook",
+            "Thermal Base Layer": "thermal_base_layer",
+            "Swimwear": "swimming_trunks",
         ]
         for (itemName, iconKey) in expected {
             let wanted = PackingIconNames.byIconKey[iconKey]

@@ -1558,6 +1558,8 @@
       // Below freezing is a different trip from merely chilly: mittens, ear
       // muffs and thermal underwear belong here, not on every 5C city break.
       if ((w.tempMin !== null && w.tempMin < 0) || w.totalSnowCm > 0) tags.push('freeze');
+      // One tier colder again. -2C wants a coat; -8C wants wool on your feet.
+      if (w.tempMin !== null && w.tempMin < -5) tags.push('hardfreeze');
       if (w.totalRainMm > 0.5 || (w.avgPrecipProb !== null && w.avgPrecipProb > 50)) tags.push('rain');
       if (w.totalSnowCm > 0.25) tags.push('snow');
       if (w.windMax !== null && w.windMax >= 38) tags.push('wind');

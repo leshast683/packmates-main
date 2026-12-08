@@ -49,6 +49,10 @@ enum PackingIcons {
         // No separate journal artwork ships; the notebook icon is the
         // same object.
         "travel journal and pen": "notebook",
+        // Same garment as the catalogue's Thermal Underwear, which
+        // already draws this artwork — the name just never matched.
+        "thermal base layer": "thermal_base_layer",
+        "swimwear": "swimming_trunks",
     ]
 
     /// For free-text custom items: an alias lookup, then a case-insensitive

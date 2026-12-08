@@ -83,7 +83,7 @@ function _couldEverSuggestForList(item) {
    extreme to prove it's reachable at all. (Robe's `suggest: p => false`
    is correctly still unreachable either way - it's deliberately
    disabled, not a bug.) */
-const _ALL_P = { hot:true, cold:true, freezing:true, beach:true, gym:true, business:true, hiking:true, camping:true, rainy:true, swimming:true, ski:true, snowy:true, windy:true, citySightseeing:true, dining:true, nightOut:true, baby:true, themePark:true, festival:true, roadTrip:true, cruise:true, isInternational:true, springAllergy:true, sarongDest:true };
+const _ALL_P = { hot:true, cold:true, freezing:true, bitterCold:true, beach:true, gym:true, business:true, hiking:true, camping:true, rainy:true, swimming:true, ski:true, snowy:true, windy:true, citySightseeing:true, dining:true, nightOut:true, baby:true, themePark:true, festival:true, roadTrip:true, cruise:true, isInternational:true, springAllergy:true, sarongDest:true };
 const _ALL_P_FALSE = Object.fromEntries(Object.keys(_ALL_P).map(k => [k, false]));
 function _couldEverSuggest(item, gender) {
     if (item.suggest(_ALL_P, gender) || item.suggest(_ALL_P_FALSE, gender)) return true;

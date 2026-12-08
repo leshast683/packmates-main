@@ -187,6 +187,12 @@ enum OpenMeteoClient {
         var tags: [String] = []
         if let tempMax = w.tempMax, tempMax > 28 { tags.append("warm") }
         if (w.tempMin.map { $0 < 10 } ?? false) || w.totalSnowCm > 0 { tags.append("cold") }
+        // "freeze" was missing here entirely while newTrip.html emitted it,
+        // so a trip created in the app only ever became `freezing` by way of
+        // snow — mittens, ear muffs, a heavy coat and warm boots silently
+        // never appeared on a -5C trip planned on the phone.
+        if (w.tempMin.map { $0 < 0 } ?? false) || w.totalSnowCm > 0 { tags.append("freeze") }
+        if w.tempMin.map({ $0 < -5 }) ?? false { tags.append("hardfreeze") }
         if w.totalRainMm > 0.5 || (w.avgPrecipProb.map { $0 > 50 } ?? false) { tags.append("rain") }
         if w.totalSnowCm > 0.25 { tags.append("snow") }
         if let windMax = w.windMax, windMax >= 38 { tags.append("wind") }

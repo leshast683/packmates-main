@@ -92,6 +92,7 @@ enum TripProfileBuilder {
         // when there's no real data to go on at all.
         var hot = false, cold = false, snowy = false, rainy = false, windy = false
         var freezing = false
+        var bitterCold = false
 
         // Real forecast, captured once at trip creation (NewTripViewModel
         // via OpenMeteoClient.fetchWeather/weatherToTags) for the trip's
@@ -104,6 +105,7 @@ enum TripProfileBuilder {
             cold = input.weatherTags.contains("cold")
             snowy = input.weatherTags.contains("snow")
             freezing = input.weatherTags.contains("freeze")
+            bitterCold = input.weatherTags.contains("hardfreeze")
             rainy = input.weatherTags.contains("rain")
             windy = input.weatherTags.contains("wind")
         }
@@ -147,6 +149,7 @@ enum TripProfileBuilder {
         // Snow on the ground means hands-and-ears cold whatever the
         // thermometer says — and it keeps every trip saved before the
         // `freeze` tag existed behaving exactly as it did.
+        if bitterCold { freezing = true }
         if snowy { freezing = true }
         // Freezing implies cold; cold does not imply freezing.
         if freezing { cold = true }
@@ -175,7 +178,7 @@ enum TripProfileBuilder {
         let springAllergy = month.map { $0 >= 3 && $0 <= 5 } ?? false
 
         return TripProfile(
-            hot: hot, cold: cold, freezing: freezing, snowy: snowy, rainy: rainy, windy: windy,
+            hot: hot, cold: cold, freezing: freezing, bitterCold: bitterCold, snowy: snowy, rainy: rainy, windy: windy,
             beach: beach, ski: ski, hiking: hiking, camping: camping, swimming: swimming,
             gym: gym, business: business, nightOut: nightOut, baby: baby,
             themePark: themePark, festival: festival, roadTrip: roadTrip,
