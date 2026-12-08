@@ -509,6 +509,17 @@ function getItemIcon(name, cat, gender) {
   // Before the catch-all `bag` rule below, which otherwise claims this.
   if (n.includes('ziploc') || n.includes('zip lock') || n.includes('zip-lock')) return PACKING_ICONS.ziplock_bags;
   if (n.includes('headlamp') || n.includes('head lamp') || n.includes('headtorch')) return PACKING_ICONS.headlamp;
+  /* Names that appear on shared/demo trips and the AI shelf but aren't
+     ITEM_DB entries, so no earlier rule claims them. Mirrors the alias
+     table in PackingIcons.swift — without these the web drew a generic
+     glyph for items the app showed real artwork for. */
+  if (n.includes('evening top'))                         return PACKING_ICONS.blouse;
+  if (n.includes('cover-up') || n.includes('cover up'))  return PACKING_ICONS.denim_jacket;
+  if (n.includes('boat shoes'))                          return PACKING_ICONS.aqua_shoes;
+  if (n.includes('hairbrush'))                           return PACKING_ICONS.hair_brush;
+  if (n.includes('memory card'))                         return PACKING_ICONS.usb_drive;
+  if (n.includes('travel journal'))                      return PACKING_ICONS.notebook;
+  if (n.includes('swimwear'))                            return PACKING_ICONS.swimming_trunks;
   if (n.includes('laundry'))                             return PACKING_ICONS.laundry_bag;
   if (n.includes('travel game') || n.includes('card game') || n.includes('board game')) return PACKING_ICONS.travel_games;
   if (n.includes('bag'))                                 return PACKING_ICONS.tote_bag;
