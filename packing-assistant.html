@@ -225,7 +225,47 @@
     .pg-faq-item { background: #fff; border: 1px solid var(--line); border-radius: 14px; margin-bottom: 10px; overflow: hidden; }
 
     /* ── Media mentions ── */
-    .media-sub { text-align: center; color: #5d6e7a; font-size: 0.86rem; margin-bottom: 18px; }
+    .media-sub { color: rgba(255,255,255,0.62); font-size: 0.86rem; margin-bottom: 20px; }
+    /* The section breaks the page's white rhythm: a full-bleed navy band
+       the (unchanged) white cards sit on top of. Negative margins pull it
+       past .pg-body's 720px column and its 24px gutter. */
+    .media-band {
+      position: relative;
+      margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw);
+      padding: 52px calc(50vw - 50%) 46px;
+      background:
+        radial-gradient(900px 300px at 18% -10%, rgba(124,198,62,0.22), transparent 62%),
+        radial-gradient(700px 320px at 92% 110%, rgba(13,51,71,0.9), transparent 60%),
+        linear-gradient(165deg, var(--teal-3) 0%, var(--teal-1) 70%);
+      overflow: hidden;
+    }
+    /* A faint repeating rule, like newsprint columns, kept almost invisible. */
+    .media-band::before {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background-image: repeating-linear-gradient(90deg, rgba(255,255,255,0.05) 0 1px, transparent 1px 86px);
+      mask-image: linear-gradient(180deg, transparent, #000 35%, #000 65%, transparent);
+    }
+    .media-band-inner { position: relative; max-width: 720px; margin: 0 auto; }
+    .media-eyebrow { display: inline-flex; font-size: 0.6rem; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; color: #fff; background: linear-gradient(120deg, var(--green), var(--green2)); padding: 6px 14px; border-radius: 20px; box-shadow: 0 8px 20px rgba(95,157,48,0.35); }
+    .media-h2 { font-family: 'Blauer Nue', sans-serif; font-weight: 700; font-size: 1.6rem; color: #fff; letter-spacing: -0.01em; margin: 14px 0 6px; }
+    .media-rail { position: relative; }
+    /* Hints that the row continues past the edge. */
+    .media-rail::after {
+      content: ''; position: absolute; top: 0; right: -2px; bottom: 14px; width: 54px;
+      background: linear-gradient(90deg, transparent, rgba(8,34,51,0.72));
+      pointer-events: none; opacity: 0; transition: opacity .2s;
+    }
+    .media-rail.has-more::after { opacity: 1; }
+    .media-arrow {
+      position: absolute; top: calc(50% - 26px); right: 10px; z-index: 2;
+      width: 40px; height: 40px; border-radius: 50%; border: none; cursor: pointer;
+      background: #fff; color: var(--teal-2); display: none;
+      align-items: center; justify-content: center;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.3); transition: transform .15s;
+    }
+    .media-arrow svg { width: 18px; height: 18px; }
+    .media-arrow:hover { transform: scale(1.08); }
+    .media-rail.has-more .media-arrow { display: flex; }
     /* Three across, the rest reachable by scrolling right — the list will
        keep growing and a wrapping grid would push the page down with it. */
     .media-grid { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 28px) / 3); gap: 14px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 8px; -webkit-overflow-scrolling: touch; }
@@ -452,10 +492,18 @@
          back to the outlet's initial so it can never render broken.
          The whole section hides itself while the list is empty, so an
          unpopulated Media block never ships as a bare heading. -->
-    <section class="pg-section" id="mediaSection" hidden>
-      <h2 class="pg-h2">Media</h2>
-      <p class="media-sub">Where Packmates AI has been written about.</p>
-      <div class="media-grid" id="mediaGrid"></div>
+    <section class="pg-section media-band" id="mediaSection" hidden>
+      <div class="media-band-inner">
+        <span class="media-eyebrow">As seen in</span>
+        <h2 class="media-h2">Media</h2>
+        <p class="media-sub">Where Packmates AI has been written about.</p>
+        <div class="media-rail">
+          <div class="media-grid" id="mediaGrid"></div>
+          <button class="media-arrow" id="mediaNext" type="button" aria-label="Show more articles">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg>
+          </button>
+        </div>
+      </div>
     </section>
     <script>
       /* Titles are the headlines as actually published — each page was
@@ -524,6 +572,21 @@
           }, { once: true });
         });
         document.getElementById('mediaSection').hidden = false;
+
+        /* The arrow and the right-hand fade only appear when the rail
+           actually overflows — with three or fewer mentions there is
+           nothing to scroll to, and a dead control is worse than none. */
+        const rail = document.querySelector('.media-rail');
+        const syncRail = () => {
+          const more = grid.scrollWidth - grid.clientWidth - grid.scrollLeft > 8;
+          rail.classList.toggle('has-more', more);
+        };
+        document.getElementById('mediaNext').addEventListener('click', () => {
+          grid.scrollBy({ left: grid.clientWidth * 0.8, behavior: 'smooth' });
+        });
+        grid.addEventListener('scroll', syncRail, { passive: true });
+        window.addEventListener('resize', syncRail);
+        syncRail();
       })();
     </script>
 
