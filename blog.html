@@ -65,7 +65,18 @@
     }
     body { font-family: 'Montserrat', sans-serif; background: var(--paper); color: var(--ink); }
 
-    .pg-header { background: linear-gradient(160deg, var(--teal-2) 0%, var(--teal-1) 100%); color: #fff; padding: 28px 24px 56px; }
+    /* Two scrims over the photo: a left-weighted horizontal one to hold
+       contrast under the headline, and a vertical one so the bottom edge
+       stays dark enough for .pg-body's -32px overlap. Not
+       position:relative — that stacking context would paint the header
+       over the card pulling up into it. */
+    .pg-header {
+      background:
+        linear-gradient(90deg, rgba(8,34,51,0.90) 0%, rgba(8,34,51,0.66) 46%, rgba(8,34,51,0.20) 80%),
+        linear-gradient(180deg, rgba(8,34,51,0.28) 0%, rgba(8,34,51,0.14) 42%, rgba(8,34,51,0.54) 100%),
+        url('img/hero-blog.jpg') center 46%/cover no-repeat;
+      color: #fff; padding: 28px 24px 76px; overflow: hidden;
+    }
     .pg-header-inner { max-width: 760px; margin: 0 auto; }
     .pg-logo-row { display: flex; align-items: center; gap: 10px; margin-bottom: 40px; }
     .pg-logo-row img { width: 30px; height: 30px; border-radius: 8px; }
