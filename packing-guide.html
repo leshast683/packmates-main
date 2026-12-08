@@ -72,10 +72,21 @@
     }
 
     /* ── Header ── */
+    /* The photo sits behind two scrims: a left-weighted horizontal one so
+       the headline keeps its contrast over the bright window side of the
+       frame, and a vertical one so the bottom edge still reads as a dark
+       band for .pg-body's -32px overlap to sit on. */
+    /* Deliberately NOT position:relative — the TOC card below pulls up
+       -32px into this band, and a stacking context here would paint the
+       header over it. */
     .pg-header {
-      background: linear-gradient(160deg, var(--teal-2) 0%, var(--teal-1) 100%);
+      background:
+        linear-gradient(90deg, rgba(8,34,51,0.88) 0%, rgba(8,34,51,0.62) 46%, rgba(8,34,51,0.18) 80%),
+        linear-gradient(180deg, rgba(8,34,51,0.26) 0%, rgba(8,34,51,0.12) 42%, rgba(8,34,51,0.52) 100%),
+        url('img/hero-packing-guide.jpg') center 42%/cover no-repeat;
       color: #fff;
-      padding: 28px 24px 56px;
+      padding: 28px 24px 76px;
+      overflow: hidden;
     }
     .pg-header-inner { max-width: 760px; margin: 0 auto; }
     .pg-logo-row { display: flex; align-items: center; gap: 10px; margin-bottom: 40px; }
@@ -113,14 +124,25 @@
     }
     .pg-section-intro { font-size: 0.9rem; line-height: 1.7; color: #47576308; color: #475763; margin-bottom: 18px; max-width: 620px; }
     .pg-checklist {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 20px;
-      background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 20px 24px;
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 16px;
+      background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px;
     }
-    .pg-item { display: flex; align-items: center; gap: 9px; font-size: 0.86rem; color: var(--ink); padding: 3px 0; }
-    .pg-item::before {
-      content: ''; width: 15px; height: 15px; flex-shrink: 0; border-radius: 5px;
-      border: 1.5px solid #c7d2d9; background: #fafbfc;
+    .pg-item { display: flex; align-items: center; gap: 11px; font-size: 0.86rem; color: var(--ink); padding: 5px 0; }
+    /* The same artwork the app renders next to each item — resolved from
+       packing-icons.js at build time by scripts/build-guide-icons.js and
+       inlined, so this page stays a single static file. The icons are
+       pinned to that resolver by test/packing-guide-icons.test.js. */
+    .pg-item-icon {
+      width: 38px; height: 38px; flex-shrink: 0; border-radius: 11px;
+      background: #f3f7f4; border: 1px solid #e6edea;
+      display: flex; align-items: center; justify-content: center;
     }
+    .pg-item-icon svg { width: 26px; height: 26px; display: block; }
+    /* Mirrors packing-list.css's per-item size tweaks at this page's
+       scale — scoped the same way so the shared SVG strings aren't
+       resized anywhere else. */
+    .pg-item-icon svg.pm-icon-sm { width: 23px; height: 23px; }
+    .pg-item-icon svg.pm-icon-xs { width: 20px; height: 20px; }
 
     /* ── CTA ── */
     .pg-cta {
@@ -177,96 +199,96 @@
     <section class="pg-section" id="beach">
       <h2 class="pg-h2">🏖️ Beach &amp; Tropical Trips</h2>
       <p class="pg-section-intro">Beyond the swimsuit — the things people actually forget are sun protection and something to protect your phone once you're in the water.</p>
-      <div class="pg-checklist">
-        <span class="pg-item">Swimsuit</span>
-        <span class="pg-item">Beach towel</span>
-        <span class="pg-item">Sunglasses</span>
-        <span class="pg-item">Sun hat</span>
-        <span class="pg-item">Sunscreen</span>
-        <span class="pg-item">Aloe vera gel</span>
-        <span class="pg-item">Flip flops</span>
-        <span class="pg-item">Beach bag</span>
-        <span class="pg-item">Waterproof phone case</span>
-        <span class="pg-item">Snorkel set</span>
+      <div class="pg-checklist" data-cat="Beach">
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_swimsuit.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Swimsuit</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_beach_towel.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Beach towel</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_sunglasses.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Sunglasses</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/panama_hat.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Sun hat</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_sunscreen.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Sunscreen</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_aloe_vera.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Aloe vera gel</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_flip_flops.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Flip flops</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_beach_bag.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Beach bag</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_waterproof_phone_case.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Waterproof phone case</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_snorkel_set.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Snorkel set</span></span>
       </div>
     </section>
 
     <section class="pg-section" id="business">
       <h2 class="pg-h2">💼 Business Trips</h2>
       <p class="pg-section-intro">Pack for the meeting, not the vacation — and always bring one backup outfit in case of spills or a longer trip than planned.</p>
-      <div class="pg-checklist">
-        <span class="pg-item">Dress shirts</span>
-        <span class="pg-item">Dress pants</span>
-        <span class="pg-item">Blazer</span>
-        <span class="pg-item">Dress shoes</span>
-        <span class="pg-item">Tie</span>
-        <span class="pg-item">Business cards</span>
-        <span class="pg-item">Notebook</span>
-        <span class="pg-item">Laptop &amp; charger</span>
+      <div class="pg-checklist" data-cat="Business Trip">
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_dress_shirt.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Dress shirts</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_dress_pants.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Dress pants</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_blazer.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Blazer</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_dress_shoes.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Dress shoes</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_tie.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Tie</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_business_cards.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Business cards</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" class="pm-icon-sm"><image href="img/item_notebook.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Notebook</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_laptop.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Laptop &amp; charger</span></span>
       </div>
     </section>
 
     <section class="pg-section" id="hiking">
       <h2 class="pg-h2">🥾 Hiking &amp; Outdoor Trips</h2>
       <p class="pg-section-intro">Layers matter more than any single item — weather changes fast on trail, and a first aid kit is non-negotiable once you're more than an hour from a car.</p>
-      <div class="pg-checklist">
-        <span class="pg-item">Hiking boots</span>
-        <span class="pg-item">Hiking socks</span>
-        <span class="pg-item">Backpack</span>
-        <span class="pg-item">Rain jacket</span>
-        <span class="pg-item">Water bottle</span>
-        <span class="pg-item">Hydration pack</span>
-        <span class="pg-item">Insect repellent</span>
-        <span class="pg-item">First aid kit</span>
-        <span class="pg-item">Snacks</span>
-        <span class="pg-item">Sunscreen</span>
+      <div class="pg-checklist" data-cat="Hiking">
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="https://lftz25oez4aqbxpq.public.blob.vercel-storage.com/image-IggFBTZj6FLZJOSOZIjFlIU8ntmuyv.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Hiking boots</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_hiking_socks.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Hiking socks</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_backpack.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Backpack</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_rain_jacket.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Rain jacket</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_reusable_water_bottle.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Water bottle</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_hydration_pack.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Hydration pack</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_insect_repellent.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Insect repellent</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_first_aid_kit.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">First aid kit</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_snacks.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Snacks</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_sunscreen.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Sunscreen</span></span>
       </div>
     </section>
 
     <section class="pg-section" id="ski">
       <h2 class="pg-h2">🎿 Ski &amp; Cold-Weather Trips</h2>
       <p class="pg-section-intro">The layer system: a thermal base layer, an insulating mid layer, then a waterproof shell. Most people under-pack socks and gloves specifically.</p>
-      <div class="pg-checklist">
-        <span class="pg-item">Thermal base layer</span>
-        <span class="pg-item">Ski jacket</span>
-        <span class="pg-item">Ski pants</span>
-        <span class="pg-item">Gloves</span>
-        <span class="pg-item">Ski goggles</span>
-        <span class="pg-item">Beanie</span>
-        <span class="pg-item">Wool socks</span>
-        <span class="pg-item">Ski boots</span>
-        <span class="pg-item">Hand warmers</span>
-        <span class="pg-item">Heavy coat</span>
+      <div class="pg-checklist" data-cat="Snow Sports">
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_thermal_base_layer.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Thermal base layer</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_ski_jacket.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Ski jacket</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_ski_pants.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Ski pants</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_gloves.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Gloves</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_ski_goggles.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Ski goggles</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" class="pm-icon-xs"><image href="img/item_beanie.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Beanie</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_wool_socks.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Wool socks</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_ski_boots.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Ski boots</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_hand_warmers.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Hand warmers</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_heavy_coat.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Heavy coat</span></span>
       </div>
     </section>
 
     <section class="pg-section" id="city">
       <h2 class="pg-h2">🏙️ City Sightseeing Trips</h2>
       <p class="pg-section-intro">Comfortable shoes matter more than anything else on this list — you'll walk far more than you expect. Everything else is about staying charged and dry.</p>
-      <div class="pg-checklist">
-        <span class="pg-item">Comfortable sneakers</span>
-        <span class="pg-item">Crossbody bag or backpack</span>
-        <span class="pg-item">Portable phone charger</span>
-        <span class="pg-item">Travel guidebook or offline maps</span>
-        <span class="pg-item">Compact umbrella</span>
-        <span class="pg-item">Reusable water bottle</span>
-        <span class="pg-item">Camera</span>
-        <span class="pg-item">Sunglasses</span>
+      <div class="pg-checklist" data-cat="City Sightseeing">
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_sneaker.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Comfortable sneakers</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_backpack.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Crossbody bag or backpack</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_phone.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Portable phone charger</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/travel_guidebook.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Travel guidebook or offline maps</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_umbrella.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Compact umbrella</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_reusable_water_bottle.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Reusable water bottle</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/camera.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Camera</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_sunglasses.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Sunglasses</span></span>
       </div>
     </section>
 
     <section class="pg-section" id="essentials">
       <h2 class="pg-h2">🎒 Universal Essentials</h2>
       <p class="pg-section-intro">Regardless of destination or trip type, these are the items worth double-checking before you leave the house.</p>
-      <div class="pg-checklist">
-        <span class="pg-item">Passport / ID</span>
-        <span class="pg-item">Cash &amp; cards</span>
-        <span class="pg-item">Phone &amp; charger</span>
-        <span class="pg-item">Power bank</span>
-        <span class="pg-item">Travel adapter</span>
-        <span class="pg-item">Toothbrush &amp; toothpaste</span>
-        <span class="pg-item">Medications</span>
-        <span class="pg-item">Underwear &amp; socks</span>
+      <div class="pg-checklist" data-cat="Essentials">
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_passport.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Passport / ID</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_cash.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Cash &amp; cards</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_phone.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Phone &amp; charger</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_power_bank.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Power bank</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/travel-adapter.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Travel adapter</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_toothbrush.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Toothbrush &amp; toothpaste</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/prescription_medication.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Prescription medications</span></span>
+        <span class="pg-item"><span class="pg-item-icon"><svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_underwear.png" x="0" y="0" width="20" height="20"/></svg></span><span class="pg-item-name">Underwear &amp; socks</span></span>
       </div>
     </section>
 
