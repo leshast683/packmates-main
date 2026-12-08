@@ -34,7 +34,14 @@ const AI_CATEGORY = AI_HINT_CATEGORY;
    model has started padding with things that are merely plausible, which
    is exactly the "too many items" complaint this feature exists to avoid. */
 const MAX_ADDED     = 3;
-const MAX_MAYBE     = 4;   // "Just in case" — optional, so a short shelf
+/* The shelf has a floor now, not just a ceiling: tripod and drone are
+   always offered, a style piece or two on top, and on a sub-zero trip a
+   fleece, thermal socks and hand warmers as well. That worst case is seven,
+   so a cap of four silently truncated the very items the prompt promises to
+   always include. Eight leaves one slot spare without inviting padding —
+   the prompt, not this number, is what keeps the shelf short on an ordinary
+   trip. */
+const MAX_MAYBE     = 8;
 const MAX_WHY_LEN   = 80;
 const MAX_NAME_LEN  = 40;
 const MAX_QTY       = 99;

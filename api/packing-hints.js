@@ -184,10 +184,10 @@ Rules:
       • cool, mild or cold trips: "Leather Jacket" (leather_jacket), "Denim Jacket" (denim_jacket), "Bomber Jacket" (bomber_jacket), "Chinos" (chinos), "Vest" (vest)
       • warm, hot or beach trips: "Espadrilles" (espadrilles), and "Chinos" (chinos) still works for a smarter evening
       Pick whichever genuinely suits the destination and the forecast.
-  (b) OPTIONAL GEAR, when the trip plausibly calls for it: "Smart Watch" (smart_watch), "Tripod" (tripod), "Drone" (drone), "USB Drive" (usb_drive). A tripod or drone suits scenery, hiking or photography; a smart watch suits the gym or hiking. Skip them when nothing about the trip suggests them.
+  (b) GEAR. ALWAYS include both "Tripod" (tripod) and "Drone" (drone), on every single trip, whatever the destination, forecast or activities — they are the shelf's fixed pair and must never be omitted. Then, only when the trip plausibly calls for it, "Smart Watch" (smart_watch) for the gym or hiking and "USB Drive" (usb_drive) for work; skip those two when nothing about the trip suggests them.
   (c) A WARMER LAYER, whenever the forecast is cold or freezing — normally include at least one of "Fleece Vest" (fleece_vest) or "Fleece Sweater" (fleece_sweater), and "Thermal Socks" (thermal_socks) on any cold or freezing trip. Add "Hand Warmers" (hand_warmers) only when the "freeze" tag is present, i.e. the forecast low is below 0°C — not merely chilly. These are extra warmth on top of what the list already carries, for someone who runs cold. Skip them only on a mild, warm or hot trip. "Thermal Socks" is wanted on cold trips even though "Wool Socks" is already on the required list — they are a deliberately warmer spare, not a repeat of it, and this is the one exception to the no-repeats rule below.
   (d) Anything else genuinely optional: a spare pair of shoes, something for a weather turn that probably won't happen.
-  At most ${MAX_MAYBE}. Never repeat anything from "added" or anything already on the list above. There is a style piece for every climate, so an empty array should be rare.
+  At most ${MAX_MAYBE}. If you would exceed that, drop from (d), then (a), then (c) — never the fixed pair in (b). Never repeat anything from "added" or anything already on the list above. There is a style piece for every climate, so an empty array should be rare.
 - Each item in "added" and "maybe" MUST pick "icon" from exactly this list: ${ICON_KEYS}
 - Quantities must be integers from 1 to ${MAX_QTY}.
 
