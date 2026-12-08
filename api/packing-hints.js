@@ -166,7 +166,7 @@ Destination: ${destination}${country ? `, ${country}` : ''}
 Dates: ${tripData.fromDate || 'unspecified'} to ${tripData.toDate || 'unspecified'} (${days} day${days === 1 ? '' : 's'})
 Travellers: ${tripData.travelers}
 Activities: ${activities}
-Forecast tags: ${weather}
+Forecast tags: ${weather}${tripData.weatherTags.includes('freeze') ? ' — "freeze" means the forecast low for this trip is below 0°C' : ''}
 
 ALREADY ON THE LIST — never propose any of these in "added" or "maybe", and never a synonym or restatement of one (a "Thermal Base Layer" is Thermal Underwear; a "Rain Shell" is a Rain Jacket):
 ${alreadyOnList}
@@ -185,7 +185,7 @@ Rules:
       • warm, hot or beach trips: "Espadrilles" (espadrilles), and "Chinos" (chinos) still works for a smarter evening
       Pick whichever genuinely suits the destination and the forecast.
   (b) OPTIONAL GEAR, when the trip plausibly calls for it: "Smart Watch" (smart_watch), "Tripod" (tripod), "Drone" (drone), "USB Drive" (usb_drive). A tripod or drone suits scenery, hiking or photography; a smart watch suits the gym or hiking. Skip them when nothing about the trip suggests them.
-  (c) A WARMER LAYER, whenever the forecast is cold or freezing — normally include at least one of "Fleece Vest" (fleece_vest) or "Fleece Sweater" (fleece_sweater), and "Thermal Socks" (thermal_socks) on any cold or freezing trip. These are extra warmth on top of what the list already carries, for someone who runs cold. Skip them only on a mild, warm or hot trip. "Thermal Socks" is wanted on cold trips even though "Wool Socks" is already on the required list — they are a deliberately warmer spare, not a repeat of it, and this is the one exception to the no-repeats rule below.
+  (c) A WARMER LAYER, whenever the forecast is cold or freezing — normally include at least one of "Fleece Vest" (fleece_vest) or "Fleece Sweater" (fleece_sweater), and "Thermal Socks" (thermal_socks) on any cold or freezing trip. Add "Hand Warmers" (hand_warmers) only when the "freeze" tag is present, i.e. the forecast low is below 0°C — not merely chilly. These are extra warmth on top of what the list already carries, for someone who runs cold. Skip them only on a mild, warm or hot trip. "Thermal Socks" is wanted on cold trips even though "Wool Socks" is already on the required list — they are a deliberately warmer spare, not a repeat of it, and this is the one exception to the no-repeats rule below.
   (d) Anything else genuinely optional: a spare pair of shoes, something for a weather turn that probably won't happen.
   At most ${MAX_MAYBE}. Never repeat anything from "added" or anything already on the list above. There is a style piece for every climate, so an empty array should be rare.
 - Each item in "added" and "maybe" MUST pick "icon" from exactly this list: ${ICON_KEYS}
