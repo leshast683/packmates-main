@@ -113,6 +113,16 @@
       padding: 22px 26px; margin-bottom: 48px; box-shadow: 0 12px 32px rgba(13,51,71,0.08);
     }
     .pg-toc-label { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #7a8a96; margin-bottom: 12px; }
+    /* The jump list only fills the left half of the card; the photo takes
+       the empty right side. Only .pg-toc-lead — the #guides section reuses
+       .pg-toc for a plain two-column link grid. */
+    .pg-toc-lead { display: flex; align-items: stretch; gap: 26px; }
+    .pg-toc-links { flex: 1; min-width: 0; }
+    .pg-toc-img {
+      flex: 0 0 44%; align-self: center; width: 44%;
+      aspect-ratio: 3 / 2; object-fit: cover;
+      border-radius: 12px; display: block;
+    }
     .pg-toc ol { list-style: none; display: grid; gap: 8px; }
     .pg-toc a { color: var(--teal-3); text-decoration: none; font-weight: 600; font-size: 0.86rem; }
     .pg-toc a:hover { color: var(--green); }
@@ -165,6 +175,10 @@
     @media (max-width: 560px) {
       .pg-checklist { grid-template-columns: 1fr; }
       .pg-body { margin-top: -20px; }
+      /* Side by side the photo would be a 140px-wide sliver, and stacked
+         it just pushes the links a screen down — so it goes. */
+      .pg-toc-lead { display: block; }
+      .pg-toc-img { display: none; }
     }
   </style>
 </head>
@@ -183,7 +197,8 @@
   </header>
 
   <main class="pg-body">
-    <nav class="pg-toc" aria-label="Table of contents">
+    <nav class="pg-toc pg-toc-lead" aria-label="Table of contents">
+      <div class="pg-toc-links">
       <div class="pg-toc-label">Jump to</div>
       <ol>
         <li><a href="#beach">Beach &amp; Tropical Trips</a></li>
@@ -194,6 +209,8 @@
         <li><a href="#essentials">Universal Essentials</a></li>
         <li><a href="#guides">Destination &amp; Trip Guides</a></li>
       </ol>
+      </div>
+      <img class="pg-toc-img" src="img/guide-toc-coastal.jpg" alt="A packed suitcase on a table overlooking a coastal town at sunset">
     </nav>
 
     <section class="pg-section" id="beach">
