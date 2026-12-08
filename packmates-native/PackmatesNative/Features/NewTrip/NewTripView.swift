@@ -216,10 +216,14 @@ struct NewTripView: View {
                                 airlineLogo(airline, width: 40, height: 30)
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(airline.name).font(.montserrat(.medium, size: 13.5)).foregroundStyle(Brand.textPrimary)
-                                    HStack(spacing: 5) {
-                                        rulePill("\(language.tr("newTrip.carryOn")) \(airline.carry.dims)")
-                                        rulePill("\(language.tr("newTrip.checked")) \(airline.checked.weight)")
-                                        rulePill(airline.checked.fee)
+                                    // One rule per line — carry-on with its
+                                    // dimensions, then checked with its fee.
+                                    // Three pills on a single row wrapped
+                                    // mid-value, so an airline could read
+                                    // "Checked 23 kg /" above "50 lbs".
+                                    VStack(alignment: .leading, spacing: 3) {
+                                        ruleLine(language.tr("newTrip.carryOn"), airline.carry.dims)
+                                        ruleLine(language.tr("newTrip.checked"), "\(airline.checked.weight) · \(airline.checked.fee)")
                                     }
                                 }
                                 Spacer()
@@ -273,13 +277,23 @@ struct NewTripView: View {
         .clipShape(RoundedRectangle(cornerRadius: width > 44 ? 8 : 6))
     }
 
-    private func rulePill(_ text: String) -> some View {
-        Text(text)
-            .font(.montserrat(.medium, size: 9.5))
-            .foregroundStyle(Brand.textTertiary)
-            .padding(.horizontal, 6).padding(.vertical, 1.5)
-            .background(Brand.bg, in: RoundedRectangle(cornerRadius: 4))
-            .overlay(RoundedRectangle(cornerRadius: 4).stroke(Brand.border, lineWidth: 1))
+    /// One baggage rule: a semibold label ("Carry-on", "Checked") followed by
+    /// its value, as a single pill so the two can never be split across lines
+    /// from each other.
+    private func ruleLine(_ label: String, _ value: String) -> some View {
+        HStack(spacing: 4) {
+            Text(label)
+                .font(.montserrat(.semibold, size: 9.5))
+                .foregroundStyle(Brand.textSecondary)
+            Text(value)
+                .font(.montserrat(.medium, size: 9.5))
+                .foregroundStyle(Brand.textTertiary)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+        .padding(.horizontal, 6).padding(.vertical, 2)
+        .background(Brand.bg, in: RoundedRectangle(cornerRadius: 4))
+        .overlay(RoundedRectangle(cornerRadius: 4).stroke(Brand.border, lineWidth: 1))
     }
 
     // MARK: Dates
