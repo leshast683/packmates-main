@@ -231,8 +231,12 @@
        past .pg-body's 720px column and its 24px gutter. */
     .media-band {
       position: relative;
-      margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw);
-      padding: 52px calc(50vw - 50%) 46px;
+      /* A contained panel, not a full-bleed stripe: it reaches the page's
+         own 24px gutter and stops, so it reads as part of the column rather
+         than a band cutting across the window. */
+      margin-left: -24px; margin-right: -24px;
+      padding: 44px 24px 40px;
+      border-radius: 26px;
       background:
         radial-gradient(900px 300px at 18% -10%, rgba(124,198,62,0.22), transparent 62%),
         radial-gradient(700px 320px at 92% 110%, rgba(13,51,71,0.9), transparent 60%),
@@ -282,7 +286,10 @@
     .media-outlet { font-size: 0.6rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--green); }
     .media-title { font-family: 'Blauer Nue', sans-serif; font-weight: 700; font-size: 1rem; line-height: 1.3; color: var(--teal-2); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
     .media-date { margin-top: auto; font-size: 0.68rem; color: #8a99a4; }
-    @media (max-width: 640px) { .media-grid { grid-auto-columns: 78%; } }
+    @media (max-width: 640px) {
+      .media-grid { grid-auto-columns: 78%; }
+      .media-band { margin-left: -16px; margin-right: -16px; padding: 34px 16px 30px; border-radius: 20px; }
+    }
     .pg-faq-item summary { cursor: pointer; padding: 18px 22px; font-family: 'Blauer Nue', sans-serif; font-size: 0.9rem; font-weight: 700; color: var(--teal-2); display: flex; align-items: center; justify-content: space-between; gap: 16px; list-style: none; }
     .pg-faq-item summary::-webkit-details-marker { display: none; }
     .faq-chevron { flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--paper); display: flex; align-items: center; justify-content: center; transition: transform 0.25s ease; }
