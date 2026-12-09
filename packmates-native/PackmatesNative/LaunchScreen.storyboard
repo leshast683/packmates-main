@@ -12,22 +12,35 @@
         <scene sceneID="EHf-IW-A2E">
             <objects>
                 <viewController id="01J-lp-oVM" sceneMemberID="viewController">
-                    <!-- Custom (non-system) asset-catalog images do not
-                         reliably render in a launch screen's pre-app-launch
-                         snapshot context (confirmed: an SF Symbol and a
-                         solid color both render fine here; our own
-                         SplashBG/LaunchIcon assets never did, across every
-                         layout/format variant tried). Rather than risk the
-                         same silent failure with another custom asset, this
-                         just matches the splash image's own top sky-blue
-                         tone as a solid background - no white flash, and
-                         the real photo takes over a split second later via
-                         SplashView (SwiftUI, not this storyboard). -->
+                    <!-- Shows the SAME artwork SplashView draws, pinned to the
+                         superview (not the safe area) and aspect-filled, so the
+                         handover from this pre-launch snapshot to SwiftUI is a
+                         single continuous picture rather than a colour flash
+                         followed by a photo.
+
+                         The background colour underneath matches the image's
+                         top sky tone: if this image ever fails to render in the
+                         pre-launch snapshot context, the fallback is still a
+                         near-invisible transition rather than white.
+
+                         NOTE: iOS caches the launch snapshot aggressively. A
+                         change here can look like it did nothing until the app
+                         is fully uninstalled and reinstalled - delete it from
+                         the device/simulator before concluding this is broken. -->
                     <view key="view" contentMode="scaleToFill" id="Ze5-6b-2t3">
                         <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="SplashBG" translatesAutoresizingMaskIntoConstraints="NO" id="SPL-bg-001"/>
+                        </subviews>
                         <viewLayoutGuide key="safeArea" id="6Tk-OE-BBY"/>
                         <color key="backgroundColor" red="0.631" green="0.855" blue="0.984" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <constraints>
+                            <constraint firstItem="SPL-bg-001" firstAttribute="top" secondItem="Ze5-6b-2t3" secondAttribute="top" id="SPL-c-001"/>
+                            <constraint firstItem="SPL-bg-001" firstAttribute="leading" secondItem="Ze5-6b-2t3" secondAttribute="leading" id="SPL-c-002"/>
+                            <constraint firstAttribute="trailing" secondItem="SPL-bg-001" secondAttribute="trailing" id="SPL-c-003"/>
+                            <constraint firstAttribute="bottom" secondItem="SPL-bg-001" secondAttribute="bottom" id="SPL-c-004"/>
+                        </constraints>
                     </view>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="iYj-Kq-ea1" userLabel="First Responder" sceneMemberID="firstResponder"/>
@@ -35,4 +48,7 @@
             <point key="canvasLocation" x="53.043478260869563" y="375.44910179640719"/>
         </scene>
     </scenes>
+    <resources>
+        <image name="SplashBG" width="850" height="1851"/>
+    </resources>
 </document>

@@ -83,14 +83,17 @@ private struct LoggedInGate: View {
     }
 }
 
-/// Port of the Capacitor app's native splash screen
-/// (ios-app/capacitor.config.json's `SplashScreen` plugin config:
-/// backgroundColor #0d3347, a large green spinner, launchAutoHide false
-/// so it stays up until the app is actually ready) — this app has no
-/// Capacitor plugin to configure, so the same look is just a SwiftUI view
-/// shown for exactly as long as AppState.route stays `.loading` (i.e.
-/// until the initial Supabase session check resolves), rather than a
-/// bare system ProgressView on a plain background.
+/// The whole loading state, and the only one: a single still image shown
+/// for exactly as long as AppState.route stays `.loading` (i.e. until the
+/// initial Supabase session check resolves).
+///
+/// There used to be three things here — a solid-colour launch storyboard,
+/// then this photo with the word "Loading" baked into it, then a spinner
+/// drawn on top of that word. Three loading affordances for one wait. The
+/// storyboard now shows this same image, the word is painted out of the
+/// art, and the spinner is gone, so launch is one picture that simply
+/// stops being there. Matches the mobile web app, which has one splash
+/// and no separate loading step either side of it.
 private struct SplashView: View {
     var body: some View {
         GeometryReader { geo in
@@ -104,14 +107,6 @@ private struct SplashView: View {
                     Brand.navyDeep
                 }
 
-                // Sits just under the "Loading" text baked into splash_bg.jpg
-                // (both the app icon and that word are part of the image
-                // itself, not drawn separately here) - this fraction matches
-                // where that text falls in the source art.
-                ProgressView()
-                    .progressViewStyle(.circular)
-                    .tint(Brand.green)
-                    .position(x: geo.size.width / 2, y: geo.size.height * 0.465)
             }
         }
         .ignoresSafeArea()
