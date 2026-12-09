@@ -163,7 +163,7 @@ final class PackingListViewModel {
             // of a solo list that only corrects itself once the async
             // membership fetch below lands (that gap is what made two
             // people see different item counts for the same list).
-            listGender = Self.cachedIsShared(tripId: trip.id) ? PackingListEngine.sharedListGender : userGender
+            listGender = Self.cachedListGender(tripId: trip.id) ?? userGender
 
             let liveWeather = await weatherService.liveFlags(for: trip)
             rebuildList(liveWeather: liveWeather)
@@ -196,8 +196,8 @@ final class PackingListViewModel {
            bar should show either way — same as web's _renderPresence(). */
         tripMateNames = otherMembers.compactMap { $0.name }.filter { !$0.isEmpty }
         let isShared = !otherMembers.isEmpty
-        Self.cacheIsShared(isShared, tripId: trip.id)
         let resolved: Gender = isShared ? Self.sharedGender(for: members, myGender: userGender) : userGender
+        Self.cacheListGender(isShared ? resolved : nil, tripId: trip.id)
         guard listGender != resolved else { return }
         listGender = resolved
         rebuildList(liveWeather: nil)
@@ -264,18 +264,26 @@ final class PackingListViewModel {
         return only
     }
 
-    /// Last known `trip_members` answer per trip. There is no synchronous
-    /// way to know membership before the very first fetch for a given trip,
-    /// so this makes every load after that one deterministic.
+    /// Last RESOLVED list gender per trip, not merely "is this shared".
+    /// There is no synchronous way to know membership before the first
+    /// fetch for a trip, and caching the boolean meant every reopen of a
+    /// shared trip painted the full male+female union and then corrected
+    /// itself — a visible jump in the item count. A legacy `true` still
+    /// reads as the union, so an old cache degrades to the old behaviour
+    /// rather than to a wrong gender.
     private static func sharedKey(_ tripId: String) -> String { "pm_trip_shared_\(tripId)" }
 
-    private static func cachedIsShared(tripId: String) -> Bool {
-        UserDefaults.standard.bool(forKey: sharedKey(tripId))
+    private static func cachedListGender(tripId: String) -> Gender? {
+        let defaults = UserDefaults.standard
+        if let raw = defaults.string(forKey: sharedKey(tripId)) {
+            return (raw == "male" || raw == "female" || raw == PackingListEngine.sharedListGender) ? raw : nil
+        }
+        return defaults.bool(forKey: sharedKey(tripId)) ? PackingListEngine.sharedListGender : nil
     }
 
-    private static func cacheIsShared(_ value: Bool, tripId: String) {
-        if value {
-            UserDefaults.standard.set(true, forKey: sharedKey(tripId))
+    private static func cacheListGender(_ value: Gender?, tripId: String) {
+        if let value {
+            UserDefaults.standard.set(value, forKey: sharedKey(tripId))
         } else {
             UserDefaults.standard.removeObject(forKey: sharedKey(tripId))
         }

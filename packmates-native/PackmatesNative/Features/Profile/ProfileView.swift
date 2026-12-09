@@ -11,6 +11,7 @@ import PhotosUI
 /// platform phase plan.
 struct ProfileView: View {
     @Environment(AppState.self) private var appState
+    @Environment(TabRouter.self) private var tabRouter
     @State private var viewModel = ProfileViewModel()
     @State private var avatarPickerItem: PhotosPickerItem?
     @State private var showDeleteConfirmation = false
@@ -64,7 +65,15 @@ struct ProfileView: View {
         .onReceive(NotificationCenter.default.publisher(for: .packmatesDidChange)) { _ in
             profileRefresh.schedule { await viewModel.load() }
         }
-        .alert("Error", isPresented: .constant(viewModel.errorMessage != nil)) {
+        /* Every tab stays mounted for the whole session, so this alert
+           presents over whatever is actually on screen — a background
+           refresh of the profile failing put "Couldn't load your profile"
+           on top of the packing list. It only interrupts while Profile is
+           the tab being looked at. */
+        .alert("Error", isPresented: .init(
+            get: { viewModel.errorMessage != nil && tabRouter.selected == .profile },
+            set: { if !$0 { viewModel.errorMessage = nil } }
+        )) {
             Button("OK") { viewModel.errorMessage = nil }
         } message: {
             Text(viewModel.errorMessage ?? "")

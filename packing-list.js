@@ -53,13 +53,44 @@ const userGender  = (() => { try { return (Auth?.getSession?.()?.gender) || JSON
    CURRENT value every time they're called (a `let`, not re-captured),
    so the one re-render after upgrading it is all that's needed. */
 const _sharedKey = 'pm_trip_shared_' + (tripData.id || tripData.inviteCode || '');
-function _cachedIsShared() {
-    try { return localStorage.getItem(_sharedKey) === '1'; } catch { return false; }
+/* Caches the RESOLVED list gender, not merely "is shared". Caching the
+   boolean meant every reload of a shared trip painted the full male+
+   female union first and corrected itself once the member fetch came
+   back — a visible jump from 107 to 90. The legacy '1' value still reads
+   as the union so an older cache degrades to the old behaviour rather
+   than to a wrong gender. */
+function _cachedListGender() {
+    try {
+        const raw = localStorage.getItem(_sharedKey);
+        if (!raw) return null;
+        if (raw === '1') return SHARED_LIST_GENDER;
+        return (raw === 'male' || raw === 'female' || raw === SHARED_LIST_GENDER) ? raw : null;
+    } catch { return null; }
 }
-function _cacheIsShared(v) {
-    try { v ? localStorage.setItem(_sharedKey, '1') : localStorage.removeItem(_sharedKey); } catch {}
+function _cacheListGender(v) {
+    try { v ? localStorage.setItem(_sharedKey, v) : localStorage.removeItem(_sharedKey); } catch {}
 }
-let listGender = _cachedIsShared() ? SHARED_LIST_GENDER : userGender;
+let listGender = _cachedListGender() || userGender;
+/* The union only has to be as wide as the people actually on the trip.
+   get_trip_member_profiles returns each member's gender, so an all-male
+   trip gets the male list and an all-female one the female list —
+   unioning both put a Dress and a Makeup Bag on a list for two men, and
+   made this page say 107 where the native app said 90 for the same trip.
+   Mixed, or ANYONE whose gender is unknown (never set, or a project that
+   hasn't run the migration that added the column), falls back to the
+   union: an unknown member might be the one who needs the item. */
+function _sharedGenderFor(members) {
+    const genders = new Set();
+    for (const m of members) {
+        const g = (m.gender || '').toLowerCase();
+        if (g !== 'male' && g !== 'female') return SHARED_LIST_GENDER;
+        genders.add(g);
+    }
+    // The RPC can omit the caller on an un-migrated project; make sure the
+    // viewer's own gender is always represented.
+    if (userGender === 'male' || userGender === 'female') genders.add(userGender);
+    return genders.size === 1 ? [...genders][0] : SHARED_LIST_GENDER;
+}
 function _suggestForList(item, profile) {
     return listGender === SHARED_LIST_GENDER ? itemSuggestedForSharedList(item, profile) : item.suggest(profile, listGender);
 }
@@ -849,17 +880,18 @@ function _broadcastState() {
        have the list open at the same moment. Fetched once; _renderPresence
        below falls back to this list whenever presence has nobody else
        currently active. */
-    const otherMembers = (await DB.getTripMembers(tid)).filter(m => m.user_id !== myUserId);
+    const allMembers = await DB.getTripMembers(tid);
+    const otherMembers = allMembers.filter(m => m.user_id !== myUserId);
 
     /* The very first render (above, at module load) had no way to know
        yet whether this trip has other real members, so it used the
        solo-trip default (listGender = userGender). Now that's known -
-       upgrade to the male+female union and re-render if it turns out
-       this IS actually shared, so two people never see different item
-       counts for "the same list". A solo trip leaves listGender alone. */
+       widen the list and re-render if it turns out this IS actually
+       shared, so two people never see different item counts for "the
+       same list". A solo trip leaves listGender alone. */
     const isShared = otherMembers.length > 0;
-    _cacheIsShared(isShared);
-    const resolved = isShared ? SHARED_LIST_GENDER : userGender;
+    const resolved = isShared ? _sharedGenderFor(allMembers) : userGender;
+    _cacheListGender(isShared ? resolved : null);
     if (listGender !== resolved) {
         listGender = resolved;
         renderList();

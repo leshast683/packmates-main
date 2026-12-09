@@ -35,6 +35,8 @@ final class ProfileViewModel {
     var profile = Profile()
     var isLoading = true
     var errorMessage: String?
+    /// True once the profile has loaded at least once this session.
+    private var didLoadProfile = false
     var badgeTier: BadgeTier = BadgeLevels.tiers[0]
     var totalItemsPacked = 0
     var isSaving = false
@@ -123,8 +125,17 @@ final class ProfileViewModel {
         userEmail = session.user.email
         do {
             profile = try await profileRepository.fetch(userId: session.user.id)
+            didLoadProfile = true
         } catch {
-            errorMessage = "Couldn't load your profile. Please try again."
+            /* load() also runs on every packing/packmate change, so a
+               blip on one of those refreshes used to raise a modal about
+               a profile that is already on screen and perfectly fine.
+               Only the case where there is genuinely nothing to show is
+               worth telling the user about; the rest is logged. */
+            ErrorLogService.shared.report(error, page: "Profile.load", context: [:])
+            if !didLoadProfile {
+                errorMessage = "Couldn't load your profile. Please try again."
+            }
         }
         totalItemsPacked = await badgeLevelsService.totalItemsPacked(userId: session.user.id)
         badgeTier = BadgeLevels.tier(for: totalItemsPacked)
