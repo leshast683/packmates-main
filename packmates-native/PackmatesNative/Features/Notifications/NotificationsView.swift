@@ -46,7 +46,11 @@ struct NotificationsView: View {
         }
         .background(Brand.bg)
         .task { await viewModel.runChecksAndLoad() }
-        .onDisappear { viewModel.stop() }
+        /* The realtime social-event subscription used to be torn down when
+           this sheet closed, because the sheet owned it. It belongs to the
+           session now (NotificationChecks), the same way notifications.js's
+           listener lives for the life of the page — closing the bell
+           shouldn't stop the app noticing that someone joined your trip. */
     }
 
     // MARK: Header
@@ -320,7 +324,7 @@ struct NotificationsView: View {
 
     // MARK: Type -> icon/tint/time helpers
 
-    private static func iconName(for type: NotificationType) -> String {
+    fileprivate static func iconName(for type: NotificationType) -> String {
         switch type {
         case .trip: "notif_trip"
         case .packing: "notif_packing"
@@ -333,7 +337,7 @@ struct NotificationsView: View {
         }
     }
 
-    private static func tint(for type: NotificationType) -> Color {
+    fileprivate static func tint(for type: NotificationType) -> Color {
         switch type {
         case .trip, .packing: Brand.green
         case .reminder, .social, .weather, .join: Brand.navyMid
@@ -361,7 +365,7 @@ struct NotificationsView: View {
 
     private static var imageCache: [String: UIImage] = [:]
 
-    private static func bundledImage(_ name: String) -> UIImage? {
+    fileprivate static func bundledImage(_ name: String) -> UIImage? {
         if let cached = imageCache[name] { return cached }
         for ext in ["png", "jpg"] {
             if let url = Bundle.main.url(forResource: name, withExtension: ext),
@@ -376,4 +380,62 @@ struct NotificationsView: View {
 
 #Preview {
     NotificationsView()
+}
+
+// MARK: - Toast
+
+/// Port of notifications.js's `showToast()`: the moment a notification is
+/// accepted into the feed, a card slides down from the top of whatever
+/// screen you're on. Without it the app could only tell you about
+/// something by the bell quietly gaining a row you had to go looking for.
+///
+/// Rendered by MainTabView so it sits above every tab and the tab bar.
+struct NotificationToast: View {
+    let entry: NotificationEntry
+    let onTap: () -> Void
+    let onDismiss: () -> Void
+
+    @State private var language = LanguageManager.shared
+
+    var body: some View {
+        Button(action: onTap) {
+            HStack(alignment: .center, spacing: 12) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 12).fill(NotificationsView.tint(for: entry.type).opacity(0.16))
+                    if let uiImage = NotificationsView.bundledImage(NotificationsView.iconName(for: entry.type)) {
+                        Image(uiImage: uiImage).resizable().scaledToFit().frame(width: 22, height: 22)
+                    }
+                }
+                .frame(width: 40, height: 40)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(language.tr(Self.typeLabelKey(entry.type)))
+                        .font(.montserrat(.heavy, size: 10)).tracking(0.7)
+                        .foregroundStyle(NotificationsView.tint(for: entry.type))
+                    Text((try? AttributedString(markdown: entry.text)) ?? AttributedString(entry.text))
+                        .font(.montserrat(.semibold, size: 12.5))
+                        .foregroundStyle(Brand.textPrimary)
+                        .multilineTextAlignment(.leading)
+                        .lineLimit(3)
+                }
+
+                Spacer(minLength: 4)
+            }
+            .padding(.horizontal, 14).padding(.vertical, 12)
+            .background(Brand.surface, in: RoundedRectangle(cornerRadius: 16))
+            .overlay(RoundedRectangle(cornerRadius: 16).stroke(Brand.border, lineWidth: 1))
+            .shadow(color: .black.opacity(0.16), radius: 16, y: 6)
+            .contentShape(RoundedRectangle(cornerRadius: 16))
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, 14)
+        // Swipe it away, the way a real notification banner behaves.
+        .gesture(DragGesture(minimumDistance: 18).onEnded { value in
+            if value.translation.height < -10 { onDismiss() }
+        })
+    }
+
+    private static func typeLabelKey(_ type: NotificationType) -> String {
+        "notif.type.\(type.rawValue)"
+    }
 }

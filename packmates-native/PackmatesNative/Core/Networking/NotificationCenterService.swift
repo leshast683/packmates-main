@@ -24,6 +24,14 @@ actor NotificationCenterService {
         await store.push(type: .join, text: text, tripName: tripName, dedupId: dedupId)
     }
 
+    /// A one-off event the user just caused (creating a trip, joining
+    /// one) — web pushes those straight from the page rather than waiting
+    /// for the next check pass.
+    @discardableResult
+    func record(type: NotificationType, text: String, tripName: String?, dedupId: String) async -> Bool {
+        await store.push(type: type, text: text, tripName: tripName, dedupId: dedupId)
+    }
+
     func markRead(id: String) async { await store.markRead(id: id) }
     func markAllRead() async { await store.markAllRead() }
     func clearAll() async { await store.clearAll() }

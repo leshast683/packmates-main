@@ -33,6 +33,12 @@ extension Notification.Name {
     /// easily win the race against the list's first render — so without
     /// this it showed the fallback count until something else refreshed it.
     static let suggestedTotalDidChange = Notification.Name("packmates.suggestedTotalDidChange")
+
+    /// A new entry landed in the in-app feed. Carries the
+    /// `NotificationEntry` as its `object`, so the toast can render the
+    /// real thing — web shows one the moment `push()` accepts an entry,
+    /// and the app showed nothing at all until you opened the bell.
+    static let inAppNotificationDidArrive = Notification.Name("packmates.inAppNotificationDidArrive")
 }
 
 /// Collapses a burst of changes into one refresh.

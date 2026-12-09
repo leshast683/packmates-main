@@ -37,8 +37,17 @@ actor NotificationStore {
     @discardableResult
     func push(type: NotificationType, text: String, tripName: String?, dedupId: String) -> Bool {
         guard !exists(dedupId: dedupId) else { return false }
-        entries.append(NotificationEntry(type: type, text: text, tripName: tripName, dedupId: dedupId))
+        let entry = NotificationEntry(type: type, text: text, tripName: tripName, dedupId: dedupId)
+        entries.append(entry)
         persist()
+        /* Announced here rather than at each call site, because this one
+           function is what every producer already funnels through — the
+           same reason PackingStateRepository.save posts its own change.
+           Dedup has already run, so a toast only ever fires for an entry
+           that genuinely is new. */
+        Task { @MainActor in
+            NotificationCenter.default.post(name: .inAppNotificationDidArrive, object: entry)
+        }
         return true
     }
 

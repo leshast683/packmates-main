@@ -228,6 +228,16 @@ final class NewTripViewModel {
             LastTripStore.set(tripId, userId: userId)
             NotificationCenter.default.post(name: .tripsDidChange, object: nil)
 
+            /* Same one-off push newTrip.html makes right after saving. The
+               app had no equivalent, so creating a trip was the one thing
+               you'd expect to see in the feed and never did. */
+            await NotificationChecks.shared.record(
+                type: .trip,
+                text: LanguageManager.shared.tr("newTrip.tripCreatedNotification", ["destination": trimmedDestination]),
+                tripName: trip.name ?? trimmedDestination,
+                dedupId: "trip_created_\(tripId)"
+            )
+
             return true
         } catch {
             /* The user-facing string is deliberately generic, but swallowing

@@ -166,6 +166,14 @@ private struct SplashView: View {
 /// bell icon in the Home header (see HomeView), opened here as a sheet.
 private struct MainTabView: View {
     @Environment(TabRouter.self) private var tabRouter
+    @Environment(AppState.self) private var appState
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var didRunLaunchChecks = false
+    @State private var push = PushNotificationService.shared
+    /// The notification currently being toasted, and the work item that
+    /// takes it away again.
+    @State private var toastEntry: NotificationEntry?
+    @State private var toastDismissal: Task<Void, Never>?
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -193,8 +201,78 @@ private struct MainTabView: View {
                 .allowsHitTesting(false)
 
             CustomTabBar()
+
+            if let toastEntry {
+                NotificationToast(
+                    entry: toastEntry,
+                    onTap: {
+                        dismissToast()
+                        tabRouter.select(.home)
+                        showNotifications = true
+                    },
+                    onDismiss: dismissToast
+                )
+                .frame(maxHeight: .infinity, alignment: .top)
+                .padding(.top, 8)
+                .transition(.move(edge: .top).combined(with: .opacity))
+                .zIndex(2)
+            }
         }
         .ignoresSafeArea(edges: .bottom)
+        .animation(.spring(response: 0.38, dampingFraction: 0.82), value: toastEntry)
+        /* notifications.js runs its whole check pass on every page load.
+           Launch and return-to-foreground are this app's equivalent — the
+           pass used to live in the Notifications sheet's own `.task`, so a
+           trip reminder only came into being once you went looking for it. */
+        .task { await runLaunchChecksIfReady() }
+        /* Held until the splash is down. The pass takes a few seconds of
+           network, so firing it at mount meant the toast came and went
+           behind the splash image and the first thing you ever saw of a
+           new notification was a row in the bell. */
+        .onChange(of: appState.initialContentReady) { _, _ in
+            Task { await runLaunchChecksIfReady() }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active else { return }
+            Task { await NotificationChecks.shared.run() }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .inAppNotificationDidArrive)) { note in
+            guard let entry = note.object as? NotificationEntry else { return }
+            showToast(entry)
+        }
+        /* A push tapped while the app was backgrounded or closed. Web's
+           notificationActionPerformed sends you to the dashboard; if the
+           payload named a trip, open that trip rather than just the tab. */
+        .onChange(of: push.pendingTripId) { _, tripId in
+            guard let tripId else { return }
+            tabRouter.select(.home)
+            tabRouter.homePath.append(HomeRoute.tripOverview(tripId))
+            push.clearPendingNavigation()
+        }
+        .sheet(isPresented: $showNotifications) { NotificationsView() }
+    }
+
+    @State private var showNotifications = false
+
+    private func runLaunchChecksIfReady() async {
+        guard appState.initialContentReady, !didRunLaunchChecks else { return }
+        didRunLaunchChecks = true
+        await NotificationChecks.shared.run(force: true)
+    }
+
+    private func showToast(_ entry: NotificationEntry) {
+        toastDismissal?.cancel()
+        toastEntry = entry
+        toastDismissal = Task {
+            try? await Task.sleep(for: .seconds(5))
+            guard !Task.isCancelled else { return }
+            toastEntry = nil
+        }
+    }
+
+    private func dismissToast() {
+        toastDismissal?.cancel()
+        toastEntry = nil
     }
 
     /// Every tab is mounted from launch and merely hidden, never removed.
