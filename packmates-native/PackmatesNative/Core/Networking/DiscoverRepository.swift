@@ -148,6 +148,9 @@ actor DiscoverRepository {
         }
     }
 
+    /// Case-insensitive on the key: see ProfileViewModel's note — Swift
+    /// uppercases uuids, Postgres lowercases them, so an exact match
+    /// misses any follow written by the other client.
     func isFollowing(userId: UUID, followKey: String) async -> Bool {
         struct Row: Decodable { let travelerKey: String
             enum CodingKeys: String, CodingKey { case travelerKey = "traveler_key" }
@@ -156,10 +159,28 @@ actor DiscoverRepository {
             .from("followed_travelers")
             .select("traveler_key")
             .eq("user_id", value: userId)
-            .eq("traveler_key", value: followKey)
+            .ilike("traveler_key", pattern: followKey)
             .execute()
             .value) ?? []
         return !rows.isEmpty
+    }
+
+    /// Every traveler key this user has tapped "+ Packmate" on, in ONE
+    /// query. The per-traveler `isFollowing` check is fine for a single
+    /// card in Discover, but Profile needs the whole set — asking row by
+    /// row there meant one round trip per demo traveler just to render a
+    /// list, and any one of them failing silently dropped that person.
+    func followedKeys(userId: UUID) async -> Set<String> {
+        struct Row: Decodable { let travelerKey: String
+            enum CodingKeys: String, CodingKey { case travelerKey = "traveler_key" }
+        }
+        let rows: [Row] = (try? await supabase
+            .from("followed_travelers")
+            .select("traveler_key")
+            .eq("user_id", value: userId)
+            .execute()
+            .value) ?? []
+        return Set(rows.map(\.travelerKey))
     }
 
     /// How many Community Travelers this user has tapped "+ Packmate" on.

@@ -269,10 +269,7 @@ private struct TravelerCardView: View {
 
     /// Port of renderTravelerCard's `${name.split(' ')[0]} ${(name.split(' ')[1]||'').charAt(0)}.`
     private var displayName: String {
-        let parts = traveler.name.split(separator: " ")
-        let first = parts.first.map(String.init) ?? traveler.name
-        let lastInitial = parts.count > 1 ? String(parts[1].prefix(1)) : ""
-        return "\(first) \(lastInitial)."
+        traveler.name.firstNameWithLastInitial
     }
 
     var body: some View {

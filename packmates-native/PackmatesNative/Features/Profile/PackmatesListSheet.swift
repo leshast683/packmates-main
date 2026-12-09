@@ -191,7 +191,7 @@ struct PackmatesListSheet: View {
             .frame(width: 40, height: 40)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(traveler.name)
+                Text(traveler.name.firstNameWithLastInitial)
                     .font(.montserrat(.semibold, size: 13.5)).foregroundStyle(Brand.textPrimary)
                 Text(traveler.city)
                     .font(.montserrat(size: 11)).foregroundStyle(Brand.textTertiary)
@@ -226,7 +226,7 @@ struct PackmatesListSheet: View {
                 .frame(width: 48, height: 48)
 
             VStack(alignment: .leading, spacing: 4) {
-                Text(packmate.name?.isEmpty == false ? packmate.name! : language.tr("tripPreview.aPackmate"))
+                Text(packmate.name?.isEmpty == false ? packmate.name!.firstNameWithLastInitial : language.tr("tripPreview.aPackmate"))
                     .font(.montserrat(.bold, size: 14))
                     .foregroundStyle(Brand.textPrimary)
                     .lineLimit(1)
@@ -316,7 +316,7 @@ private struct PackmateProfileSheet: View {
                     .offset(y: -52)
                     .padding(.bottom, -44)
 
-                Text(packmate.name?.isEmpty == false ? packmate.name! : language.tr("tripPreview.aPackmate"))
+                Text(packmate.name?.isEmpty == false ? packmate.name!.firstNameWithLastInitial : language.tr("tripPreview.aPackmate"))
                     .font(.montserrat(.bold, size: 19))
                     .foregroundStyle(Brand.textPrimary)
 

@@ -195,3 +195,21 @@ struct DestinationBrief: Codable, Sendable {
     let safety: String
     let packingTips: [String]
 }
+
+extension String {
+    /// "Florence Krolo" -> "Florence K." — a first name plus the last
+    /// name's initial.
+    ///
+    /// Port of renderTravelerCard's
+    /// `${name.split(' ')[0]} ${(name.split(' ')[1]||'').charAt(0)}.`
+    /// Lived as two near-identical copies in DiscoverView and
+    /// TravelerDetailView; the packmates sheet needed a third, so it's one
+    /// implementation now. A single-word name is returned unchanged rather
+    /// than gaining a trailing dot.
+    var firstNameWithLastInitial: String {
+        let parts = split(separator: " ")
+        guard let first = parts.first.map(String.init) else { return self }
+        guard parts.count > 1, let initial = parts[1].first else { return first }
+        return "\(first) \(initial)."
+    }
+}

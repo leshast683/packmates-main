@@ -134,9 +134,8 @@ private struct SplashView: View {
                 // (both the app icon and that word are part of the image
                 // itself, not drawn separately here) - this fraction matches
                 // where that text falls in the source art.
-                ProgressView()
-                    .progressViewStyle(.circular)
-                    .tint(Brand.green)
+                SplashSpinner()
+                    .frame(width: SplashSpinner.diameter, height: SplashSpinner.diameter)
                     .position(x: geo.size.width / 2, y: geo.size.height * 0.465)
 
             }
@@ -336,6 +335,40 @@ private struct NewTripTabView: View {
                 instanceId = UUID()
             })
             .id(instanceId)
+        }
+    }
+}
+
+/// The splash's spinner, drawn to match the static arc baked into the
+/// launch artwork exactly — same diameter, stroke, colour and sweep.
+///
+/// It used to be a stock `ProgressView(.circular)`, which iOS draws as
+/// eight fading spokes. The launch storyboard can't animate, so it shows
+/// a still arc, and the moment SwiftUI took over the shape changed from
+/// an arc to spokes mid-spin — a visible swap in the middle of loading.
+/// Same shape on both sides now, so all that happens at handover is that
+/// it starts turning.
+///
+/// Driven by TimelineView rather than a `.repeatForever` animation
+/// started in `onAppear`: that kind of animation is silently dropped when
+/// the view's body rebuilds, leaving a frozen spinner. A date-derived
+/// angle can't stall.
+struct SplashSpinner: View {
+    /// 20pt across, matching the arc baked into splash_bg.png (which is
+    /// sized as 20/852 of the artwork's height).
+    static let diameter: CGFloat = 20
+    private static let sweep: CGFloat = 290 / 360   // PIL arc: -90° to 200°
+    private static let secondsPerTurn: Double = 0.9
+
+    var body: some View {
+        TimelineView(.animation) { timeline in
+            let t = timeline.date.timeIntervalSinceReferenceDate
+            let angle = (t.truncatingRemainder(dividingBy: Self.secondsPerTurn) / Self.secondsPerTurn) * 360
+            Circle()
+                .trim(from: 0, to: Self.sweep)
+                .stroke(Brand.green, style: StrokeStyle(lineWidth: 2.3, lineCap: .round))
+                // SwiftUI trims from 3 o'clock; the baked arc starts at 12.
+                .rotationEffect(.degrees(-90 + angle))
         }
     }
 }

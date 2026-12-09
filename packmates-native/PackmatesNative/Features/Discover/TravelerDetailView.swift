@@ -18,9 +18,7 @@ struct TravelerDetailView: View {
     /// their full real last name, even in the expanded profile view.
     private var displayName: String {
         guard traveler.isReal else { return traveler.name }
-        let parts = traveler.name.split(separator: " ")
-        guard parts.count > 1, let lastInitial = parts[1].first else { return parts.first.map(String.init) ?? traveler.name }
-        return "\(parts[0]) \(lastInitial)."
+        return traveler.name.firstNameWithLastInitial
     }
 
     private var itemsPackedDisplay: String {

@@ -30,6 +30,9 @@ struct PackingListView: View {
         _viewModel = State(initialValue: PackingListViewModel(trip: trip))
     }
 
+    @State private var joinedName: String?
+    @State private var joinedDismissTask: Task<Void, Never>?
+
     var body: some View {
         Group {
             if viewModel.isLoading {
@@ -39,6 +42,37 @@ struct PackingListView: View {
             }
         }
         .background(Brand.bg)
+        /* "Alex joined collaborative mode" — the standing bar below only
+           ever says who IS here, so someone arriving mid-session produced
+           no signal at all; you'd just notice the bar had changed. Web
+           announces the arrival, so this does too. */
+        .overlay(alignment: .top) {
+            if let name = joinedName {
+                Text(language.tr("pack.collab.joined", ["name": name]))
+                    .font(.montserrat(.semibold, size: 12.5))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 16).padding(.vertical, 10)
+                    .background(Brand.tealA, in: Capsule())
+                    .shadow(color: .black.opacity(0.18), radius: 10, y: 4)
+                    .padding(.top, 8)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
+        }
+        .animation(.easeOut(duration: 0.25), value: joinedName)
+        .onChange(of: viewModel.collab.othersPresent) { previous, current in
+            // Only genuinely NEW peers; presence also republishes on
+            // reconnect, and re-announcing the same person would make the
+            // toast fire on every blip.
+            let before = Set(previous.map(\.userId))
+            guard let arrival = current.first(where: { !before.contains($0.userId) }) else { return }
+            joinedName = arrival.name
+            joinedDismissTask?.cancel()
+            joinedDismissTask = Task {
+                try? await Task.sleep(for: .seconds(3))
+                guard !Task.isCancelled else { return }
+                joinedName = nil
+            }
+        }
         .toolbar(.hidden, for: .navigationBar)
         .task { await viewModel.load() }
         // Separate from load(): reading stored hints is a plain SELECT that

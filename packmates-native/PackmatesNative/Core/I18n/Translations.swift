@@ -7,6 +7,7 @@
 enum Translations {
     static let dict: [String: [String: String]] = [
         "en": [
+            "pack.collab.joined": "{name} joined collaborative mode",
             "common.done": "Done",
             "common.next": "Next",
             "packing.aiChip": "AI suggestion",
@@ -801,6 +802,7 @@ enum Translations {
             "onboarding.s5.ctaSecondary": "Explore Packmates AI first",
         ],
         "es": [
+            "pack.collab.joined": "{name} se unió al modo colaborativo",
             "common.done": "Listo",
             "common.next": "Siguiente",
             "packing.aiChip": "Sugerencia de IA",
@@ -1595,6 +1597,7 @@ enum Translations {
             "onboarding.s5.ctaSecondary": "Explorar Packmates AI primero",
         ],
         "uk": [
+            "pack.collab.joined": "{name} приєднався до спільного режиму",
             "common.done": "Готово",
             "common.next": "Далі",
             "packing.aiChip": "Пропозиція ШІ",
@@ -2389,6 +2392,7 @@ enum Translations {
             "onboarding.s5.ctaSecondary": "Спочатку подивитися Packmates AI",
         ],
         "pt": [
+            "pack.collab.joined": "{name} entrou no modo colaborativo",
             "common.done": "Concluído",
             "common.next": "Próximo",
             "packing.aiChip": "Sugestão da IA",
@@ -3183,6 +3187,7 @@ enum Translations {
             "onboarding.s5.ctaSecondary": "Explorar o Packmates AI primeiro",
         ],
         "de": [
+            "pack.collab.joined": "{name} ist dem gemeinsamen Packen beigetreten",
             "common.done": "Fertig",
             "common.next": "Weiter",
             "packing.aiChip": "KI-Vorschlag",
@@ -3977,6 +3982,7 @@ enum Translations {
             "onboarding.s5.ctaSecondary": "Erst Packmates AI erkunden",
         ],
         "fr": [
+            "pack.collab.joined": "{name} a rejoint le mode collaboratif",
             "common.done": "Terminé",
             "common.next": "Suivant",
             "packing.aiChip": "Suggestion IA",
@@ -4771,6 +4777,7 @@ enum Translations {
             "onboarding.s5.ctaSecondary": "Explorer Packmates AI d'abord",
         ],
         "ja": [
+            "pack.collab.joined": "{name} さんが共同モードに参加しました",
             "common.done": "完了",
             "common.next": "次へ",
             "packing.aiChip": "AIの提案",

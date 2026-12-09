@@ -81,12 +81,27 @@ final class ProfileViewModel {
             followedTravelers = []
             return
         }
-        let all = DiscoverContentLoader.demoTravelers
-        var followed: [CommunityTraveler] = []
-        for traveler in all where await discoverRepository.isFollowing(userId: userId, followKey: traveler.followKey) {
-            followed.append(traveler)
+        /* Lowercased on both sides. A follow key is either a demo
+           traveler's avatar code ("SM") or a real user's uuid — and Swift's
+           UUID.uuidString is UPPERCASE while Postgres hands uuids back
+           lowercase, so a row written by the web app never matched one
+           written here. Measured: 9 stored keys, only the 5 avatar codes
+           matched; every uuid-keyed follow was silently dropped. */
+        let keys = Set(await discoverRepository.followedKeys(userId: userId).map { $0.lowercased() })
+        guard !keys.isEmpty else { followedTravelers = []; return }
+        /* Real opted-in travelers first, then the demo ones — the same two
+           sources Discover shows, so anyone you could tap "+ Packmate" on
+           there can appear here. A key with no traveler behind it (someone
+           who has since opted out) is simply skipped. */
+        let real = await discoverRepository.fetchRealTravelers()
+        let all = real + DiscoverContentLoader.demoTravelers
+        var seen = Set<String>()
+        followedTravelers = all.filter { traveler in
+            let key = traveler.followKey.lowercased()
+            guard keys.contains(key), !seen.contains(key) else { return false }
+            seen.insert(key)
+            return true
         }
-        followedTravelers = followed
     }
 
     func loadPackmates() async {
