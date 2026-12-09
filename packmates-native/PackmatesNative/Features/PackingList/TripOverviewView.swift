@@ -138,9 +138,7 @@ struct TripOverviewView: View {
     /// boxes match whichever one has more in it.
     private var headerRow: some View {
         HStack(spacing: 12) {
-            NavigationLink {
-                PackingListView(trip: trip)
-            } label: {
+            NavigationLink(value: HomeRoute.packingList(trip.id)) {
                 VStack(spacing: 8) {
                     Image(systemName: "bag.fill").font(.system(size: 14)).foregroundStyle(.white)
                     Text(language.tr("tripPreview.fullPackingList"))

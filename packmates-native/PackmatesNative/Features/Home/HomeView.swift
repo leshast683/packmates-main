@@ -8,6 +8,11 @@ struct HomeView: View {
     @State private var language = LanguageManager.shared
     @Environment(AppState.self) private var appState
     @State private var refreshCoalescer = RefreshCoalescer()
+    /// The delete confirmation belongs here, not on the card. A card is a
+    /// LazyVGrid cell that gets rebuilt whenever the trip list reloads,
+    /// and the rebuild tore the dialog down in the same frame it was
+    /// asked for — the bin button fired and nothing appeared.
+    @State private var tripPendingDelete: OwnedTrip?
 
     var body: some View {
         @Bindable var tabRouter = tabRouter
@@ -20,6 +25,23 @@ struct HomeView: View {
                 }
             }
             .background(Brand.bg)
+            /* Declared on the stack's root, so it also serves pushes made
+               from screens already on the stack (TripOverviewView's "Full
+               Packing List"). */
+            .navigationDestination(for: HomeRoute.self) { route in
+                switch route {
+                case .tripOverview(let id):
+                    if let trip = viewModel.trip(withId: id) {
+                        TripOverviewView(trip: trip)
+                    }
+                case .packingList(let id):
+                    if let trip = viewModel.trip(withId: id) {
+                        PackingListView(trip: trip)
+                    }
+                case .newTrip:
+                    NewTripView(onTripCreated: { Task { await viewModel.load() } })
+                }
+            }
             .toolbar(.hidden, for: .navigationBar)
             .toolbarBackground(Brand.bg, for: .navigationBar)
             .sheet(isPresented: $showingNotifications) { NotificationsView() }
@@ -30,6 +52,17 @@ struct HomeView: View {
                 appState.initialContentReady = true
             }
             .refreshable { await viewModel.load() }
+            .confirmationDialog(
+                language.tr("dash.confirm.deleteTitle"),
+                isPresented: .init(get: { tripPendingDelete != nil }, set: { if !$0 { tripPendingDelete = nil } }),
+                titleVisibility: .visible,
+                presenting: tripPendingDelete
+            ) { owned in
+                Button(language.tr("dash.confirm.deleteOk"), role: .destructive) {
+                    Task { await viewModel.deleteOrLeaveTrip(owned) }
+                }
+                Button(language.tr("profile.deleteModal.cancel"), role: .cancel) {}
+            }
             /* Every tab stays mounted, so `.task` fires once per launch and
                the progress ring would otherwise still show the number it
                read at startup. Coalesced so a run of checkboxes is one
@@ -166,13 +199,7 @@ struct HomeView: View {
 
     private func bento(width: CGFloat) -> some View {
         VStack(spacing: 10) {
-            NavigationLink {
-                if let trip = viewModel.currentTrip?.trip {
-                    TripOverviewView(trip: trip)
-                } else {
-                    NewTripView(onTripCreated: { Task { await viewModel.load() } })
-                }
-            } label: {
+            NavigationLink(value: currentTripRoute) {
                 // width is passed INTO HeroCardView, not applied from out
                 // here - NavigationLink's own label measurement pass is
                 // what was letting HeroCardView's AsyncImage report a huge
@@ -195,17 +222,17 @@ struct HomeView: View {
             WeatherCardView(destination: viewModel.currentTrip?.trip.destination, weather: viewModel.weather)
                 .frame(width: width, alignment: .leading)
 
-            NavigationLink {
-                if let trip = viewModel.currentTrip?.trip {
-                    TripOverviewView(trip: trip)
-                } else {
-                    NewTripView(onTripCreated: { Task { await viewModel.load() } })
-                }
-            } label: {
+            NavigationLink(value: currentTripRoute) {
                 VideoCardView(videoURL: viewModel.videoURL, destination: viewModel.currentTrip?.trip.destination, width: width)
             }
             .buttonStyle(.plain)
         }
+    }
+
+    /// The hero and the video card both open the active trip, or fall
+    /// through to New Trip when there isn't one yet.
+    private var currentTripRoute: HomeRoute {
+        viewModel.currentTrip.map { .tripOverview($0.trip.id) } ?? .newTrip
     }
 
     // MARK: Others Also Packed
@@ -256,7 +283,7 @@ struct HomeView: View {
                                 isActive: owned.id == viewModel.currentTrip?.id,
                                 isPast: viewModel.isPast(owned.trip),
                                 daysLabel: daysLabel(for: owned.trip),
-                                onDelete: { Task { await viewModel.deleteOrLeaveTrip(owned) } }
+                                onDeleteRequested: { tripPendingDelete = owned }
                             )
                         }
                     }

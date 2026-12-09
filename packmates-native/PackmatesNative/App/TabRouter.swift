@@ -18,7 +18,14 @@ final class TabRouter {
        view, because the tab BAR needs to be able to reset it. Tapping
        "Home" while a trip was pushed on top of Home used to just re-select
        a tab that was already selected — nothing moved, and you stayed on
-       the trip. A tab button should get you to that tab's root. */
+       the trip. A tab button should get you to that tab's root.
+
+       Anything pushed onto one of these paths must go through a
+       `NavigationLink(value:)` and a matching `.navigationDestination`.
+       The view-taking `NavigationLink { destination }` still pushes, but
+       it does NOT appear in the bound path — so clearing the path left
+       such a screen exactly where it was, which is why "Home" did nothing
+       from a trip opened off a Home card. */
     var homePath = NavigationPath()
     var discoverPath = NavigationPath()
     var packingPath = NavigationPath()
@@ -34,4 +41,17 @@ final class TabRouter {
         }
         selected = tab
     }
+}
+
+/// Everything the Home tab can push.
+///
+/// Carries the trip's **id**, not the Trip itself: `Trip` is only
+/// Equatable (its nested `AirlineName` has two decodable shapes), and a
+/// path value has to be Hashable. Resolving the id against the view
+/// model at push time also means a trip edited elsewhere renders fresh
+/// rather than from a snapshot taken when the link was built.
+enum HomeRoute: Hashable {
+    case tripOverview(String)
+    case packingList(String)
+    case newTrip
 }

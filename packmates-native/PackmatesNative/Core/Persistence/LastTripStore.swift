@@ -15,4 +15,11 @@ enum LastTripStore {
     static func set(_ tripId: String, userId: UUID) {
         UserDefaults.standard.set(tripId, forKey: key(userId: userId))
     }
+
+    /// Forgets the saved trip when it no longer exists. Without this a
+    /// deleted trip stayed the Packing tab's resumed trip and the Home
+    /// hero's current trip until the app was restarted.
+    static func clear(userId: UUID) {
+        UserDefaults.standard.removeObject(forKey: key(userId: userId))
+    }
 }

@@ -21,6 +21,12 @@ extension Notification.Name {
     /// Profile packmates count was read once at launch, so adding someone
     /// from Discover left the number stale until the app was restarted.
     static let packmatesDidChange = Notification.Name("packmates.packmatesDidChange")
+
+    /// A trip was deleted or left. The Packing tab resolves its trip once,
+    /// in a `.task` that never runs again, so a trip deleted from Home was
+    /// still sitting there (and still the Home hero's current trip) until
+    /// the app restarted.
+    static let tripsDidChange = Notification.Name("packmates.tripsDidChange")
 }
 
 /// Collapses a burst of changes into one refresh.

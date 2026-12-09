@@ -68,6 +68,11 @@ final class HomeViewModel {
         trips.reversed().sorted { isPast($0.trip) == isPast($1.trip) ? false : !isPast($0.trip) }
     }
 
+    /// Resolves a `HomeRoute`'s trip id back to the live trip.
+    func trip(withId id: String) -> Trip? {
+        trips.first { $0.trip.id == id }?.trip ?? (currentTrip?.trip.id == id ? currentTrip?.trip : nil)
+    }
+
     func isPast(_ trip: Trip) -> Bool {
         guard let toDate = trip.toDate, let date = Self.dateOnlyFormatter.date(from: toDate) else { return false }
         return date.addingTimeInterval(23 * 3600 + 59 * 60 + 59) < Date()
@@ -259,6 +264,16 @@ final class HomeViewModel {
             guard let userId = try? await supabase.auth.session.user.id else { return false }
             let wasOwner = try await tripRepository.deleteOrLeaveTrip(trip.id, currentUserId: userId)
             trips.removeAll { $0.id == trip.id }
+            // The deleted trip can still be the saved selection, which is
+            // what the hero card and the Packing tab both resume from.
+            // Drop it, reload so another trip takes its place, and tell
+            // the Packing tab (its own lookup runs once per launch).
+            if LastTripStore.get(userId: userId) == trip.id {
+                LastTripStore.clear(userId: userId)
+            }
+            if currentTrip?.id == trip.id { currentTrip = nil }
+            await load()
+            NotificationCenter.default.post(name: .tripsDidChange, object: nil)
             return wasOwner
         } catch {
             errorMessage = "Couldn't remove this trip. Please try again."

@@ -121,24 +121,6 @@ struct HeroCardView: View {
                 .padding(32)
             }
 
-            if let trip {
-                HStack(spacing: 6) {
-                    if !isPast {
-                        Circle().fill(Color(hex: "7dd94a")).frame(width: 6, height: 6)
-                    }
-                    Text((isPast ? language.tr("dash.pastTrip") : language.tr("dash.activeTripFull")).uppercased())
-                        .font(.montserrat(.bold, size: 9))
-                        .tracking(1.2)
-                }
-                .foregroundStyle(isPast ? Color(hex: "f5a623") : Color(hex: "7dd94a"))
-                .padding(.horizontal, 10).padding(.vertical, 4)
-                .background(
-                    (isPast ? Color(hex: "e67e22") : Color(hex: "5f9d30")).opacity(0.3),
-                    in: RoundedRectangle(cornerRadius: 6)
-                )
-                .padding(16)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            }
         }
         // Without an explicit width here (before clipShape), an
         // AsyncImage photo's native pixel width (often 1000pt+) can leak
@@ -149,30 +131,56 @@ struct HeroCardView: View {
         // a firm one.
         .frame(width: width, alignment: .leading)
         .frame(height: 260)
-        // Share is applied as an .overlay on the ALREADY width/height-
-        // constrained view (not as a child inside the ZStack above) -
+        // The status chip and Share share one centred row, so the chip sits
+        // on the same line as the share icon rather than a few points above
+        // it. Both are applied as an .overlay on the ALREADY width/height-
+        // constrained view (not as children inside the ZStack above) -
         // anything anchored toward the trailing edge directly inside that
         // ZStack renders nowhere at all (confirmed with a plain,
         // unconditional Circle, and again with an HStack+Spacer pushing to
         // the trailing edge), while this outer-overlay approach (the same
         // pattern ContactSupportSheet's closeButton already uses
         // successfully) works correctly.
-        .overlay(alignment: .topTrailing) {
+        .overlay(alignment: .top) {
             if let trip {
-                ShareLink(item: Self.shareURL(for: trip)) {
-                    Image(systemName: "square.and.arrow.up")
-                        .font(.system(size: 12, weight: .bold))
-                        .foregroundStyle(.white)
-                        .frame(width: 28, height: 28)
-                        .background(.white.opacity(0.18), in: Circle())
-                        .overlay(Circle().stroke(.white.opacity(0.3), lineWidth: 1))
+                HStack(alignment: .center, spacing: 8) {
+                    statusChip
+                    Spacer(minLength: 8)
+                    ShareLink(item: Self.shareURL(for: trip)) {
+                        Image(systemName: "square.and.arrow.up")
+                            .font(.system(size: 12, weight: .bold))
+                            .foregroundStyle(.white)
+                            .frame(width: 28, height: 28)
+                            .background(.white.opacity(0.18), in: Circle())
+                            .overlay(Circle().stroke(.white.opacity(0.3), lineWidth: 1))
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
                 .padding(16)
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: 18))
         .shadow(color: .black.opacity(0.14), radius: 14, y: 8)
+    }
+
+    /// ACTIVE TRIP / PAST TRIP. White label on a tinted scrim: the label
+    /// used to take the state colour too, which barely separated from the
+    /// scrim over a photo. The dot still carries the state colour.
+    private var statusChip: some View {
+        HStack(spacing: 6) {
+            if !isPast {
+                Circle().fill(Color(hex: "7dd94a")).frame(width: 6, height: 6)
+            }
+            Text((isPast ? language.tr("dash.pastTrip") : language.tr("dash.activeTripFull")).uppercased())
+                .font(.montserrat(.bold, size: 9))
+                .tracking(1.2)
+                .foregroundStyle(.white)
+        }
+        .padding(.horizontal, 10).padding(.vertical, 4)
+        .background(
+            (isPast ? Color(hex: "e67e22") : Color(hex: "5f9d30")).opacity(0.3),
+            in: RoundedRectangle(cornerRadius: 6)
+        )
     }
 
     private func dateRangeText(_ trip: Trip) -> String {
@@ -504,9 +512,15 @@ struct TripGridCardView: View {
     let isActive: Bool
     let isPast: Bool
     let daysLabel: String
-    let onDelete: () -> Void
+    /// Asks the OWNER to confirm. The confirmation used to live here, and
+    /// it could not survive: this card is a LazyVGrid cell rebuilt every
+    /// time the trip list reloads (a packing change on another tab is
+    /// enough), and the rebuild dismissed the dialog in the same frame it
+    /// appeared — the flag went true then false and the tap looked like it
+    /// had done nothing. HomeView's own state is not rebuilt, so the
+    /// dialog lives there now.
+    let onDeleteRequested: () -> Void
 
-    @State private var showDeleteConfirmation = false
     @State private var language = LanguageManager.shared
 
     private var shareURL: URL {
@@ -516,29 +530,37 @@ struct TripGridCardView: View {
     }
 
     var body: some View {
-        // The NavigationLink wraps ONLY the card's content, and the Share /
-        // delete controls are a sibling layered above it. They used to sit
-        // inside the link's label, where SwiftUI gives every tap to the link
-        // itself — the buttons rendered but did nothing, so a trip could not
-        // be deleted from here at all. Reserving their exact space with a
-        // .hidden() copy inside the content keeps the dates text from running
-        // underneath them.
-        ZStack(alignment: .bottomTrailing) {
-            NavigationLink {
-                TripOverviewView(trip: owned.trip)
-            } label: {
-                cardContent
+        // Share and delete do not overlap a link ANYWHERE in this card.
+        // Putting them inside the link's label gave every tap to the link;
+        // layering them over it in a ZStack still did, so tapping the bin
+        // opened the trip. The link is now two plain siblings — the photo
+        // block and the dates text — and the controls occupy their own
+        // part of the bottom row, where nothing else can claim the tap.
+        VStack(alignment: .leading, spacing: 0) {
+            NavigationLink(value: HomeRoute.tripOverview(owned.trip.id)) {
+                cardHeader
             }
             .buttonStyle(.plain)
 
-            actionButtons
-                .padding(.horizontal, 16)
-                .padding(.bottom, 14)
+            HStack {
+                NavigationLink(value: HomeRoute.tripOverview(owned.trip.id)) {
+                    datesRow
+                }
+                .buttonStyle(.plain)
+                Spacer(minLength: 8)
+                actionButtons
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 14)
         }
-        .confirmationDialog(language.tr("dash.confirm.deleteTitle"), isPresented: $showDeleteConfirmation, titleVisibility: .visible) {
-            Button(language.tr("dash.confirm.deleteOk"), role: .destructive, action: onDelete)
-            Button(language.tr("profile.deleteModal.cancel"), role: .cancel) {}
+        .background(Brand.surface)
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .overlay {
+            if isActive {
+                RoundedRectangle(cornerRadius: 16).stroke(Brand.green.opacity(0.45), lineWidth: 2)
+            }
         }
+        .shadow(color: .black.opacity(0.05), radius: 8, y: 2)
     }
 
     private var actionButtons: some View {
@@ -554,9 +576,7 @@ struct TripGridCardView: View {
             }
             .buttonStyle(.plain)
 
-            Button {
-                showDeleteConfirmation = true
-            } label: {
+            Button(action: onDeleteRequested) {
                 Image(systemName: "trash")
                     .font(.system(size: 11, weight: .bold)).foregroundStyle(Color(hex: "c0392b"))
                     .frame(width: 28, height: 28)
@@ -566,7 +586,8 @@ struct TripGridCardView: View {
         }
     }
 
-    private var cardContent: some View {
+    /// Photo + trip name: the tappable upper half of the card.
+    private var cardHeader: some View {
         VStack(alignment: .leading, spacing: 0) {
             // The badge used to be a sibling inside a ZStack over the photo,
             // and it never appeared: a .scaledToFill() AsyncImage reports its
@@ -599,35 +620,26 @@ struct TripGridCardView: View {
                 .clipped()
                 .overlay(alignment: .topLeading) { badge }
 
-            VStack(alignment: .leading, spacing: 8) {
-                Text(owned.trip.name?.isEmpty == false ? owned.trip.name! : owned.trip.destination)
-                    .font(.blauerNue(.heavy, size: 15))
-                    .foregroundStyle(Brand.textPrimary)
-                    .lineLimit(1)
-                HStack {
-                    HStack(spacing: 4) {
-                        Text(dateRangeText(owned.trip)).font(.montserrat(size: 11)).foregroundStyle(Brand.textTertiary)
-                        if !daysLabel.isEmpty {
-                            Text("·").foregroundStyle(Brand.textTertiary)
-                            Text(daysLabel).font(.montserrat(.medium, size: 11)).foregroundStyle(isPast ? Color(hex: "e67e22") : Brand.greenDark)
-                        }
-                    }
-                    Spacer()
-                    // Invisible stand-in so the layout reserves exactly the
-                    // space the real controls occupy above.
-                    actionButtons.hidden()
-                }
-            }
-            .padding(.horizontal, 16).padding(.top, 14).padding(.bottom, 14)
+            Text(owned.trip.name?.isEmpty == false ? owned.trip.name! : owned.trip.destination)
+                .font(.blauerNue(.heavy, size: 15))
+                .foregroundStyle(Brand.textPrimary)
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 16).padding(.top, 14).padding(.bottom, 8)
         }
-        .background(Brand.surface)
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-        .overlay {
-            if isActive {
-                RoundedRectangle(cornerRadius: 16).stroke(Brand.green.opacity(0.45), lineWidth: 2)
+    }
+
+    /// Dates and the days-away chip — the other half of the link, sharing
+    /// the bottom row with Share and delete.
+    private var datesRow: some View {
+        HStack(spacing: 4) {
+            Text(dateRangeText(owned.trip)).font(.montserrat(size: 11)).foregroundStyle(Brand.textTertiary)
+            if !daysLabel.isEmpty {
+                Text("·").foregroundStyle(Brand.textTertiary)
+                Text(daysLabel).font(.montserrat(.medium, size: 11)).foregroundStyle(isPast ? Color(hex: "e67e22") : Brand.greenDark)
             }
         }
-        .shadow(color: .black.opacity(0.05), radius: 8, y: 2)
+        .lineLimit(1)
     }
 
     /// Port of index.css's .trip-card-badge. The web's third state,

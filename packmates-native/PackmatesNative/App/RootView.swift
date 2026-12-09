@@ -244,14 +244,23 @@ private struct PackingTabView: View {
                 }
             }
             .task { await loadLastTrip() }
+            .onReceive(NotificationCenter.default.publisher(for: .tripsDidChange)) { _ in
+                Task { await loadLastTrip(showSpinner: false) }
+            }
         }
     }
 
-    private func loadLastTrip() async {
-        isLoading = true
+    private func loadLastTrip(showSpinner: Bool = true) async {
+        if showSpinner { isLoading = true }
         defer { isLoading = false }
         guard let userId = try? await supabase.auth.session.user.id,
-              let tripId = LastTripStore.get(userId: userId) else { return }
+              let tripId = LastTripStore.get(userId: userId) else {
+            // No saved trip any more (the one that was there was just
+            // deleted) — fall back to the empty state rather than keeping
+            // a screen for a trip that no longer exists.
+            trip = nil
+            return
+        }
         trip = try? await TripRepository().fetchTrips().first { $0.id == tripId }?.trip
     }
 }
