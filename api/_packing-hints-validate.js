@@ -187,9 +187,10 @@ const CONDITIONAL_SHELF_ITEMS = [
     { icon: 'breath_spray',   name: 'breath spray',   ok: t => t.dining || t.nightOut || t.business || t.cruise },
     /* Hardest thing to buy abroad at 2am, and a cold trip or a long haul
        is where one tends to start. */
-    { icon: 'cold_medicine',  name: 'cold medicine',  ok: t => t.cold || t.freezing || t.snowy || t.ski || t.rainy || t.days > 7 },
-    /* Same trips as cold medicine, plus dry cabin air on a long haul. */
-    { icon: 'throat_lozenges', name: 'throat lozenges', ok: t => t.cold || t.freezing || t.snowy || t.ski || t.rainy || t.days > 7 },
+    /* Sub-zero only. These used to ride along on anything chilly, wet or
+       merely long, which put cold medicine on an 8°C city break. */
+    { icon: 'cold_medicine',  name: 'cold medicine',  ok: t => t.freezing },
+    { icon: 'throat_lozenges', name: 'throat lozenges', ok: t => t.freezing },
 ];
 
 function shelfItemAllowed(item, trip) {
