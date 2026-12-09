@@ -1342,6 +1342,7 @@ enum PackingIconNames {
         "laundry_bag": "icon_item_laundry_bag",
         "leather_jacket": "icon_item_leather_jacket",
         "leggings": "icon_item_leggings",
+        "linen_trousers": "icon_item_linen_trousers",
         "lingerie": "icon_item_lingerie",
         "lip_balm": "icon_item_lip_balm",
         "loafers": "icon_item_loafers",

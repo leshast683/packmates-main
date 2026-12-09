@@ -86,6 +86,8 @@ enum PackingIcons {
         "thermos": "travel_mug",
         "packing cubes": "packing_cubes",
         "packing cube": "packing_cubes",
+        "linen trousers": "linen_trousers",
+        "linen pants": "linen_trousers",
         "lodge confirmation": "lodge_confirmation",
         "hotel confirmation": "lodge_confirmation",
         "accommodation confirmation": "lodge_confirmation",

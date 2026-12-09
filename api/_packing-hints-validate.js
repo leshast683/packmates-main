@@ -174,6 +174,9 @@ const CONDITIONAL_SHELF_ITEMS = [
        you online — no condition narrow enough to be worth writing, so the
        prompt decides. */
     { icon: 'lodge_confirmation', name: 'lodge confirmation', ok: () => true },
+    /* The hot-weather answer to Chinos: smart enough for dinner, cool
+       enough to wear in the heat. Pointless on a cold trip. */
+    { icon: 'linen_trousers', name: 'linen trousers', ok: t => t.hot || t.beach || t.cruise },
 ];
 
 function shelfItemAllowed(item, trip) {

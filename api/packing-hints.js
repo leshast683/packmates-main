@@ -188,7 +188,7 @@ Rules:
       • Sub-zero forecast only ("freeze" tag, low below 0°C): "Hand Warmers" (hand_warmers), "Thermal Socks" (thermal_socks). Thermal Socks are wanted even if Wool Socks is already on the required list — a deliberately warmer spare, the one exception to the no-repeats rule.
       • Cold or chilly forecast: "Fleece Vest" (fleece_vest), "Fleece Sweater" (fleece_sweater), "Vest" (vest).
       • Anything but a hot forecast, for someone who wants the option of looking good: "Leather Jacket" (leather_jacket), "Denim Jacket" (denim_jacket), "Bomber Jacket" (bomber_jacket).
-      • Hot or beach trips: "Espadrilles" (espadrilles).
+      • Hot or beach trips: "Espadrilles" (espadrilles), "Linen Trousers" (linen_trousers) — smart enough for dinner, cool enough for the heat. Also good on a Cruise.
       • Dining, Night Out or Cruise: "Casual Evening Outfit" (evening_outfit). Also "Chinos" (chinos), which suit Business and City Sightseeing too.
       • Something worth photographing — City Sightseeing, Hiking, Beach, Cruise, Road Trip, Camping: "Tripod" (tripod). For the open-scenery half of that list — Hiking, Beach, Cruise, Road Trip, Skiing, Camping — "Drone" (drone).
       • Hiking or Camping: "Compass" (compass), "Headlamp" (headlamp), "Binoculars" (binoculars, also good on a Cruise). "Gaiters" (gaiters) only when the forecast is also wet or snowy.

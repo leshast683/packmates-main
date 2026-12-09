@@ -58,6 +58,7 @@ travel_insurance:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><i
 travel_mug:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_travel_mug.png" x="0" y="0" width="20" height="20"/></svg>`,
 packing_cubes:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_packing_cubes.png" x="0" y="0" width="20" height="20"/></svg>`,
 lodge_confirmation:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_lodge_confirmation.png" x="0" y="0" width="20" height="20"/></svg>`,
+linen_trousers:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_linen_trousers.png" x="0" y="0" width="20" height="20"/></svg>`,
 evening_outfit:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_evening_outfit.png" x="0" y="0" width="20" height="20"/></svg>`,
 gaiters:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_gaiters.png" x="0" y="0" width="20" height="20"/></svg>`,
 sewing_kit:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_sewing_kit.png" x="0" y="0" width="20" height="20"/></svg>`,
@@ -473,6 +474,9 @@ function getItemIcon(name, cat, gender) {
   if (n.includes('sweatpant'))                           return PACKING_ICONS.sweatpants;
   if (n.includes('high-waisted jeans') || n.includes('high waisted jeans')) return PACKING_ICONS.high_waisted_jeans;
   if (n.includes('jeans') || n.includes('denim'))        return PACKING_ICONS.jeans;
+  /* Above the trousers rule, which would otherwise draw these as formal
+     dress pants — linen is the hot-weather opposite of that. */
+  if (n.includes('linen trouser') || n.includes('linen pant')) return PACKING_ICONS.linen_trousers;
   if (n.includes('dress pant') || n.includes('trouser')) return PACKING_ICONS.dress_pants;
   if (n.includes('chino')) return PACKING_ICONS.chinos;
   if (n.includes('pant'))                                return PACKING_ICONS.pants;
