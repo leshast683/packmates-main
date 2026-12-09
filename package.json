@@ -9,7 +9,9 @@
     "check:hints": "node scripts/check-hints-version.js",
     "check:locales": "node scripts/build-locale-pages.js --check",
     "build:locales": "node scripts/build-locale-pages.js",
-    "check:icons": "node scripts/build-guide-icons.js --check && node scripts/build-destination-icons.js --check"
+    "check:icons": "node scripts/build-guide-icons.js --check && node scripts/build-destination-icons.js --check",
+    "build:sitemap": "node scripts/build-sitemap.js",
+    "check:sitemap": "node scripts/build-sitemap.js --check"
   },
   "dependencies": {
     "firebase-admin": "^13.0.0"

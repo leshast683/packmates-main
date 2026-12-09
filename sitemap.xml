@@ -1,207 +1,410 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://packmatesai.com/</loc>
-    <lastmod>2026-08-17</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://packmatesai.com/welcome.html</loc>
-    <lastmod>2026-09-24</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://packmatesai.com/packing-guide.html</loc>
-    <lastmod>2026-08-05</lastmod>
+    <loc>https://packmatesai.com/adaptive-ai-packing-list.html</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://packmatesai.com/packing-assistant.html</loc>
-    <lastmod>2026-09-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://packmatesai.com/packing-assistant-es.html</loc>
-    <lastmod>2026-10-23</lastmod>
+    <loc>https://packmatesai.com/amsterdam-packing-list.html</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://packmatesai.com/packing-assistant-uk.html</loc>
-    <lastmod>2026-10-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://packmatesai.com/packing-assistant-pt.html</loc>
-    <lastmod>2026-10-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://packmatesai.com/shared-packing-list-app.html</loc>
-    <lastmod>2026-10-31</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://packmatesai.com/packing-list-app.html</loc>
-    <lastmod>2026-11-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://packmatesai.com/packing-list-generator.html</loc>
-    <lastmod>2026-11-03</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://packmatesai.com/packing-list-generator-es.html</loc>
-    <lastmod>2026-11-03</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://packmatesai.com/packing-list-generator-uk.html</loc>
-    <lastmod>2026-11-03</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://packmatesai.com/packing-list-generator-pt.html</loc>
-    <lastmod>2026-11-03</lastmod>
+    <loc>https://packmatesai.com/bali-packing-list.html</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://packmatesai.com/blog.html</loc>
-    <lastmod>2026-09-23</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://packmatesai.com/adaptive-ai-packing-list.html</loc>
-    <lastmod>2026-08-12</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://packmatesai.com/travel-app-i-use-before-every-trip.html</loc>
-    <lastmod>2026-08-27</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://packmatesai.com/bali-packing-list.html</loc>
-    <lastmod>2026-08-05</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://packmatesai.com/paris-packing-list.html</loc>
-    <lastmod>2026-08-05</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://packmatesai.com/japan-packing-list.html</loc>
-    <lastmod>2026-08-05</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://packmatesai.com/cancun-packing-list.html</loc>
-    <lastmod>2026-08-05</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://packmatesai.com/iceland-packing-list.html</loc>
-    <lastmod>2026-08-05</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://packmatesai.com/dubai-packing-list.html</loc>
-    <lastmod>2026-08-05</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://packmatesai.com/new-york-packing-list.html</loc>
-    <lastmod>2026-08-05</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://packmatesai.com/carry-on-packing-list.html</loc>
-    <lastmod>2026-08-05</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://packmatesai.com/cruise-packing-list.html</loc>
-    <lastmod>2026-08-05</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://packmatesai.com/disney-world-packing-list.html</loc>
-    <lastmod>2026-08-05</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://packmatesai.com/family-packing-list.html</loc>
-    <lastmod>2026-10-31</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://packmatesai.com/london-packing-list.html</loc>
-    <lastmod>2026-08-05</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://packmatesai.com/rome-packing-list.html</loc>
-    <lastmod>2026-08-05</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://packmatesai.com/thailand-packing-list.html</loc>
-    <lastmod>2026-08-05</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://packmatesai.com/hawaii-packing-list.html</loc>
-    <lastmod>2026-08-05</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://packmatesai.com/las-vegas-packing-list.html</loc>
-    <lastmod>2026-08-05</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://packmatesai.com/costa-rica-packing-list.html</loc>
-    <lastmod>2026-08-05</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://packmatesai.com/signup.html</loc>
-    <lastmod>2026-08-05</lastmod>
+    <loc>https://packmatesai.com/cruise-packing-list.html</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/disney-world-packing-list.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/dubai-packing-list.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/family-packing-list.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/greece-packing-list.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/hawaii-packing-list.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/iceland-packing-list.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/italy-packing-list.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/japan-packing-list.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/las-vegas-packing-list.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/london-packing-list.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/mexico-packing-list.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/new-york-packing-list.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/packing-assistant-de.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://packmatesai.com/packing-assistant.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://packmatesai.com/packing-assistant-es.html"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://packmatesai.com/packing-assistant-uk.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://packmatesai.com/packing-assistant-pt.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://packmatesai.com/packing-assistant-de.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://packmatesai.com/packing-assistant-fr.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://packmatesai.com/packing-assistant-ja.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://packmatesai.com/packing-assistant.html"/>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/packing-assistant-es.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://packmatesai.com/packing-assistant.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://packmatesai.com/packing-assistant-es.html"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://packmatesai.com/packing-assistant-uk.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://packmatesai.com/packing-assistant-pt.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://packmatesai.com/packing-assistant-de.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://packmatesai.com/packing-assistant-fr.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://packmatesai.com/packing-assistant-ja.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://packmatesai.com/packing-assistant.html"/>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/packing-assistant-fr.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://packmatesai.com/packing-assistant.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://packmatesai.com/packing-assistant-es.html"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://packmatesai.com/packing-assistant-uk.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://packmatesai.com/packing-assistant-pt.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://packmatesai.com/packing-assistant-de.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://packmatesai.com/packing-assistant-fr.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://packmatesai.com/packing-assistant-ja.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://packmatesai.com/packing-assistant.html"/>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/packing-assistant-ja.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://packmatesai.com/packing-assistant.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://packmatesai.com/packing-assistant-es.html"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://packmatesai.com/packing-assistant-uk.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://packmatesai.com/packing-assistant-pt.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://packmatesai.com/packing-assistant-de.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://packmatesai.com/packing-assistant-fr.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://packmatesai.com/packing-assistant-ja.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://packmatesai.com/packing-assistant.html"/>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/packing-assistant-pt.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://packmatesai.com/packing-assistant.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://packmatesai.com/packing-assistant-es.html"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://packmatesai.com/packing-assistant-uk.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://packmatesai.com/packing-assistant-pt.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://packmatesai.com/packing-assistant-de.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://packmatesai.com/packing-assistant-fr.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://packmatesai.com/packing-assistant-ja.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://packmatesai.com/packing-assistant.html"/>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/packing-assistant-uk.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://packmatesai.com/packing-assistant.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://packmatesai.com/packing-assistant-es.html"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://packmatesai.com/packing-assistant-uk.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://packmatesai.com/packing-assistant-pt.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://packmatesai.com/packing-assistant-de.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://packmatesai.com/packing-assistant-fr.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://packmatesai.com/packing-assistant-ja.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://packmatesai.com/packing-assistant.html"/>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/packing-assistant.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://packmatesai.com/packing-assistant.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://packmatesai.com/packing-assistant-es.html"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://packmatesai.com/packing-assistant-uk.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://packmatesai.com/packing-assistant-pt.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://packmatesai.com/packing-assistant-de.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://packmatesai.com/packing-assistant-fr.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://packmatesai.com/packing-assistant-ja.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://packmatesai.com/packing-assistant.html"/>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/packing-guide.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/packing-list-app.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/packing-list-generator-de.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://packmatesai.com/packing-list-generator.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://packmatesai.com/packing-list-generator-es.html"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://packmatesai.com/packing-list-generator-uk.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://packmatesai.com/packing-list-generator-pt.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://packmatesai.com/packing-list-generator-de.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://packmatesai.com/packing-list-generator-fr.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://packmatesai.com/packing-list-generator-ja.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://packmatesai.com/packing-list-generator.html"/>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/packing-list-generator-es.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://packmatesai.com/packing-list-generator.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://packmatesai.com/packing-list-generator-es.html"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://packmatesai.com/packing-list-generator-uk.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://packmatesai.com/packing-list-generator-pt.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://packmatesai.com/packing-list-generator-de.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://packmatesai.com/packing-list-generator-fr.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://packmatesai.com/packing-list-generator-ja.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://packmatesai.com/packing-list-generator.html"/>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/packing-list-generator-fr.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://packmatesai.com/packing-list-generator.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://packmatesai.com/packing-list-generator-es.html"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://packmatesai.com/packing-list-generator-uk.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://packmatesai.com/packing-list-generator-pt.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://packmatesai.com/packing-list-generator-de.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://packmatesai.com/packing-list-generator-fr.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://packmatesai.com/packing-list-generator-ja.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://packmatesai.com/packing-list-generator.html"/>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/packing-list-generator-ja.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://packmatesai.com/packing-list-generator.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://packmatesai.com/packing-list-generator-es.html"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://packmatesai.com/packing-list-generator-uk.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://packmatesai.com/packing-list-generator-pt.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://packmatesai.com/packing-list-generator-de.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://packmatesai.com/packing-list-generator-fr.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://packmatesai.com/packing-list-generator-ja.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://packmatesai.com/packing-list-generator.html"/>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/packing-list-generator-pt.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://packmatesai.com/packing-list-generator.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://packmatesai.com/packing-list-generator-es.html"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://packmatesai.com/packing-list-generator-uk.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://packmatesai.com/packing-list-generator-pt.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://packmatesai.com/packing-list-generator-de.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://packmatesai.com/packing-list-generator-fr.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://packmatesai.com/packing-list-generator-ja.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://packmatesai.com/packing-list-generator.html"/>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/packing-list-generator-uk.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://packmatesai.com/packing-list-generator.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://packmatesai.com/packing-list-generator-es.html"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://packmatesai.com/packing-list-generator-uk.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://packmatesai.com/packing-list-generator-pt.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://packmatesai.com/packing-list-generator-de.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://packmatesai.com/packing-list-generator-fr.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://packmatesai.com/packing-list-generator-ja.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://packmatesai.com/packing-list-generator.html"/>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/packing-list-generator.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://packmatesai.com/packing-list-generator.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://packmatesai.com/packing-list-generator-es.html"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://packmatesai.com/packing-list-generator-uk.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://packmatesai.com/packing-list-generator-pt.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://packmatesai.com/packing-list-generator-de.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://packmatesai.com/packing-list-generator-fr.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://packmatesai.com/packing-list-generator-ja.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://packmatesai.com/packing-list-generator.html"/>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/paris-packing-list.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/portugal-packing-list.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/rome-packing-list.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/shared-packing-list-app.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/signup.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/singapore-packing-list.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/south-korea-packing-list.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/spain-packing-list.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/thailand-packing-list.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/travel-app-i-use-before-every-trip.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/vietnam-packing-list.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/welcome.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
   </url>
 </urlset>
