@@ -6,6 +6,7 @@ struct HomeView: View {
     @State private var viewModel = HomeViewModel()
     @State private var showingNotifications = false
     @State private var language = LanguageManager.shared
+    @Environment(AppState.self) private var appState
 
     var body: some View {
         NavigationStack {
@@ -20,7 +21,12 @@ struct HomeView: View {
             .toolbar(.hidden, for: .navigationBar)
             .toolbarBackground(Brand.bg, for: .navigationBar)
             .sheet(isPresented: $showingNotifications) { NotificationsView() }
-            .task { await viewModel.load() }
+            .task {
+                await viewModel.load()
+                // Whatever the outcome, the splash has waited long enough —
+                // this is the moment there is something on screen to show.
+                appState.initialContentReady = true
+            }
             .refreshable { await viewModel.load() }
             .alert("Error", isPresented: .init(get: { viewModel.errorMessage != nil }, set: { _ in viewModel.errorMessage = nil })) {
                 Button("OK") {}

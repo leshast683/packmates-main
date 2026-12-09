@@ -18,6 +18,18 @@ final class AppState {
     private(set) var route: Route = .loading
     let authService = AuthService()
 
+    /// False until the first signed-in screen actually has something to
+    /// show. The session check finishing is NOT the same moment: route
+    /// flipped to .loggedIn as soon as Supabase answered, the splash came
+    /// down, and Home then put up a second loading screen of its own
+    /// while it fetched trips. Two waits, two loading screens, for one
+    /// launch. RootView keeps the splash up until this is true, so there
+    /// is one.
+    ///
+    /// Set on success OR failure — this gates a splash, so a failed load
+    /// must still let the app through to show whatever it can.
+    var initialContentReady = false
+
     /// Set by SignupView right after a successful registration - the
     /// ONLY signal that gates the Welcome Tour (RootView's LoggedInGate),
     /// matching web's signup.html, which redirects straight to

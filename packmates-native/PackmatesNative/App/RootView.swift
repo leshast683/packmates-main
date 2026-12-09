@@ -22,8 +22,28 @@ struct RootView: View {
             case .loggedOut:
                 WelcomeView()
             case .loggedIn:
-                LoggedInGate()
-                    .environment(tabRouter)
+                /* The splash stays up over the signed-in UI until it has
+                   something to show, rather than coming down the moment
+                   the session check resolves and leaving Home to put up a
+                   second loading screen. One wait, one splash. */
+                ZStack {
+                    LoggedInGate()
+                        .environment(tabRouter)
+                    if !appState.initialContentReady {
+                        SplashView()
+                            .transition(.opacity)
+                            .zIndex(1)
+                    }
+                }
+                .animation(.easeOut(duration: 0.25), value: appState.initialContentReady)
+                /* Failsafe: nothing should be able to strand the user on a
+                   splash. If the first load hangs — no network, a wedged
+                   request — this lets the UI through anyway, and Home
+                   shows its own empty or loading state from there. */
+                .task {
+                    try? await Task.sleep(for: .seconds(6))
+                    appState.initialContentReady = true
+                }
             }
 
             if showLangSwitchSplash, let code = langSwitchCode {
@@ -73,10 +93,13 @@ private struct LoggedInGate: View {
 
     var body: some View {
         if appState.justSignedUp {
+            /* The tour replaces Home entirely, so nothing else would ever
+               flip this and the splash would sit on top of the tour. */
             WelcomeTourView(
                 onCreateTrip: { appState.justSignedUp = false; tabRouter.selected = .newTrip },
                 onExplore: { appState.justSignedUp = false; tabRouter.selected = .home }
             )
+            .onAppear { appState.initialContentReady = true }
         } else {
             MainTabView()
         }
@@ -106,6 +129,15 @@ private struct SplashView: View {
                 } else {
                     Brand.navyDeep
                 }
+
+                // Sits just under the "Loading" text baked into splash_bg.jpg
+                // (both the app icon and that word are part of the image
+                // itself, not drawn separately here) - this fraction matches
+                // where that text falls in the source art.
+                ProgressView()
+                    .progressViewStyle(.circular)
+                    .tint(Brand.green)
+                    .position(x: geo.size.width / 2, y: geo.size.height * 0.465)
 
             }
         }
