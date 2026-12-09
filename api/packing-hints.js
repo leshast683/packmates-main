@@ -201,6 +201,7 @@ Rules:
       • Business: "USB Drive" (usb_drive). "Mini Sewing Kit" (sewing_kit) for Business or any trip over 5 days.
       • Trips longer than 8 days: "Laundry Bag" (laundry_bag).
       • Trips over 5 days, or any trip with repeated repacking (Road Trip, Cruise, by train): "Packing Cubes" (packing_cubes).
+      • Somewhere a printed booking still helps — a remote lodge, a cabin, a hostel, anywhere patchy signal makes an online check-in unreliable: "Lodge Confirmation" (lodge_confirmation).
       • Anything but a hot forecast, or any Business trip: "Cardigan" (cardigan).
       • A high-altitude destination (Cusco, La Paz, Lhasa, the Andes or Himalaya, a mountain trek or a ski resort well above 2500m) where the trip also involves Hiking, Camping or Skiing: "Altitude Sickness Tablets" (altitude_tablets). Judge the altitude from the destination yourself — the trip data does not carry it. Skip this entirely for a city at sea level.
       • Any trip, if it genuinely helps: "Pain Relievers" (pain_relievers), "Ziplock Bags" (ziplock_bags), "Printed Boarding Pass" (boarding_pass), "Hand Cream" (hand_cream), "Antibacterial Wipes" (antibacterial_wipes), "Travel Insurance Documents" (travel_insurance) — especially on a long, international, adventurous or winter-sports trip.

@@ -1345,6 +1345,7 @@ enum PackingIconNames {
         "lingerie": "icon_item_lingerie",
         "lip_balm": "icon_item_lip_balm",
         "loafers": "icon_item_loafers",
+        "lodge_confirmation": "icon_item_lodge_confirmation",
         "long_sleeve": "icon_item_long_sleeve",
         "makeup_palette": "icon_item_makeup_palette",
         "makeup_remover": "icon_item_makeup_remover",

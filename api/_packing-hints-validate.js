@@ -170,6 +170,10 @@ const CONDITIONAL_SHELF_ITEMS = [
     /* Earn their space once there is enough to organise, or enough
        stops to keep repacking — a weekend in one hotel does not. */
     { icon: 'packing_cubes',  name: 'packing cubes',  ok: t => t.days > 5 || t.roadTrip || t.cruise || t.train },
+    /* A printed booking is worth having anywhere check-in might not find
+       you online — no condition narrow enough to be worth writing, so the
+       prompt decides. */
+    { icon: 'lodge_confirmation', name: 'lodge confirmation', ok: () => true },
 ];
 
 function shelfItemAllowed(item, trip) {

@@ -57,6 +57,7 @@ altitude_tablets:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><i
 travel_insurance:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_travel_insurance.png" x="0" y="0" width="20" height="20"/></svg>`,
 travel_mug:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_travel_mug.png" x="0" y="0" width="20" height="20"/></svg>`,
 packing_cubes:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_packing_cubes.png" x="0" y="0" width="20" height="20"/></svg>`,
+lodge_confirmation:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_lodge_confirmation.png" x="0" y="0" width="20" height="20"/></svg>`,
 evening_outfit:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_evening_outfit.png" x="0" y="0" width="20" height="20"/></svg>`,
 gaiters:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_gaiters.png" x="0" y="0" width="20" height="20"/></svg>`,
 sewing_kit:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_sewing_kit.png" x="0" y="0" width="20" height="20"/></svg>`,
@@ -332,6 +333,11 @@ function getItemIcon(name, cat, gender) {
   if (n === 'keys' || n === 'key')                       return PACKING_ICONS.keys;
   if (n.includes('guidebook') || n.includes('travel guide'))      return PACKING_ICONS.travel_guidebook;
   if (n.includes('notebook'))                                      return PACKING_ICONS.notebook;
+  /* Above the plain 'book' rule, which otherwise claims "Hotel Booking"
+     and hands it a paperback. A stay confirmation is a document. */
+  if (n.includes('lodge') || n.includes('hotel confirmation') || n.includes('hotel booking')
+      || n.includes('accommodation') || n.includes('booking confirmation')
+      || n.includes('stay confirmation') || n.includes('reservation')) return PACKING_ICONS.lodge_confirmation;
   if (n.includes('book'))                                          return PACKING_ICONS.book;
   // Electronics
   if (n.includes('laptop charger'))                      return PACKING_ICONS.laptop_charger;

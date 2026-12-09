@@ -86,6 +86,9 @@ enum PackingIcons {
         "thermos": "travel_mug",
         "packing cubes": "packing_cubes",
         "packing cube": "packing_cubes",
+        "lodge confirmation": "lodge_confirmation",
+        "hotel confirmation": "lodge_confirmation",
+        "accommodation confirmation": "lodge_confirmation",
         // Matches the web rule added for the destination guides. The
         // substring pass would reach for Thermal Underwear on "layer".
         "light layer": "leather_jacket",
