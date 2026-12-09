@@ -65,6 +65,9 @@ struct ProfileView: View {
         .onReceive(NotificationCenter.default.publisher(for: .packmatesDidChange)) { _ in
             profileRefresh.schedule { await viewModel.load() }
         }
+        .onReceive(NotificationCenter.default.publisher(for: .suggestedTotalDidChange)) { _ in
+            profileRefresh.schedule { await viewModel.load() }
+        }
         /* Every tab stays mounted for the whole session, so this alert
            presents over whatever is actually on screen — a background
            refresh of the profile failing put "Couldn't load your profile"

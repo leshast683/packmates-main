@@ -23,3 +23,26 @@ enum LastTripStore {
         UserDefaults.standard.removeObject(forKey: key(userId: userId))
     }
 }
+
+/// What the packing list last counted as this trip's suggested total.
+///
+/// Mirrors web, where packing-list.js writes `suggestedTotal` into
+/// `pm_pack_<tripId>` and profile.html simply reads it back rather than
+/// recomputing. Recomputing is what made Profile disagree: it used the
+/// viewer's own gender instead of the trip's resolved one, and it could
+/// run before anything had fetched the live forecast — so a trip the
+/// packing list called 92 showed as 90 under "Recent Packing Lists".
+enum SuggestedTotalStore {
+    private static func key(_ tripId: String) -> String { "pm_pack_total_\(tripId)" }
+
+    static func get(tripId: String) -> Int? {
+        let value = UserDefaults.standard.integer(forKey: key(tripId))
+        return value > 0 ? value : nil
+    }
+
+    static func set(_ total: Int, tripId: String) {
+        guard total > 0, get(tripId: tripId) != total else { return }
+        UserDefaults.standard.set(total, forKey: key(tripId))
+        NotificationCenter.default.post(name: .suggestedTotalDidChange, object: nil)
+    }
+}

@@ -27,6 +27,12 @@ extension Notification.Name {
     /// still sitting there (and still the Home hero's current trip) until
     /// the app restarted.
     static let tripsDidChange = Notification.Name("packmates.tripsDidChange")
+
+    /// The packing list recomputed a trip's suggested total. Profile reads
+    /// that stored number rather than recomputing, and its own load can
+    /// easily win the race against the list's first render — so without
+    /// this it showed the fallback count until something else refreshed it.
+    static let suggestedTotalDidChange = Notification.Name("packmates.suggestedTotalDidChange")
 }
 
 /// Collapses a burst of changes into one refresh.

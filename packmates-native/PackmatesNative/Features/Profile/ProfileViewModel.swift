@@ -275,7 +275,13 @@ final class ProfileViewModel {
                 dismissed: state?.dismissed ?? [],
                 customItems: state?.customItems ?? [:]
             )
-            return ProfileRecentTrip(trip: t, packed: packed, total: suggested.count)
+            /* Prefer what the packing list itself last counted — it knows
+               the trip's resolved list gender and has the live forecast
+               in hand, neither of which this recomputation does. The
+               engine count stays as the fallback for a trip whose list
+               has never been opened. */
+            let total = SuggestedTotalStore.get(tripId: t.id) ?? suggested.count
+            return ProfileRecentTrip(trip: t, packed: packed, total: total)
         }
     }
 
