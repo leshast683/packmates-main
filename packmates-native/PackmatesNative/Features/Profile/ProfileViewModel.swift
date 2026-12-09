@@ -64,6 +64,7 @@ final class ProfileViewModel {
     private let badgeLevelsService = BadgeLevelsService()
     private let authService = AuthService()
     private let tripRepository = TripRepository()
+    private let discoverRepository = DiscoverRepository()
     private(set) var userId: UUID?
     private(set) var userEmail: String?
 
@@ -104,7 +105,8 @@ final class ProfileViewModel {
         let packingStateRepository = PackingStateRepository()
         var states: [String: PackingState] = [:]
         for t in owned {
-            if let state = try? await packingStateRepository.fetch(tripId: t.id, userId: session.user.id) {
+            // Cache-first — see BadgeLevelsService for why.
+            if let state = await packingStateRepository.currentState(tripId: t.id, userId: session.user.id) {
                 states[t.id] = state
             }
         }
@@ -122,7 +124,13 @@ final class ProfileViewModel {
                 for m in members where m.userId != session.user.id { packmates.insert(m.userId) }
             }
         }
-        statPackmates = packmates.count
+        /* Real trip-mates PLUS Discover follows, matching profile.html,
+           which stitches the two together. Counting only the real ones
+           meant tapping "+ Packmate" in Discover never moved this. */
+        let followed = (try? await supabase.auth.session.user.id).map { uid in
+            Task { await discoverRepository.followedCount(userId: uid) }
+        }
+        statPackmates = packmates.count + ((await followed?.value) ?? 0)
     }
 
     private static let dateOnlyFormatter: DateFormatter = {

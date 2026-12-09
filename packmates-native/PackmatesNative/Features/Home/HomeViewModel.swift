@@ -189,7 +189,8 @@ final class HomeViewModel {
         guard let userId = try? await supabase.auth.session.user.id else { return }
         var total = 0
         for owned in trips {
-            let state = try? await packingStateRepository.fetch(tripId: owned.id, userId: userId)
+            // Cache-first — see BadgeLevelsService for why.
+            let state = await packingStateRepository.currentState(tripId: owned.id, userId: userId)
             total += state?.itemState.values.filter(\.packed).count ?? 0
         }
         statPacked = total

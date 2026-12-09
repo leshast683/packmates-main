@@ -16,7 +16,12 @@ actor BadgeLevelsService {
         let trips = (try? await tripRepository.fetchTrips()) ?? []
         var total = 0
         for owned in trips {
-            if let state = try? await packingStateRepository.fetch(tripId: owned.trip.id, userId: userId) {
+            // currentState, not fetch: this runs right after the user
+            // packed something, and `fetch` goes to the network — which
+            // still holds the pre-edit row until the 2s write debounce
+            // fires. The level would move a beat late, or not at all if
+            // they kept tapping.
+            if let state = await packingStateRepository.currentState(tripId: owned.trip.id, userId: userId) {
                 total += state.itemState.values.filter(\.packed).count
             }
         }

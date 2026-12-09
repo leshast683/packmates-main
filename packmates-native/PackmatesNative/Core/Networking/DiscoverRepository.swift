@@ -162,6 +162,25 @@ actor DiscoverRepository {
         return !rows.isEmpty
     }
 
+    /// How many Community Travelers this user has tapped "+ Packmate" on.
+    ///
+    /// profile.html counts these toward the Packmates stat alongside the
+    /// real `get_my_packmates()` ones — see its comment about the two
+    /// being "stitched together". Native only ever counted the real ones,
+    /// so following someone from Discover changed nothing on Profile.
+    func followedCount(userId: UUID) async -> Int {
+        struct Row: Decodable { let travelerKey: String
+            enum CodingKeys: String, CodingKey { case travelerKey = "traveler_key" }
+        }
+        let rows: [Row] = (try? await supabase
+            .from("followed_travelers")
+            .select("traveler_key")
+            .eq("user_id", value: userId)
+            .execute()
+            .value) ?? []
+        return rows.count
+    }
+
     func setFollowing(userId: UUID, followKey: String, following: Bool) async {
         struct Row: Encodable {
             let userId: UUID
