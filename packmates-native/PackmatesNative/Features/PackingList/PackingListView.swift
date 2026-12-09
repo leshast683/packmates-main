@@ -224,6 +224,32 @@ struct PackingListView: View {
             Image(systemName: "person.2.fill").font(.system(size: 11)).foregroundStyle(Brand.tealA)
             Text(collabLabel).font(.montserrat(size: 12)).foregroundStyle(Brand.tealA)
             Spacer()
+
+            /* The manual catch-up, same as web's "Update collaborative
+               list". The live channel only delivers while both people are
+               in the list at the same moment — for two people packing for
+               one trip that's almost never, so without this there was no
+               way to see what a trip-mate had already packed. */
+            Button {
+                Task { await viewModel.syncSharedPackState() }
+            } label: {
+                Image(systemName: "arrow.clockwise")
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(Brand.tealA)
+                    .rotationEffect(.degrees(viewModel.isSyncingShared ? 360 : 0))
+                    .animation(
+                        viewModel.isSyncingShared
+                            ? .linear(duration: 0.7).repeatForever(autoreverses: false)
+                            : .default,
+                        value: viewModel.isSyncingShared
+                    )
+                    .frame(width: 22, height: 22)
+                    .background(Brand.tealA.opacity(0.14), in: Circle())
+            }
+            .buttonStyle(.plain)
+            .disabled(viewModel.isSyncingShared)
+            .accessibilityLabel(language.tr("pack.collab.refreshTitle"))
+
             Circle().fill(Brand.tealA).frame(width: 7, height: 7)
         }
         .padding(.horizontal, 14).padding(.vertical, 8)

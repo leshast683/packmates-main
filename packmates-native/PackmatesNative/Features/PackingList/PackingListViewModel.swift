@@ -45,6 +45,8 @@ final class PackingListViewModel {
     /// trip — mirrors web's mutable `listGender` in packing-list.js.
     /// Names of the other real trip members, regardless of who is online.
     private(set) var tripMateNames: [String] = []
+    /// Drives the collab bar's refresh button spinner.
+    private(set) var isSyncingShared = false
     private var listGender: Gender = ""
 
     /* ── AI hints ─────────────────────────────────────────────────────
@@ -198,6 +200,37 @@ final class PackingListViewModel {
         let resolved: Gender = isShared ? Self.sharedGender(for: members, myGender: userGender) : userGender
         guard listGender != resolved else { return }
         listGender = resolved
+        rebuildList(liveWeather: nil)
+    }
+
+    /// Pull in what trip-mates have packed, on demand.
+    ///
+    /// The live broadcast channel only delivers while both people are in
+    /// the list at the same moment, which for two people packing for one
+    /// trip is almost never — so without this there was no way at all to
+    /// see what someone else had already packed. Port of web's
+    /// `_syncSharedPackState()` / "Update collaborative list" button.
+    ///
+    /// Merges `packed`/`qty` only. dismissed and customItems are personal
+    /// curation; the server doesn't return them and the live path never
+    /// merged them either.
+    func syncSharedPackState() async {
+        guard let userId else { return }
+        isSyncingShared = true
+        defer { isSyncingShared = false }
+
+        let rows = await packingStateRepository.fetchTripPackingStates(tripId: trip.id)
+        var changed = false
+        for row in rows where row.userId != userId {
+            for (key, remote) in row.itemState {
+                let mine = itemState[key]
+                guard mine?.packed != remote.packed else { continue }
+                itemState[key] = ItemState(packed: remote.packed, qty: remote.qty > 0 ? remote.qty : (mine?.qty ?? 1))
+                changed = true
+            }
+        }
+        guard changed else { return }
+        save()
         rebuildList(liveWeather: nil)
     }
 

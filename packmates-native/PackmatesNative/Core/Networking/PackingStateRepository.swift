@@ -117,6 +117,34 @@ actor PackingStateRepository {
         }
     }
 
+    /// Every member's item_state for a shared trip.
+    ///
+    /// packing_state's RLS only ever grants a SELECT on your own row, so
+    /// this is the only way to see what a trip-mate packed. The live
+    /// broadcast channel delivers changes while both people happen to be
+    /// online at the same moment — which, for two people packing for the
+    /// same trip, is almost never. Port of web's
+    /// `DB.getTripPackingStates()` (migration 20261202000001).
+    ///
+    /// Returns item_state only. dismissed/custom_items stay personal list
+    /// curation and are deliberately not shared, server-side.
+    func fetchTripPackingStates(tripId: String) async -> [(userId: UUID, itemState: [String: ItemState])] {
+        struct Row: Decodable {
+            let userId: UUID
+            let itemState: [String: ItemState]?
+            enum CodingKeys: String, CodingKey { case userId = "user_id", itemState = "item_state" }
+        }
+        struct Params: Encodable {
+            let pTripId: String
+            enum CodingKeys: String, CodingKey { case pTripId = "p_trip_id" }
+        }
+        let rows: [Row] = (try? await supabase
+            .rpc("get_trip_packing_states", params: Params(pTripId: tripId))
+            .execute()
+            .value) ?? []
+        return rows.map { ($0.userId, $0.itemState ?? [:]) }
+    }
+
     /// Cache-first read, for callers that only need "what does this user's
     /// list look like right now" and are refreshing in response to a local
     /// edit. `fetch` always goes to the network and would hand back the

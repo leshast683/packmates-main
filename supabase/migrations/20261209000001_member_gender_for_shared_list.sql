@@ -13,7 +13,13 @@
 -- Clients treat the column as optional and fall back to the old union
 -- when it's absent or null, so an un-migrated project keeps working and a
 -- member who never set a gender doesn't silently narrow anyone's list.
-CREATE OR REPLACE FUNCTION get_trip_member_profiles(p_trip_id TEXT)
+-- DROP first, not CREATE OR REPLACE: adding a column to RETURNS TABLE is
+-- a return-type change, and Postgres rejects that with "cannot change
+-- return type of existing function". Nothing holds a dependency on this
+-- function (clients call it over PostgREST), so dropping is safe.
+DROP FUNCTION IF EXISTS get_trip_member_profiles(TEXT);
+
+CREATE FUNCTION get_trip_member_profiles(p_trip_id TEXT)
 RETURNS TABLE (user_id UUID, name TEXT, avatar TEXT, role TEXT, gender TEXT)
 LANGUAGE sql SECURITY DEFINER STABLE
 AS $$
