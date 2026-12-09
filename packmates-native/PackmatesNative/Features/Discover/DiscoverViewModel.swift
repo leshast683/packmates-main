@@ -41,6 +41,9 @@ final class DiscoverViewModel {
         let key = traveler.followKey
         let nowFollowing = !followedKeys.contains(key)
         if nowFollowing { followedKeys.insert(key) } else { followedKeys.remove(key) }
-        Task { await discoverRepository.setFollowing(userId: userId, followKey: key, following: nowFollowing) }
+        Task {
+            await discoverRepository.setFollowing(userId: userId, followKey: key, following: nowFollowing)
+            NotificationCenter.default.post(name: .packmatesDidChange, object: nil)
+        }
     }
 }

@@ -7,6 +7,7 @@ struct HomeView: View {
     @State private var showingNotifications = false
     @State private var language = LanguageManager.shared
     @Environment(AppState.self) private var appState
+    @State private var refreshCoalescer = RefreshCoalescer()
 
     var body: some View {
         NavigationStack {
@@ -28,6 +29,13 @@ struct HomeView: View {
                 appState.initialContentReady = true
             }
             .refreshable { await viewModel.load() }
+            /* Every tab stays mounted, so `.task` fires once per launch and
+               the progress ring would otherwise still show the number it
+               read at startup. Coalesced so a run of checkboxes is one
+               refresh, not one per tap. */
+            .onReceive(NotificationCenter.default.publisher(for: .packingStateDidChange)) { _ in
+                refreshCoalescer.schedule { await viewModel.load() }
+            }
             .alert("Error", isPresented: .init(get: { viewModel.errorMessage != nil }, set: { _ in viewModel.errorMessage = nil })) {
                 Button("OK") {}
             } message: {

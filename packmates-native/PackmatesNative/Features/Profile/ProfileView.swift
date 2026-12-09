@@ -25,6 +25,7 @@ struct ProfileView: View {
     @State private var showProComingSoon = false
     @State private var heroVideoURL = Self.heroVideoURL
     @State private var language = LanguageManager.shared
+    @State private var profileRefresh = RefreshCoalescer()
 
     var body: some View {
         ScrollView {
@@ -54,6 +55,15 @@ struct ProfileView: View {
         .ignoresSafeArea(edges: .top)
         .background(Brand.bg)
         .task { await viewModel.load() }
+        /* Explorer level, items-packed and the Recent Packing Lists totals
+           all derive from packing state; the packmates count from who you
+           follow. Both were read once at launch. */
+        .onReceive(NotificationCenter.default.publisher(for: .packingStateDidChange)) { _ in
+            profileRefresh.schedule { await viewModel.load() }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .packmatesDidChange)) { _ in
+            profileRefresh.schedule { await viewModel.load() }
+        }
         .alert("Error", isPresented: .constant(viewModel.errorMessage != nil)) {
             Button("OK") { viewModel.errorMessage = nil }
         } message: {
@@ -250,16 +260,26 @@ struct ProfileView: View {
         return language.tr("profile.hero.greetingWithName", ["name": name])
     }
 
+    /// These fields sit on a dark panel over the cover photo, and SwiftUI
+    /// renders an unstyled placeholder in its default secondary grey —
+    /// which on that background is effectively invisible, so the fields
+    /// read as blank rather than as "tell us where you're based". A
+    /// styled `prompt` is the only way to colour it; `.foregroundStyle`
+    /// on the TextField colours the typed text, not the placeholder.
+    private static func prompt(_ text: String) -> Text {
+        Text(text).foregroundColor(.white.opacity(0.62))
+    }
+
     private var editFields: some View {
         VStack(alignment: .leading, spacing: 10) {
-            TextField(language.tr("profile.hero.namePlaceholder"), text: $editName)
+            TextField("", text: $editName, prompt: Self.prompt(language.tr("profile.hero.namePlaceholder")))
                 .textFieldStyle(.plain)
                 .font(.montserrat(.semibold, size: 14)).foregroundStyle(.white)
                 .padding(.horizontal, 14).padding(.vertical, 13)
                 .frame(maxWidth: .infinity)
                 .background(.black.opacity(0.28), in: RoundedRectangle(cornerRadius: 11))
 
-            TextField(language.tr("profile.hero.locationPlaceholder"), text: $editLocation)
+            TextField("", text: $editLocation, prompt: Self.prompt(language.tr("profile.hero.locationPlaceholder")))
                 .textFieldStyle(.plain)
                 .font(.montserrat(size: 13)).foregroundStyle(.white)
                 .padding(.horizontal, 14).padding(.vertical, 13)
@@ -267,7 +287,7 @@ struct ProfileView: View {
                 .background(.black.opacity(0.28), in: RoundedRectangle(cornerRadius: 11))
 
             ZStack(alignment: .trailing) {
-                TextField(language.tr("profile.hero.bioPlaceholder"), text: $editBio)
+                TextField("", text: $editBio, prompt: Self.prompt(language.tr("profile.hero.bioPlaceholder")))
                     .textFieldStyle(.plain)
                     .font(.montserrat(size: 13)).foregroundStyle(.white)
                     .padding(.horizontal, 14).padding(.vertical, 13)

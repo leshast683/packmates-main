@@ -101,9 +101,33 @@ actor PackingStateRepository {
     /// the web app's savePackState() exactly.
     func save(tripId: String, userId: UUID, state: PackingState) async {
         await syncGuard.markDirty(tripId)
+        /* Seed the cache and announce the change NOW, not after the 2s
+           write debounce. The local state is already correct — waiting for
+           the server round trip would mean Home's progress ring and
+           Profile's level lagged two seconds behind the checkbox, and any
+           listener that re-read in the meantime would read the stale row
+           back. Everything that mutates packing state funnels through
+           here, so this is the one place that has to do it. */
+        await MainActor.run {
+            Self.cached[Self.cacheKey(tripId: tripId, userId: userId)] = state
+            NotificationCenter.default.post(name: .packingStateDidChange, object: nil)
+        }
         await debouncer(for: tripId).debounce { [self] in
             await self.persistNow(tripId: tripId, userId: userId, state: state)
         }
+    }
+
+    /// Cache-first read, for callers that only need "what does this user's
+    /// list look like right now" and are refreshing in response to a local
+    /// edit. `fetch` always goes to the network and would hand back the
+    /// pre-edit row during the write debounce.
+    func currentState(tripId: String, userId: UUID) async -> PackingState? {
+        // cacheKey/cached are @MainActor (see their doc comment), so both
+        // the key and the lookup have to happen over there.
+        if let hit = await MainActor.run(body: {
+            Self.cached[Self.cacheKey(tripId: tripId, userId: userId)]
+        }) { return hit }
+        return try? await fetch(tripId: tripId, userId: userId)
     }
 
     private func persistNow(tripId: String, userId: UUID, state: PackingState) async {

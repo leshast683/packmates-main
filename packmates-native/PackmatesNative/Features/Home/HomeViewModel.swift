@@ -196,7 +196,13 @@ final class HomeViewModel {
     }
 
     static func packedAndTotal(trip: Trip, userId: UUID, userGender: Gender, packingStateRepository: PackingStateRepository) async -> (packed: Int, total: Int) {
-        guard let state = try? await packingStateRepository.fetch(tripId: trip.id, userId: userId) else { return (0, 0) }
+        /* A missing or unreadable packing_state row used to short-circuit to
+           (0, 0), which rendered as "0 of 0" for a trip nobody had opened
+           yet — as if it had no items rather than none packed. Only `packed`
+           depends on that row; the total is the engine's, and it's knowable
+           from the trip alone. */
+        let state = await packingStateRepository.currentState(tripId: trip.id, userId: userId)
+            ?? PackingState(itemState: [:], dismissed: [], customItems: [:], finished: false)
         let profile = TripProfileBuilder.build(
             TripProfileInput(destination: trip.destination, fromDate: trip.fromDate, destinationCountry: trip.destinationCountry, activityCategories: trip.activityCategories, id: trip.id, weatherTags: trip.weatherTags)
         )

@@ -116,6 +116,7 @@
 		A5E2227EAE1F078EB9948F77 /* DestinationBriefService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1E8BC52E3F725BE50B79FC2 /* DestinationBriefService.swift */; };
 		E97A5AA1E26087ED49CA88E8 /* PackingHintsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05D74AA1D1C71B1D144E22D0 /* PackingHintsService.swift */; };
 		BA605EA34B315818A9FF868B /* ContactSupportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 354D50CCA3B8AB98D118F466 /* ContactSupportService.swift */; };
+		B849DDBBC40DFE8120F78F0C /* PackingChangeBroadcast.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A271A2599477B54DD114B12 /* PackingChangeBroadcast.swift */; };
 		2CEACB67128359B37A528A73 /* ErrorLogService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A33460678389C63B1A1810E /* ErrorLogService.swift */; };
 		A62308DE1E8ACB43E7C82149 /* WeatherService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C2BF42A44961D14EC1CBCCF /* WeatherService.swift */; };
 		9FC93DF3C36B8E5BC3DAF870 /* TempUnitManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87461FDA7827B626C12A56F4 /* TempUnitManager.swift */; };
@@ -367,6 +368,7 @@
 		E1E8BC52E3F725BE50B79FC2 /* DestinationBriefService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DestinationBriefService.swift; sourceTree = "<group>"; };
 		05D74AA1D1C71B1D144E22D0 /* PackingHintsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackingHintsService.swift; sourceTree = "<group>"; };
 		354D50CCA3B8AB98D118F466 /* ContactSupportService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactSupportService.swift; sourceTree = "<group>"; };
+		5A271A2599477B54DD114B12 /* PackingChangeBroadcast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackingChangeBroadcast.swift; sourceTree = "<group>"; };
 		2A33460678389C63B1A1810E /* ErrorLogService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorLogService.swift; sourceTree = "<group>"; };
 		E43AF994A6E85DCC8F79C417 /* SessionPersistenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionPersistenceTests.swift; sourceTree = "<group>"; };
 		E4F4B10CE42B5A14718EE1BF /* OpenMeteoClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenMeteoClient.swift; sourceTree = "<group>"; };
@@ -723,6 +725,7 @@
 				E1E8BC52E3F725BE50B79FC2 /* DestinationBriefService.swift */,
 				05D74AA1D1C71B1D144E22D0 /* PackingHintsService.swift */,
 				354D50CCA3B8AB98D118F466 /* ContactSupportService.swift */,
+				5A271A2599477B54DD114B12 /* PackingChangeBroadcast.swift */,
 				2A33460678389C63B1A1810E /* ErrorLogService.swift */,
 				52BDBFA1D9D041453CB503A1 /* DeviceTokenRepository.swift */,
 				5BD2E6565A7C021DD4EB2CF1 /* DiscoverContentLoader.swift */,
@@ -1126,6 +1129,7 @@
 				F7C71B7707C97862C7F55F97 /* ContactSupportSheet.swift in Sources */,
 				C5051259F13C648D6CD38DC7 /* PackmatesListSheet.swift in Sources */,
 				BA605EA34B315818A9FF868B /* ContactSupportService.swift in Sources */,
+				B849DDBBC40DFE8120F78F0C /* PackingChangeBroadcast.swift in Sources */,
 				2CEACB67128359B37A528A73 /* ErrorLogService.swift in Sources */,
 				802ACDFB54E43E92709117F2 /* PushNotificationService.swift in Sources */,
 				35F3A60F3F504C18E133C012 /* RealtimeCollabManager.swift in Sources */,

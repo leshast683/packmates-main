@@ -191,12 +191,39 @@ final class ProfileViewModel {
 
     /// Port of profile.html's loadRecentTrips() - 4 most recent trips with
     /// their packed/total item counts.
+    ///
+    /// `total` is the number of items the engine SUGGESTS for the trip, not
+    /// the number the user has interacted with. It used to be
+    /// `itemState.count`, which only counts rows the user had touched, and
+    /// that produced two wrong readings at once: a trip nobody had opened
+    /// yet showed "0 of 0" instead of its real list length, and a trip where
+    /// every touched item happened to be packed showed "90 of 90" — 100% —
+    /// while the Home hero ring said 87% for the same trip, because the ring
+    /// was already counting suggested items. Same source for both now.
     private func computeRecentTrips(trips: [Trip], states: [String: PackingState]) {
         let sorted = trips.sorted { ($0.fromDate ?? "") > ($1.fromDate ?? "") }.prefix(4)
         recentTrips = sorted.map { t in
-            let itemState = states[t.id]?.itemState ?? [:]
+            let state = states[t.id]
+            let itemState = state?.itemState ?? [:]
             let packed = itemState.values.filter(\.packed).count
-            return ProfileRecentTrip(trip: t, packed: packed, total: itemState.count)
+            // Named tripProfile, not profile: `profile` is this view model's
+            // own user Profile, and shadowing it here is what made
+            // `profile.gender` resolve against the wrong type.
+            let tripProfile = TripProfileBuilder.build(
+                TripProfileInput(
+                    destination: t.destination, fromDate: t.fromDate,
+                    destinationCountry: t.destinationCountry,
+                    activityCategories: t.activityCategories,
+                    id: t.id, weatherTags: t.weatherTags
+                )
+            )
+            let suggested = PackingListEngine.suggestedItemKeys(
+                profile: tripProfile,
+                userGender: profile.gender ?? "",
+                dismissed: state?.dismissed ?? [],
+                customItems: state?.customItems ?? [:]
+            )
+            return ProfileRecentTrip(trip: t, packed: packed, total: suggested.count)
         }
     }
 
