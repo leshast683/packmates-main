@@ -1855,7 +1855,13 @@
                         </div>
                         <div class="byg-tile-text">${escapeHtml(text)}</div>
                     </div>`;
-                const img = (src) => `<img src="${src}" loading="lazy" style="width:74px;height:74px;object-fit:contain;">`;
+                /* alt="" on purpose, not an oversight: each icon sits
+                   beside its own visible byg-tile-label (Visa, Currency,
+                   Weather, Safety), so describing it would make a screen
+                   reader announce the same word twice. The attribute has
+                   to be present though — without it the filename gets
+                   read out instead. */
+                const img = (src) => `<img src="${src}" alt="" loading="lazy" style="width:74px;height:74px;object-fit:contain;">`;
                 bygBody.innerHTML = `<div class="byg-grid">
                     ${tile('byg-tile-visa',     img('img/byg_visa.png'),     tr('discover.brief.visa'),     b.visa||tr('tripPreview.brief.defaultVisa'))}
                     ${tile('byg-tile-currency', img('img/byg_currency.png'), tr('discover.brief.currency'), b.currency||tr('tripPreview.brief.defaultCurrency'))}
