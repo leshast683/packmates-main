@@ -31,6 +31,20 @@ actor WeatherService {
     static let rainCodes: Set<Int> = [51, 53, 55, 61, 63, 65, 80, 81, 82, 95, 96, 99]
     static let snowCodes: Set<Int> = [71, 73, 75, 77, 85, 86]
 
+    /// Trip dates are plain "YYYY-MM-DD" strings throughout. Parsed in the
+    /// LOCAL zone, not UTC, because the only thing done with them here is
+    /// comparing against today and handing the range back to the forecast
+    /// API — which is exactly what `new Date(fromDate + 'T00:00:00')` does
+    /// on web. (The engine's month extraction deliberately avoids Date
+    /// entirely; that's a different problem with a different answer.)
+    private static let isoDateFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateFormat = "yyyy-MM-dd"
+        f.calendar = Calendar(identifier: .gregorian)
+        f.locale = Locale(identifier: "en_US_POSIX")
+        return f
+    }()
+
     /// Returns nil if there's no usable cached-or-fresh forecast (no
     /// destination, geocoding failed, or the forecast fetch failed with
     /// nothing cached yet) — callers should build the profile from the
@@ -42,7 +56,12 @@ actor WeatherService {
             return cached.flags
         }
 
-        guard let daily = await Self.fetchDailyForecast(city: trip.destination, lang: trip.destinationLang ?? "en") else {
+        guard let daily = await Self.fetchDailyForecast(
+            city: trip.destination,
+            lang: trip.destinationLang ?? "en",
+            fromDate: trip.fromDate,
+            toDate: trip.toDate
+        ) else {
             // Matches the web app: a failed fetch doesn't clear an
             // existing cache, it just skips updating it.
             return cache[trip.id]?.flags ?? LiveWeatherStore.get(tripId: trip.id)
@@ -76,7 +95,29 @@ actor WeatherService {
         let daily: DailyForecast?
     }
 
-    private static func fetchDailyForecast(city: String, lang: String) async -> DailyForecast? {
+    /// The forecast for the TRIP's dates, not the next seven days.
+    ///
+    /// This asked for `forecast_days=7` from today, which is the exact bug
+    /// notifications.js documents having fixed on web: a trip a week out
+    /// had its packing list adapted to whatever the destination happens to
+    /// be doing right now. A Dec 16-23 Barcelona trip was being read off
+    /// Dec 9-15 — dry that week, wet during the trip — so native counted
+    /// 90 items where web counted 92.
+    ///
+    /// Skipped entirely, rather than fetched for an irrelevant window, for
+    /// a trip already finished or one starting more than 15 days out: no
+    /// real forecast reaches past that, and it's the same cutoff the trip
+    /// creation flow uses for its own first weather snapshot.
+    private static func fetchDailyForecast(city: String, lang: String, fromDate: String?, toDate: String?) async -> DailyForecast? {
+        guard let fromDate, let toDate,
+              let start = isoDateFormatter.date(from: fromDate),
+              let end = isoDateFormatter.date(from: toDate) else { return nil }
+        let today = Calendar(identifier: .gregorian).startOfDay(for: Date())
+        guard end >= today else { return nil }                       // already over
+        guard let cutoff = Calendar.current.date(byAdding: .day, value: 15, to: today),
+              start <= cutoff else { return nil }                    // too far out to forecast
+        let rangeStart = start < today ? today : start               // may already be underway
+
         guard let place = await OpenMeteoClient.geocodeLookup(city: city, language: lang) else { return nil }
 
         var components = URLComponents(string: "https://api.open-meteo.com/v1/forecast")!
@@ -87,7 +128,8 @@ actor WeatherService {
             URLQueryItem(name: "temperature_unit", value: "fahrenheit"),
             URLQueryItem(name: "wind_speed_unit", value: "mph"),
             URLQueryItem(name: "timezone", value: "auto"),
-            URLQueryItem(name: "forecast_days", value: "7"),
+            URLQueryItem(name: "start_date", value: isoDateFormatter.string(from: rangeStart)),
+            URLQueryItem(name: "end_date", value: isoDateFormatter.string(from: end)),
         ]
         guard let url = components.url else { return nil }
         do {

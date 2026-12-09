@@ -23,6 +23,33 @@ enum PackingListEngine {
     /// trip should keep filtering to the viewer's own gender.
     static let sharedListGender: Gender = "__shared_list__"
 
+    /// How wide the union actually has to be for the people on a trip.
+    ///
+    /// `get_trip_member_profiles` returns each member's gender, so an
+    /// all-male trip gets the male list and an all-female one the female
+    /// list — unioning both put a Dress and a Makeup Bag on a list for
+    /// two men. Mixed, or ANYONE whose gender is unknown (never set, or a
+    /// project that hasn't run the migration that added the column),
+    /// falls back to the union: an unknown member might be the one who
+    /// needs the item.
+    ///
+    /// Lives here, not on a view model, because the Home ring and the
+    /// packing list both have to reach the same answer — Home kept
+    /// flipping straight to the union and showed 107 against the list's
+    /// 92 for one trip. Port of packing-list.js's `_sharedGenderFor`.
+    static func sharedGender(forMemberGenders genders: [String?], myGender: Gender) -> Gender {
+        var found = Set<String>()
+        for raw in genders {
+            guard let g = raw?.lowercased(), g == "male" || g == "female" else { return sharedListGender }
+            found.insert(g)
+        }
+        // The RPC can omit the caller on an un-migrated project; make sure
+        // the viewer's own gender is always represented.
+        if myGender == "male" || myGender == "female" { found.insert(myGender) }
+        guard found.count == 1, let only = found.first else { return sharedListGender }
+        return only
+    }
+
     static func itemKey(_ category: PackingCategory, _ name: String) -> String {
         "\(category.rawValue)::\(name)"
     }

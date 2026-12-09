@@ -61,6 +61,7 @@ final class HomeViewModel {
     private let profileRepository = ProfileRepository()
     private let dashboardWeatherService = DashboardWeatherService()
     private let pexels = PexelsService()
+    private let weatherService = WeatherService()
 
     /// Sorted newest-first, with active/upcoming trips always ahead of
     /// past ones — matches index.js's `tripsGrid` ordering exactly.
@@ -186,10 +187,17 @@ final class HomeViewModel {
         // list or it'll show a different total/pct than the Packing tab
         // for the same trip (this is exactly the "inconsistent item
         // counts" bug the reviewer originally reported).
+        /* Warms (and persists) the live-forecast override before counting.
+           TripProfileBuilder reads it from the per-trip store, but until
+           something fetches it that store is empty on a fresh install —
+           so the ring said 90 until the packing list had been opened once
+           and then quietly became 92. */
+        _ = await weatherService.liveFlags(for: trip)
+
         var listGender = userGender
         if let members = try? await tripRepository.fetchTripMembers(tripId: trip.id),
            members.contains(where: { $0.userId != userId }) {
-            listGender = PackingListEngine.sharedListGender
+            listGender = PackingListEngine.sharedGender(forMemberGenders: members.map(\.gender), myGender: userGender)
         }
         let (packed, total) = await Self.packedAndTotal(trip: trip, userId: userId, userGender: listGender, packingStateRepository: packingStateRepository)
         heroPackedCount = packed
