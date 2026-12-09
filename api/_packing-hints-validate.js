@@ -179,6 +179,9 @@ const CONDITIONAL_SHELF_ITEMS = [
     { icon: 'linen_trousers', name: 'linen trousers', ok: t => t.hot || t.beach || t.cruise },
     /* Anywhere kit and water meet — a boat day, a paddle, a wet hike. */
     { icon: 'dry_bag',        name: 'dry bag',        ok: t => t.beach || t.swimming || t.cruise || t.hiking || t.camping || t.rainy },
+    /* Pocket-sized and useful anywhere — a cold, a spill, a restroom with
+       nothing in it. No condition narrow enough to be worth writing. */
+    { icon: 'travel_tissues', name: 'travel tissues', ok: () => true },
 ];
 
 function shelfItemAllowed(item, trip) {

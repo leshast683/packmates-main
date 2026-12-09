@@ -1451,6 +1451,7 @@ enum PackingIconNames {
         "travel_mug": "icon_item_travel_mug",
         "travel_pillow": "icon_item_travel_pillow",
         "travel_potty_seat": "icon_item_travel_potty_seat",
+        "travel_tissues": "icon_item_travel_tissues",
         "trench_coat": "icon_item_trench_coat",
         "tripod": "icon_tripod",
         "tshirt": "icon_item_tshirt",
