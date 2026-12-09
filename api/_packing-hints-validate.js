@@ -167,6 +167,9 @@ const CONDITIONAL_SHELF_ITEMS = [
     /* A hot drink that survives the journey — worth it on a cold trip, a
        long sit (train, road trip, cruise) or a camp morning. */
     { icon: 'travel_mug',     name: 'travel mug',     ok: t => t.cold || t.freezing || t.train || t.roadTrip || t.camping || t.hiking || t.ski },
+    /* Earn their space once there is enough to organise, or enough
+       stops to keep repacking — a weekend in one hotel does not. */
+    { icon: 'packing_cubes',  name: 'packing cubes',  ok: t => t.days > 5 || t.roadTrip || t.cruise || t.train },
 ];
 
 function shelfItemAllowed(item, trip) {

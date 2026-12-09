@@ -1361,6 +1361,7 @@ enum PackingIconNames {
         "necklace_female": "icon_necklace_female",
         "notebook": "icon_item_notebook",
         "pacifier_teether": "icon_item_pacifier_teether",
+        "packing_cubes": "icon_item_packing_cubes",
         "pain_relievers": "icon_item_pain_relievers",
         "pajamas": "icon_item_pajamas",
         "panama_hat": "icon_panama_hat",
