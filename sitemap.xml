@@ -348,6 +348,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://packmatesai.com/privacy.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
     <loc>https://packmatesai.com/rome-packing-list.html</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
@@ -382,6 +388,18 @@
     <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/support.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://packmatesai.com/terms.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
   </url>
   <url>
     <loc>https://packmatesai.com/thailand-packing-list.html</loc>

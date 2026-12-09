@@ -12,6 +12,12 @@ Allow: /packing-list-app.html
 Allow: /packing-list-generator.html
 Allow: /packing-list-generator-*.html$
 Allow: /blog.html
+# Legal and support pages: linked from the footer and the App Store
+# listing, so they need to be crawlable rather than caught by the
+# Disallow: / above.
+Allow: /privacy.html
+Allow: /terms.html
+Allow: /support.html
 Allow: /*-packing-list.html$
 Allow: /travel-app-i-use-before-every-trip.html
 Allow: /BingSiteAuth.xml

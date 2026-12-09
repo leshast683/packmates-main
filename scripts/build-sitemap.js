@@ -17,14 +17,14 @@
  * the file — so it is correct by construction and cannot drift again.
  *
  * WHAT'S IN
- * Public marketing pages only. The app itself (login, profile, newTrip,
- * tripPreview, packing-list, discover, …) is deliberately excluded: those
- * are behind auth or meaningless without a trip, and robots.txt disallows
- * them. privacy/terms/support are excluded too, not because they don't
- * deserve indexing but because robots.txt currently disallows them —
- * listing a blocked URL in a sitemap is a contradictory signal that shows
- * up in Search Console as an error. Allow them in robots.txt and they
- * belong here; the two files have to agree.
+ * Public marketing pages, plus privacy/terms/support. The app itself
+ * (login, profile, newTrip, tripPreview, packing-list, discover, …) is
+ * deliberately excluded: those are behind auth or meaningless without a
+ * trip, and robots.txt disallows them.
+ *
+ * This file and robots.txt have to agree — listing a URL that robots
+ * blocks is a contradictory signal that shows up in Search Console as an
+ * error. The check below asserts that, so the two can't drift apart.
  */
 const fs = require('fs');
 const path = require('path');
@@ -50,6 +50,9 @@ function policy(file) {
   if (file === 'welcome.html') return ['weekly', '0.9'];
   if (file === 'blog.html') return ['weekly', '0.8'];
   if (file === 'travel-app-i-use-before-every-trip.html') return ['monthly', '0.7'];
+  /* Legal and support: they need to be crawlable and findable, but they
+     are not what anyone should land on from search. */
+  if (['privacy.html', 'terms.html', 'support.html'].includes(file)) return ['yearly', '0.3'];
   if (['packing-guide.html', 'packing-assistant.html', 'shared-packing-list-app.html',
        'packing-list-app.html', 'packing-list-generator.html',
        'adaptive-ai-packing-list.html'].includes(file)) return ['monthly', '0.9'];
@@ -78,7 +81,8 @@ const pages = all.filter(f =>
   /^packing-(assistant|list-generator)(-[a-z]{2})?\.html$/.test(f) ||
   ['welcome.html', 'signup.html', 'packing-guide.html', 'packing-list-app.html',
    'shared-packing-list-app.html', 'blog.html',
-   'travel-app-i-use-before-every-trip.html'].includes(f)
+   'travel-app-i-use-before-every-trip.html',
+   'privacy.html', 'terms.html', 'support.html'].includes(f)
 ).sort();
 
 const entries = [['', ...[]], ...pages.map(p => [p])].map(([f]) => f);
@@ -110,6 +114,29 @@ const urls = entries.map(file => {
     '  </url>',
   ].filter(Boolean).join('\n');
 });
+
+/* robots.txt is Disallow-all plus an allow-list, so it is easy to add a
+   page here and leave it uncrawlable. Google reports that as an error
+   rather than ignoring it, and a sitemap full of blocked URLs devalues
+   the ones that aren't, so this refuses to write rather than warn. */
+function robotsAllows(urlPath) {
+  const rules = fs.readFileSync(path.join(REPO, 'robots.txt'), 'utf8')
+    .split('\n').filter(l => /^Allow:/i.test(l)).map(l => l.slice(6).trim());
+  return rules.some(rule => {
+    const anchored = rule.endsWith('$');
+    const body = anchored ? rule.slice(0, -1) : rule;
+    const re = new RegExp('^' + body.split('*').map(p =>
+      p.replace(/[.+^${}()|[\]\\]/g, '\\$&')).join('.*') + (anchored ? '$' : ''));
+    return re.test(urlPath);
+  });
+}
+const blocked = entries.map(f => '/' + f).filter(p => !robotsAllows(p));
+if (blocked.length) {
+  console.error('\nThese would be listed in the sitemap but robots.txt blocks them:');
+  blocked.forEach(b => console.error('  ' + b));
+  console.error('\nAdd an Allow: line to robots.txt, or drop them from this script.\n');
+  process.exit(1);
+}
 
 const xml = [
   '<?xml version="1.0" encoding="UTF-8"?>',
