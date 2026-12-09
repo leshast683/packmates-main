@@ -142,6 +142,12 @@ struct NewTripView: View {
                                 Spacer()
                             }
                             .padding(.horizontal, 14).padding(.vertical, 10)
+                            // The row's label has no background of its own,
+                            // so without this only the pin and the two lines
+                            // of text are tappable — the blank right-hand
+                            // side and the padding swallow the tap and the
+                            // row looks like it cannot be picked at all.
+                            .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                         if index < viewModel.suggestions.count - 1 {
@@ -151,6 +157,12 @@ struct NewTripView: View {
                 }
                 .background(Brand.surface, in: RoundedRectangle(cornerRadius: 12))
                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(Brand.border, lineWidth: 1.5))
+            } else if let picked = viewModel.selectedDestinationLabel {
+                HStack(spacing: 5) {
+                    Image(systemName: "checkmark.circle.fill").font(.system(size: 11))
+                    Text(picked).font(.montserrat(.medium, size: 11.5))
+                }
+                .foregroundStyle(Brand.greenDark)
             }
         }
     }
@@ -229,6 +241,7 @@ struct NewTripView: View {
                                 Spacer()
                             }
                             .padding(.horizontal, 14).padding(.vertical, 10)
+                            .contentShape(Rectangle()) // same as the destination rows
                         }
                         .buttonStyle(.plain)
                         if index < viewModel.airlineMatches.count - 1 {

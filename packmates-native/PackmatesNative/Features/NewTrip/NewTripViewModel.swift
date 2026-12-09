@@ -30,6 +30,11 @@ final class NewTripViewModel {
     var selectedAirline: AirlineInfo?
 
     var suggestions: [OpenMeteoClient.GeocodingResult] = []
+    /// "Catalonia, Spain" for the row that was picked. Six results can all
+    /// be called "Barcelona", and picking any of them leaves the field
+    /// reading "Barcelona" exactly as before — nothing on screen said
+    /// which one was taken, or that the tap had registered at all.
+    var selectedDestinationLabel: String?
     var weatherTags: [String] = []
     var isLoadingWeather = false
     var isSaving = false
@@ -51,6 +56,7 @@ final class NewTripViewModel {
         .roadTrip, .citySightseeing, .dining, .cruise,
     ]
 
+    private var suppressNextDestinationChange = false
     private var suggestionsTask: Task<Void, Never>?
     private var weatherTask: Task<Void, Never>?
     private let tripRepository = TripRepository()
@@ -66,6 +72,16 @@ final class NewTripViewModel {
     }()
 
     func destinationChanged() {
+        // Picking a suggestion assigns `destination`, which fires the
+        // field's own onChange — on web the equivalent `input` event
+        // doesn't fire for a programmatic assignment. Without this guard,
+        // choosing a result immediately threw away the country it had
+        // just set and re-opened the dropdown underneath it.
+        if suppressNextDestinationChange {
+            suppressNextDestinationChange = false
+            return
+        }
+        selectedDestinationLabel = nil
         selectedDestinationCountry = nil
         suggestionsTask?.cancel()
         guard !destination.trimmingCharacters(in: .whitespaces).isEmpty else {
@@ -83,7 +99,10 @@ final class NewTripViewModel {
     }
 
     func selectSuggestion(_ suggestion: OpenMeteoClient.GeocodingResult) {
+        suppressNextDestinationChange = destination != suggestion.name
         destination = suggestion.name
+        let region = [suggestion.admin1, suggestion.country].compactMap { $0 }.joined(separator: ", ")
+        selectedDestinationLabel = region.isEmpty ? nil : region
         selectedDestinationCountry = suggestion.country
         destinationCoordinate = TripCoordinate(latitude: suggestion.latitude, longitude: suggestion.longitude)
         suggestions = []
