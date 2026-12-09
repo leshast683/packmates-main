@@ -97,7 +97,11 @@ struct PackingListView: View {
                 cityBanner
                 header
                 PackingStatsBar(packed: viewModel.packedCount, total: viewModel.totalCount)
-                if !viewModel.collab.othersPresent.isEmpty {
+                /* Shown whenever the trip is shared, not only while
+                   someone else happens to be online — web does the same
+                   and falls back to the member list, so the bar stopped
+                   existing on native for most of a session. */
+                if !viewModel.collab.othersPresent.isEmpty || !viewModel.tripMateNames.isEmpty {
                     collabRow
                 }
                 filtersAndSearch
@@ -230,7 +234,11 @@ struct PackingListView: View {
     private var collabLabel: String {
         let others = viewModel.collab.othersPresent
         if others.count == 1 { return language.tr("pack.collab.oneHere", ["name": others[0].name]) }
-        return language.tr("pack.collab.manyHere", ["count": "\(others.count)"])
+        if others.count > 1 { return language.tr("pack.collab.manyHere", ["count": "\(others.count)"]) }
+        // Nobody live: say who the trip is shared with instead of vanishing.
+        let names = viewModel.tripMateNames
+        guard !names.isEmpty else { return language.tr("pack.collab.together") }
+        return language.tr("pack.collab.sharedWith", ["names": names.joined(separator: ", ")])
     }
 
     // MARK: Filters + search

@@ -145,7 +145,12 @@ actor TripRepository {
     struct TripMember: Decodable, Sendable {
         let userId: UUID
         let name: String?
-        enum CodingKeys: String, CodingKey { case userId = "user_id", name }
+        /// Optional on purpose. get_trip_member_profiles only started
+        /// returning it in 20261209000001, and a member may never have set
+        /// one — in both cases this decodes as nil and the caller falls
+        /// back to the old both-genders union rather than guessing.
+        let gender: String?
+        enum CodingKeys: String, CodingKey { case userId = "user_id", name, gender }
     }
 
     /// Real trip-mates (name only) — same `get_trip_member_profiles` RPC

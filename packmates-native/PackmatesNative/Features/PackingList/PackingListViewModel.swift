@@ -43,6 +43,8 @@ final class PackingListViewModel {
     /// PackingListEngine.sharedListGender once real trip membership (not
     /// just realtime presence) confirms someone else is actually on this
     /// trip — mirrors web's mutable `listGender` in packing-list.js.
+    /// Names of the other real trip members, regardless of who is online.
+    private(set) var tripMateNames: [String] = []
     private var listGender: Gender = ""
 
     /* ── AI hints ─────────────────────────────────────────────────────
@@ -186,12 +188,47 @@ final class PackingListViewModel {
     private func upgradeToSharedListGenderIfNeeded(myUserId: UUID) async {
         guard let members = try? await tripRepository.fetchTripMembers(tripId: trip.id) else { return }
         let otherMembers = members.filter { $0.userId != myUserId }
+        /* Kept so the collab bar can fall back to "this trip is shared
+           with X" when nobody is live. Presence answers "is anyone looking
+           right now"; this answers "is this a shared trip at all", and the
+           bar should show either way — same as web's _renderPresence(). */
+        tripMateNames = otherMembers.compactMap { $0.name }.filter { !$0.isEmpty }
         let isShared = !otherMembers.isEmpty
         Self.cacheIsShared(isShared, tripId: trip.id)
-        let resolved: Gender = isShared ? PackingListEngine.sharedListGender : userGender
+        let resolved: Gender = isShared ? Self.sharedGender(for: members, myGender: userGender) : userGender
         guard listGender != resolved else { return }
         listGender = resolved
         rebuildList(liveWeather: nil)
+    }
+
+    /// What gender a SHARED trip's list should be built for.
+    ///
+    /// Sharing a trip used to mean unioning the male and female item sets
+    /// outright, because the members RPC returned only name/avatar/role —
+    /// there was no way to know who was actually on the trip, and hiding a
+    /// gendered item from someone who needed it is the worse failure. The
+    /// cost was a Dress and a Makeup Bag on a trip of three men.
+    ///
+    /// Now that the RPC returns gender, the union only has to be as wide as
+    /// the people on the trip. Everyone male -> the male list. Everyone
+    /// female -> the female list. Mixed, or ANYONE whose gender is unknown
+    /// (never set it, or an un-migrated project), falls back to the union —
+    /// an unknown member might be the one who needs the item.
+    private static func sharedGender(for members: [TripRepository.TripMember], myGender: Gender) -> Gender {
+        var genders = Set<String>()
+        for member in members {
+            guard let g = member.gender?.lowercased(), g == "male" || g == "female" else {
+                return PackingListEngine.sharedListGender
+            }
+            genders.insert(g)
+        }
+        // The RPC can omit the caller when a project hasn't migrated; make
+        // sure the viewer's own gender is always represented.
+        if myGender == "male" || myGender == "female" { genders.insert(myGender) }
+        guard genders.count == 1, let only = genders.first else {
+            return PackingListEngine.sharedListGender
+        }
+        return only
     }
 
     /// Last known `trip_members` answer per trip. There is no synchronous
