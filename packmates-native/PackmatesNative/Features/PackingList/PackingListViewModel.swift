@@ -353,14 +353,12 @@ final class PackingListViewModel {
            obvious which items the engine suggested and which a model
            proposed — and so they can't be caught by the dedupe-by-name pass
            in suggestedItemKeys or by alwaysSuggestCategories. */
-        var aiKeys: [String] = []
         func appendAIItems(_ items: [PackingHintsService.Hints.AddedItem], into category: PackingCategory) {
             for item in items {
                 let key = PackingListEngine.itemKey(category, item.name)
                 if dismissed.contains(key) { continue }
                 let state = itemState[key] ?? ItemState(qty: max(1, item.qty))
                 if grouped[category] == nil { order.append(category) }
-                aiKeys.append(key)
                 grouped[category, default: []].append(
                     DisplayItem(key: key, category: category, name: item.name,
                                 packed: state.packed, qty: state.qty, isCustom: false,
@@ -374,9 +372,13 @@ final class PackingListViewModel {
         appendAIItems((aiHints?.added ?? []) + (aiHints?.maybe ?? []), into: .aiSuggested)
 
         itemsByCategory = order.map { ($0, grouped[$0] ?? []) }
-        let allKeys = keys + aiKeys
-        totalCount = allKeys.count
-        packedCount = allKeys.filter { (itemState[$0]?.packed ?? false) }.count
+        /* Engine suggestions only — the AI shelf is explicitly optional and
+           web counts it the same way (`renderStats`'s `all` is
+           getSuggestedItemKeys() and nothing else). Counting `aiKeys` here
+           made this screen say 100 for a trip the Home ring and the Profile
+           list both called 90. */
+        totalCount = keys.count
+        packedCount = keys.filter { (itemState[$0]?.packed ?? false) }.count
     }
 
     // MARK: AI hints

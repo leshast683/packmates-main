@@ -220,6 +220,14 @@ final class NewTripViewModel {
             let hintsService = PackingHintsService()
             Task.detached { _ = try? await hintsService.refine(trip: trip) }
 
+            /* The trip you just made is the one you want to be looking at —
+               web lands on its tripPreview straight after saving. The
+               Packing tab resolves its trip from this saved id, once, in a
+               `.task` that doesn't run again, so without the notification a
+               new trip didn't show up there until the app was restarted. */
+            LastTripStore.set(tripId, userId: userId)
+            NotificationCenter.default.post(name: .tripsDidChange, object: nil)
+
             return true
         } catch {
             /* The user-facing string is deliberately generic, but swallowing
