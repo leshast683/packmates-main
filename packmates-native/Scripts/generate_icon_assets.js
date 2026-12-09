@@ -108,7 +108,7 @@ const AI_ONLY_ICON_KEYS = [
   'smart_watch', 'tripod', 'drone', 'usb_drive',
   // Not an ITEM_DB name — it appears on shared/demo trips and on the AI
   // shelf, so nothing would bundle its artwork otherwise.
-  'pain_relievers', 'boarding_pass', 'laundry_bag', 'travel_games', 'ziplock_bags', 'headlamp', 'sunburn_relief', 'compass', 'evening_outfit', 'gaiters', 'reusable_utensils', 'trail_runners', 'beach_mat', 'sewing_kit', 'day_bag', 'binoculars', 'hand_cream', 'antibacterial_wipes', 'cardigan', 'altitude_tablets', 'travel_insurance', 'travel_mug', 'packing_cubes', 'lodge_confirmation', 'linen_trousers',
+  'pain_relievers', 'boarding_pass', 'laundry_bag', 'travel_games', 'ziplock_bags', 'headlamp', 'sunburn_relief', 'compass', 'evening_outfit', 'gaiters', 'reusable_utensils', 'trail_runners', 'beach_mat', 'sewing_kit', 'day_bag', 'binoculars', 'hand_cream', 'antibacterial_wipes', 'cardigan', 'altitude_tablets', 'travel_insurance', 'travel_mug', 'packing_cubes', 'lodge_confirmation', 'linen_trousers', 'dry_bag',
   // Warmer variants of something the list already carries. These were
   // dropped from ITEM_DB because suggesting both Wool Socks AND Thermal
   // Socks (or Sweater AND Fleece Sweater) is the same item twice — but

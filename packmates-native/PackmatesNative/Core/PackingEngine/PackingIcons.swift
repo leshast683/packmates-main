@@ -41,6 +41,7 @@ enum PackingIcons {
         "light cover-up": "denim_jacket",
         "espadrilles": "espadrilles",
         "boat shoes": "aqua_shoes",
+        "water shoes": "aqua_shoes",
         "swimsuit": "swimsuit",
         "hairbrush": "hair_brush",
         "memory cards": "usb_drive",
@@ -86,6 +87,8 @@ enum PackingIcons {
         "thermos": "travel_mug",
         "packing cubes": "packing_cubes",
         "packing cube": "packing_cubes",
+        "dry bag": "dry_bag",
+        "waterproof dry bag": "dry_bag",
         "linen trousers": "linen_trousers",
         "linen pants": "linen_trousers",
         "lodge confirmation": "lodge_confirmation",
@@ -95,6 +98,22 @@ enum PackingIcons {
         // substring pass would reach for Thermal Underwear on "layer".
         "light layer": "leather_jacket",
         "light layers": "leather_jacket",
+        /* Discover's inspiration chips are editorial phrases, not catalogue
+           names, so several describe a real garment the substring pass has
+           no string for. Pinned rather than left on the generic bag glyph. */
+        "long-sleeve shirt": "long_sleeve",
+        "long sleeve shirt": "long_sleeve",
+        "thermal undershirt": "thermal_base_layer",
+        "comfortable trousers": "chinos",
+        "slip-on shoes": "loafers",
+        "slip on shoes": "loafers",
+        "casual shoes": "sneaker",
+        "moisture-wicking shirt": "tshirt",
+        "moisture wicking shirt": "tshirt",
+        "reusable shopping bag": "tote_bag",
+        "reusable snack bag": "ziplock_bags",
+        "foldable duffel bag": "gym_bag",
+        "packable down jacket": "puffer_jacket",
     ]
 
     /// For free-text custom items: an alias lookup, then a case-insensitive
@@ -109,22 +128,44 @@ enum PackingIcons {
             return asset
         }
 
-        // Longest catalogue name first, and deterministic on ties. Returning
+        // Longest candidate first, and deterministic on ties. Returning
         // whatever the dictionary happened to yield first meant the same item
         // could draw a different icon between launches, and a two-letter
         // catalogue name could beat an obviously better one — "Antacids"
         // came back with a photo-ID glyph that way.
         var best: (name: String, asset: String)?
+        func consider(_ candidate: String, _ asset: String) {
+            guard !candidate.isEmpty,
+                  normalized.contains(candidate) || candidate.contains(normalized) else { return }
+            if let current = best,
+               (current.name.count, current.name) >= (candidate.count, candidate) { return }
+            best = (candidate, asset)
+        }
+
         for (key, asset) in PackingIconNames.lookup {
             let parts = key.components(separatedBy: "::")
             guard parts.count >= 2 else { continue }
-            let itemName = parts[1].lowercased()
-            guard !itemName.isEmpty,
-                  normalized.contains(itemName) || itemName.contains(normalized) else { continue }
-            if let current = best,
-               (current.name.count, current.name) >= (itemName.count, itemName) { continue }
-            best = (itemName, asset)
+            consider(parts[1].lowercased(), asset)
         }
+
+        /* ITEM_DB names alone aren't enough any more. Discover's inspiration
+           chips are free text ("Lightweight Cardigan"), and the thing they
+           describe is often NOT in the catalogue — either it never was
+           (denim jacket, tripod) or it was moved onto the "Just in case"
+           shelf, which is what broke Cardigan: removing it from ITEM_DB
+           removed the only string this pass had to match against, and the
+           chip fell through to an unrelated bag.
+           So the alias phrases and the icon keys themselves are candidates
+           too. An icon key is snake_case, so "travel_mug" has to become
+           "travel mug" before it can match anything a person would write. */
+        for (phrase, key) in iconKeyAliases {
+            guard let asset = PackingIconNames.byIconKey[key] else { continue }
+            consider(phrase, asset)
+        }
+        for (key, asset) in PackingIconNames.byIconKey {
+            consider(key.replacingOccurrences(of: "_", with: " "), asset)
+        }
+
         return best?.asset
     }
 }

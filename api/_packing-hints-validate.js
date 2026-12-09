@@ -177,6 +177,8 @@ const CONDITIONAL_SHELF_ITEMS = [
     /* The hot-weather answer to Chinos: smart enough for dinner, cool
        enough to wear in the heat. Pointless on a cold trip. */
     { icon: 'linen_trousers', name: 'linen trousers', ok: t => t.hot || t.beach || t.cruise },
+    /* Anywhere kit and water meet — a boat day, a paddle, a wet hike. */
+    { icon: 'dry_bag',        name: 'dry bag',        ok: t => t.beach || t.swimming || t.cruise || t.hiking || t.camping || t.rainy },
 ];
 
 function shelfItemAllowed(item, trip) {

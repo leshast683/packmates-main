@@ -59,6 +59,7 @@ travel_mug:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image h
 packing_cubes:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_packing_cubes.png" x="0" y="0" width="20" height="20"/></svg>`,
 lodge_confirmation:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_lodge_confirmation.png" x="0" y="0" width="20" height="20"/></svg>`,
 linen_trousers:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_linen_trousers.png" x="0" y="0" width="20" height="20"/></svg>`,
+dry_bag:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_dry_bag.png" x="0" y="0" width="20" height="20"/></svg>`,
 evening_outfit:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_evening_outfit.png" x="0" y="0" width="20" height="20"/></svg>`,
 gaiters:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_gaiters.png" x="0" y="0" width="20" height="20"/></svg>`,
 sewing_kit:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_sewing_kit.png" x="0" y="0" width="20" height="20"/></svg>`,
@@ -573,6 +574,9 @@ function getItemIcon(name, cat, gender) {
   if (n.includes('swimwear'))                            return PACKING_ICONS.swimming_trunks;
   if (n.includes('laundry'))                             return PACKING_ICONS.laundry_bag;
   if (n.includes('travel game') || n.includes('card game') || n.includes('board game')) return PACKING_ICONS.travel_games;
+  /* Last of the specific bag rules, immediately above the catch-all that
+     was drawing a roll-top dry bag as a straw beach tote. */
+  if (n.includes('dry bag') || n.includes('drybag') || n.includes('dry sack')) return PACKING_ICONS.dry_bag;
   if (n.includes('bag'))                                 return PACKING_ICONS.tote_bag;
   // Towels
   if (n.includes('beach towel'))                         return PACKING_ICONS.beach_towel;

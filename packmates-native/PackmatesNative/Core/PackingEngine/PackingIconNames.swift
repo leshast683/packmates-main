@@ -1282,6 +1282,7 @@ enum PackingIconNames {
         "dress_shirt": "icon_item_dress_shirt",
         "dress_shoes": "icon_item_dress_shoes",
         "drone": "icon_item_drone",
+        "dry_bag": "icon_item_dry_bag",
         "e_reader": "icon_item_e_reader",
         "ear_muffs": "icon_item_ear_muffs",
         "ear_plugs": "icon_item_ear_plugs",

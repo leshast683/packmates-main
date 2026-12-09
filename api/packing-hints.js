@@ -189,13 +189,14 @@ Rules:
       • Cold or chilly forecast: "Fleece Vest" (fleece_vest), "Fleece Sweater" (fleece_sweater), "Vest" (vest).
       • Anything but a hot forecast, for someone who wants the option of looking good: "Leather Jacket" (leather_jacket), "Denim Jacket" (denim_jacket), "Bomber Jacket" (bomber_jacket).
       • Hot or beach trips: "Espadrilles" (espadrilles), "Linen Trousers" (linen_trousers) — smart enough for dinner, cool enough for the heat. Also good on a Cruise.
-      • Dining, Night Out or Cruise: "Casual Evening Outfit" (evening_outfit). Also "Chinos" (chinos), which suit Business and City Sightseeing too.
+      • Dining, Night Out or Cruise: "Casual Evening Outfit" (evening_outfit). Also "Chinos" (chinos), which suits Business and City Sightseeing too.
       • Something worth photographing — City Sightseeing, Hiking, Beach, Cruise, Road Trip, Camping: "Tripod" (tripod). For the open-scenery half of that list — Hiking, Beach, Cruise, Road Trip, Skiing, Camping — "Drone" (drone).
-      • Hiking or Camping: "Compass" (compass), "Headlamp" (headlamp), "Binoculars" (binoculars, also good on a Cruise). "Gaiters" (gaiters) only when the forecast is also wet or snowy.
-      • Hiking or Gym: "Trail Runners" (trail_runners), "Smart Watch" (smart_watch, also for Skiing).
+      • Hiking or Camping: "Compass" (compass), "Headlamp" (headlamp), "Binoculars" (binoculars) — also good on a Cruise. "Gaiters" (gaiters) only when the forecast is also wet or snowy.
+      • Hiking or Gym: "Trail Runners" (trail_runners), "Smart Watch" (smart_watch) — also for Skiing.
       • Beach or Swimming: "Beach Mat" (beach_mat).
+      • Anywhere kit meets water — Beach, Swimming, a Cruise, a wet Hike or Camping, or a rainy forecast: "Dry Bag" (dry_bag).
       • Hot, Beach or Skiing: "Sunburn Relief Spray" (sunburn_relief).
-      • Long hours sitting together — travelling by train, a Road Trip or a Cruise: "Travel Games" (travel_games), "Reusable Utensils" (reusable_utensils, also for Camping).
+      • Long hours sitting together — travelling by train, a Road Trip or a Cruise: "Travel Games" (travel_games), "Reusable Utensils" (reusable_utensils) — also for Camping.
       • A cold forecast, a long sit (train, Road Trip, Cruise), Camping, Hiking or Skiing: "Travel Mug" (travel_mug).
       • City Sightseeing, Theme Park, Beach or Hiking: "Day Bag" (day_bag).
       • Business: "USB Drive" (usb_drive). "Mini Sewing Kit" (sewing_kit) for Business or any trip over 5 days.
