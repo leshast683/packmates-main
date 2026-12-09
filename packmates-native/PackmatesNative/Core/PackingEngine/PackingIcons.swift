@@ -87,6 +87,10 @@ enum PackingIcons {
         "thermos": "travel_mug",
         "packing cubes": "packing_cubes",
         "packing cube": "packing_cubes",
+        "cold medicine": "cold_medicine",
+        "cold and flu tablets": "cold_medicine",
+        "breath spray": "breath_spray",
+        "breath mints": "breath_spray",
         "travel tissues": "travel_tissues",
         "pocket tissues": "travel_tissues",
         "tissues": "travel_tissues",
@@ -101,6 +105,8 @@ enum PackingIcons {
         // substring pass would reach for Thermal Underwear on "layer".
         "light layer": "leather_jacket",
         "light layers": "leather_jacket",
+        "warm layer": "bomber_jacket",
+        "warm layers": "bomber_jacket",
         /* Discover's inspiration chips are editorial phrases, not catalogue
            names, so several describe a real garment the substring pass has
            no string for. Pinned rather than left on the generic bag glyph. */

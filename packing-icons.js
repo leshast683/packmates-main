@@ -61,6 +61,8 @@ lodge_confirmation:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
 linen_trousers:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_linen_trousers.png" x="0" y="0" width="20" height="20"/></svg>`,
 dry_bag:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_dry_bag.png" x="0" y="0" width="20" height="20"/></svg>`,
 travel_tissues:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_travel_tissues.png" x="0" y="0" width="20" height="20"/></svg>`,
+breath_spray:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_breath_spray.png" x="0" y="0" width="20" height="20"/></svg>`,
+cold_medicine:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_cold_medicine.png" x="0" y="0" width="20" height="20"/></svg>`,
 evening_outfit:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_evening_outfit.png" x="0" y="0" width="20" height="20"/></svg>`,
 gaiters:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_gaiters.png" x="0" y="0" width="20" height="20"/></svg>`,
 sewing_kit:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_sewing_kit.png" x="0" y="0" width="20" height="20"/></svg>`,
@@ -385,6 +387,10 @@ function getItemIcon(name, cat, gender) {
   // Checked before the generic 'spray' catch-all below, which would
   // otherwise also match 'hairspray' and win first.
   if (n.includes('hairspray') || n.includes('hair spray'))             return PACKING_ICONS.hairspray;
+  /* Above the generic 'spray' rule, which was handing this a plain
+     spray bottle. Contiguous phrases only — a bare 'breath' would
+     take Breathable Shirt, which is correctly a t-shirt. */
+  if (n.includes('breath spray') || n.includes('breath mint') || n.includes('breath freshener')) return PACKING_ICONS.breath_spray;
   if (n.includes('spray'))                              return PACKING_ICONS.spray_bottle;
   if (n.includes('shampoo'))                             return PACKING_ICONS.shampoo;
   if (n.includes('perfume') || n.includes('cologne'))    return PACKING_ICONS.perfume;
@@ -448,6 +454,10 @@ function getItemIcon(name, cat, gender) {
      deliberate: 'light' alone would take Light Scarf and Lightweight
      Trousers too, and 'layer' alone would take the thermal and mid layers. */
   if (n.includes('light layer'))                         return PACKING_ICONS.leather_jacket;
+  /* Its warm counterpart. Safe beside the rule above — the two phrases
+     can't both match, and 'warm' alone would take Warm Hat and Hand
+     Warmers, which already have their own artwork. */
+  if (n.includes('warm layer'))                          return PACKING_ICONS.bomber_jacket;
   if (n.includes('bomber'))                              return PACKING_ICONS.bomber_jacket;
   if (n.includes('denim jacket') || n.includes('denim trucker')) return PACKING_ICONS.denim_jacket;
   if (n.includes('jacket'))                              return PACKING_ICONS.jacket;
@@ -579,6 +589,10 @@ function getItemIcon(name, cat, gender) {
      was drawing a roll-top dry bag as a straw beach tote. */
   if (n.includes('dry bag') || n.includes('drybag') || n.includes('dry sack')) return PACKING_ICONS.dry_bag;
   if (n.includes('tissue') || n.includes('kleenex'))     return PACKING_ICONS.travel_tissues;
+  /* 'cold medicine'/'cold & flu' as whole phrases — a bare 'cold' would
+     take every Cold Weather garment, and a bare 'flu' nothing useful. */
+  if (n.includes('cold medicine') || n.includes('cold medication') || n.includes('cold and flu')
+      || n.includes('cold & flu') || n.includes('flu tablet') || n.includes('decongestant')) return PACKING_ICONS.cold_medicine;
   if (n.includes('bag'))                                 return PACKING_ICONS.tote_bag;
   // Towels
   if (n.includes('beach towel'))                         return PACKING_ICONS.beach_towel;

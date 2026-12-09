@@ -186,10 +186,10 @@ Rules:
 - "maybe" is the "Just in case" shelf: optional nice-to-haves, not things the trip requires. NOTHING has a reserved place on it. Every single item must be there because of THIS trip's destination, forecast or activities, and its "why" must name that reason. If you cannot say which of those three put an item on the shelf, it does not belong on the shelf.
   Most of the shelf should come from this pool — items the catalogue has artwork for but never suggests on its own. Take the ones the trip earns and leave the rest:
       • Sub-zero forecast only ("freeze" tag, low below 0°C): "Hand Warmers" (hand_warmers), "Thermal Socks" (thermal_socks). Thermal Socks are wanted even if Wool Socks is already on the required list — a deliberately warmer spare, the one exception to the no-repeats rule.
-      • Cold or chilly forecast: "Fleece Vest" (fleece_vest), "Fleece Sweater" (fleece_sweater), "Vest" (vest).
+      • Cold or chilly forecast: "Fleece Vest" (fleece_vest), "Fleece Sweater" (fleece_sweater), "Vest" (vest), "Cold Medicine" (cold_medicine) — also for a wet forecast or a trip over a week.
       • Anything but a hot forecast, for someone who wants the option of looking good: "Leather Jacket" (leather_jacket), "Denim Jacket" (denim_jacket), "Bomber Jacket" (bomber_jacket).
       • Hot or beach trips: "Espadrilles" (espadrilles), "Linen Trousers" (linen_trousers) — smart enough for dinner, cool enough for the heat. Also good on a Cruise.
-      • Dining, Night Out or Cruise: "Casual Evening Outfit" (evening_outfit). Also "Chinos" (chinos), which suits Business and City Sightseeing too.
+      • Dining, Night Out or Cruise: "Casual Evening Outfit" (evening_outfit), "Breath Spray" (breath_spray) — also fits a Business trip. Also "Chinos" (chinos), which suits Business and City Sightseeing too.
       • Something worth photographing — City Sightseeing, Hiking, Beach, Cruise, Road Trip, Camping: "Tripod" (tripod). For the open-scenery half of that list — Hiking, Beach, Cruise, Road Trip, Skiing, Camping — "Drone" (drone).
       • Hiking or Camping: "Compass" (compass), "Headlamp" (headlamp), "Binoculars" (binoculars) — also good on a Cruise. "Gaiters" (gaiters) only when the forecast is also wet or snowy.
       • Hiking or Gym: "Trail Runners" (trail_runners), "Smart Watch" (smart_watch) — also for Skiing.

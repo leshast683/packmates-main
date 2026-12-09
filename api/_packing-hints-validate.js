@@ -182,6 +182,12 @@ const CONDITIONAL_SHELF_ITEMS = [
     /* Pocket-sized and useful anywhere — a cold, a spill, a restroom with
        nothing in it. No condition narrow enough to be worth writing. */
     { icon: 'travel_tissues', name: 'travel tissues', ok: () => true },
+    /* Pocket-sized reassurance before a meeting, a dinner or a night out
+       — tied to the social half of the trip rather than the weather. */
+    { icon: 'breath_spray',   name: 'breath spray',   ok: t => t.dining || t.nightOut || t.business || t.cruise },
+    /* Hardest thing to buy abroad at 2am, and a cold trip or a long haul
+       is where one tends to start. */
+    { icon: 'cold_medicine',  name: 'cold medicine',  ok: t => t.cold || t.freezing || t.snowy || t.ski || t.rainy || t.days > 7 },
 ];
 
 function shelfItemAllowed(item, trip) {
