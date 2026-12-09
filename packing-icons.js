@@ -430,6 +430,11 @@ function getItemIcon(name, cat, gender) {
   if (n.includes('heavy coat'))                           return PACKING_ICONS.heavy_coat;
   if (n.includes('coat'))                                 return PACKING_ICONS.coat;
   if (n.includes('leather jacket'))                      return PACKING_ICONS.leather_jacket;
+  /* "Light Layer(s)" is a destination-guide name, not an ITEM_DB one, and
+     matched nothing — it drew the generic glyph. The contiguous phrase is
+     deliberate: 'light' alone would take Light Scarf and Lightweight
+     Trousers too, and 'layer' alone would take the thermal and mid layers. */
+  if (n.includes('light layer'))                         return PACKING_ICONS.leather_jacket;
   if (n.includes('bomber'))                              return PACKING_ICONS.bomber_jacket;
   if (n.includes('denim jacket') || n.includes('denim trucker')) return PACKING_ICONS.denim_jacket;
   if (n.includes('jacket'))                              return PACKING_ICONS.jacket;

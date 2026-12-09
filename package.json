@@ -8,7 +8,8 @@
     "test:parity": "node packmates-native/Scripts/check_parity.js",
     "check:hints": "node scripts/check-hints-version.js",
     "check:locales": "node scripts/build-locale-pages.js --check",
-    "build:locales": "node scripts/build-locale-pages.js"
+    "build:locales": "node scripts/build-locale-pages.js",
+    "check:icons": "node scripts/build-guide-icons.js --check && node scripts/build-destination-icons.js --check"
   },
   "dependencies": {
     "firebase-admin": "^13.0.0"

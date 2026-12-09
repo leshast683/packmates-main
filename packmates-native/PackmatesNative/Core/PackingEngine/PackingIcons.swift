@@ -78,6 +78,10 @@ enum PackingIcons {
         "daypack": "day_bag",
         "day pack": "day_bag",
         "binoculars": "binoculars",
+        // Matches the web rule added for the destination guides. The
+        // substring pass would reach for Thermal Underwear on "layer".
+        "light layer": "leather_jacket",
+        "light layers": "leather_jacket",
     ]
 
     /// For free-text custom items: an alias lookup, then a case-insensitive
