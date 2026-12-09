@@ -1440,6 +1440,7 @@ enum PackingIconNames {
         "tent": "icon_item_tent",
         "thermal_base_layer": "icon_item_thermal_base_layer",
         "thermal_socks": "icon_item_thermal_socks",
+        "throat_lozenges": "icon_item_throat_lozenges",
         "tie": "icon_item_tie",
         "toothbrush": "icon_item_toothbrush",
         "toothpaste": "icon_item_toothpaste",

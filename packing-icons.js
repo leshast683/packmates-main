@@ -63,6 +63,7 @@ dry_bag:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href
 travel_tissues:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_travel_tissues.png" x="0" y="0" width="20" height="20"/></svg>`,
 breath_spray:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_breath_spray.png" x="0" y="0" width="20" height="20"/></svg>`,
 cold_medicine:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_cold_medicine.png" x="0" y="0" width="20" height="20"/></svg>`,
+throat_lozenges:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_throat_lozenges.png" x="0" y="0" width="20" height="20"/></svg>`,
 evening_outfit:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_evening_outfit.png" x="0" y="0" width="20" height="20"/></svg>`,
 gaiters:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_gaiters.png" x="0" y="0" width="20" height="20"/></svg>`,
 sewing_kit:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_sewing_kit.png" x="0" y="0" width="20" height="20"/></svg>`,
@@ -589,6 +590,9 @@ function getItemIcon(name, cat, gender) {
      was drawing a roll-top dry bag as a straw beach tote. */
   if (n.includes('dry bag') || n.includes('drybag') || n.includes('dry sack')) return PACKING_ICONS.dry_bag;
   if (n.includes('tissue') || n.includes('kleenex'))     return PACKING_ICONS.travel_tissues;
+  /* Before the cold-medicine rule: "Cold & Flu Lozenges" is a lozenge
+     first, and both phrases would otherwise match. */
+  if (n.includes('lozenge') || n.includes('throat') || n.includes('cough drop')) return PACKING_ICONS.throat_lozenges;
   /* 'cold medicine'/'cold & flu' as whole phrases — a bare 'cold' would
      take every Cold Weather garment, and a bare 'flu' nothing useful. */
   if (n.includes('cold medicine') || n.includes('cold medication') || n.includes('cold and flu')

@@ -188,6 +188,8 @@ const CONDITIONAL_SHELF_ITEMS = [
     /* Hardest thing to buy abroad at 2am, and a cold trip or a long haul
        is where one tends to start. */
     { icon: 'cold_medicine',  name: 'cold medicine',  ok: t => t.cold || t.freezing || t.snowy || t.ski || t.rainy || t.days > 7 },
+    /* Same trips as cold medicine, plus dry cabin air on a long haul. */
+    { icon: 'throat_lozenges', name: 'throat lozenges', ok: t => t.cold || t.freezing || t.snowy || t.ski || t.rainy || t.days > 7 },
 ];
 
 function shelfItemAllowed(item, trip) {
