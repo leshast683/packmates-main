@@ -88,16 +88,62 @@ const CATALOGUE_NAMES = new Set(
  
    An unknown item is always allowed; this only polices the ones the prompt
    itself gates. */
+/* Every named shelf item has to be earned by the trip. The prompt asks for
+   this, but asking is not enforcing: the model will happily offer hand
+   warmers for Barcelona in August, which is how that bug was reported.
+   This table is the half that actually holds.
+ *
+ * It covers the items with no ITEM_DB category behind them — the pool the
+ * shelf draws on — and nothing else. An item the model invents in category
+ * (d) has no entry here and is allowed through on the model's judgement;
+ * there is no way to write a rule for "door wedge for a hostel" in advance.
+ *
+ * `ok` is deliberately generous where a case can be made (a tripod suits a
+ * road trip as much as a hike) and strict only where being wrong is
+ * conspicuous — sub-zero gear on a warm trip, beach kit with no beach. */
 const CONDITIONAL_SHELF_ITEMS = [
+    /* Cold-weather extras. `freezing` means the forecast low is below 0°C;
+       `cold` is merely chilly. Keeping these apart is what stopped hand
+       warmers turning up on a 12°C trip. */
     { icon: 'hand_warmers',   name: 'hand warmers',   ok: t => t.freezing },
     { icon: 'thermal_socks',  name: 'thermal socks',  ok: t => t.freezing },
     { icon: 'fleece_vest',    name: 'fleece vest',    ok: t => t.cold },
     { icon: 'fleece_sweater', name: 'fleece sweater', ok: t => t.cold },
-    { icon: 'headlamp',       name: 'headlamp',       ok: t => t.camping },
-    { icon: 'travel_games',   name: 'travel games',   ok: t => t.train },
+    { icon: 'vest',           name: 'vest',           ok: t => t.cold },
+
+    /* Style pieces. A jacket is a want, not a need, so the only real test
+       is that it isn't actively wrong for the forecast. */
+    { icon: 'leather_jacket', name: 'leather jacket', ok: t => !t.hot },
+    { icon: 'denim_jacket',   name: 'denim jacket',   ok: t => !t.hot },
+    { icon: 'bomber_jacket',  name: 'bomber jacket',  ok: t => !t.hot },
+    { icon: 'espadrilles',    name: 'espadrilles',    ok: t => t.hot || t.beach },
+    { icon: 'chinos',         name: 'chinos',         ok: t => t.dining || t.nightOut || t.business || t.citySightseeing || t.cruise },
+    { icon: 'evening_outfit', name: 'casual evening outfit', ok: t => t.dining || t.cruise || t.nightOut },
+
+    /* Gear, each tied to the thing that makes it worth carrying. */
+    { icon: 'tripod',         name: 'tripod',         ok: t => t.citySightseeing || t.hiking || t.beach || t.cruise || t.roadTrip || t.camping },
+    { icon: 'drone',          name: 'drone',          ok: t => t.hiking || t.beach || t.cruise || t.roadTrip || t.ski || t.camping },
+    { icon: 'binoculars',     name: 'binoculars',     ok: t => t.hiking || t.camping || t.cruise },
+    { icon: 'compass',        name: 'compass',        ok: t => t.hiking || t.camping },
+    { icon: 'headlamp',       name: 'headlamp',       ok: t => t.camping || t.hiking },
+    { icon: 'gaiters',        name: 'gaiters',        ok: t => (t.hiking || t.camping) && (t.rainy || t.snowy || t.ski) },
+    { icon: 'trail_runners',  name: 'trail runners',  ok: t => t.hiking || t.gym },
+    { icon: 'smart_watch',    name: 'smart watch',    ok: t => t.gym || t.hiking || t.ski },
+    { icon: 'beach_mat',      name: 'beach mat',      ok: t => t.beach || t.swimming },
+    { icon: 'sunburn_relief', name: 'sunburn relief spray', ok: t => t.hot || t.beach || t.ski },
+    { icon: 'travel_games',   name: 'travel games',   ok: t => t.train || t.roadTrip || t.cruise },
+    { icon: 'reusable_utensils', name: 'reusable utensils', ok: t => t.camping || t.roadTrip || t.train },
+    { icon: 'day_bag',        name: 'day bag',        ok: t => t.citySightseeing || t.themePark || t.beach || t.hiking },
+    { icon: 'usb_drive',      name: 'usb drive',      ok: t => t.business },
     { icon: 'laundry_bag',    name: 'laundry bag',    ok: t => t.days > 8 },
-    { icon: 'beach_mat',      name: 'beach mat',      ok: t => t.beach },
-    { icon: 'evening_outfit', name: 'casual evening outfit', ok: t => t.dining || t.cruise },
+    { icon: 'sewing_kit',     name: 'mini sewing kit', ok: t => t.business || t.days > 5 },
+
+    /* No condition worth writing: wanted on roughly any trip, and the
+       prompt is what decides whether they're worth a slot. Listed anyway
+       so the table reads as the whole pool rather than a partial one. */
+    { icon: 'pain_relievers', name: 'pain relievers', ok: () => true },
+    { icon: 'ziplock_bags',   name: 'ziplock bags',   ok: () => true },
+    { icon: 'boarding_pass',  name: 'printed boarding pass', ok: () => true },
 ];
 
 function shelfItemAllowed(item, trip) {
@@ -141,14 +187,23 @@ function validateHints(raw, suggestedKeys, trip) {
        section, so a separate __maybe__ category would only mean two
        headers saying the same thing. The buckets stay separate on the
        wire because the prompt asks for them separately. */
-    validateItems(raw && raw.maybe, out.maybe, MAX_MAYBE, AI_CATEGORY, 'maybe', seen, dropped);
-    /* Enforce the prompt's own conditions. Done after validateItems so the
-       shape checks have already run and `dropped` reads consistently. */
-    out.maybe = out.maybe.filter(item => {
-        if (shelfItemAllowed(item, trip)) return true;
-        dropped.push(`maybe:${item.name}:condition-not-met`);
-        return false;
-    });
+    /* Staged, then filtered, then capped — in that order, and the order is
+       the point. Capping first and filtering after meant every item the
+       conditions rejected left a hole in the shelf: a model that returned
+       12 with 3 wrong ones produced a shelf of 9, below MIN_MAYBE, with
+       nothing failing. Filtering first lets the extras backfill instead.
+       The staging cap is MAX_MAYBE * 2 so a model returning a long list
+       still can't make us do unbounded work. */
+    const staged = [];
+    validateItems(raw && raw.maybe, staged, MAX_MAYBE * 2, AI_CATEGORY, 'maybe', seen, dropped);
+    for (const item of staged) {
+        if (!shelfItemAllowed(item, trip)) {
+            dropped.push(`maybe:${item.name}:condition-not-met`);
+            continue;
+        }
+        if (out.maybe.length >= MAX_MAYBE) { dropped.push(`maybe:${item.name}:over-limit`); continue; }
+        out.maybe.push(item);
+    }
 
     return { ...out, dropped };
 }

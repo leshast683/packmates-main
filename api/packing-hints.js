@@ -183,16 +183,26 @@ Rules:
 - Quantities are for all ${tripData.travelers} travellers combined.
 - "why" must be under 80 characters, specific to this trip, and must not restate the number.
 - "added" is for things the catalogue cannot contain: plug/socket type, cultural dress requirements, cash customs, altitude, specific local hazards. Prefer FEWER - zero, one or two is the normal answer, ${MAX_ADDED} is the hard maximum. An empty array is a good answer and is better than padding with anything merely plausible or generic. Only include an item a well-travelled friend would actually think to mention about THIS destination.
-- "maybe" is the "Just in case" shelf: optional nice-to-haves, not things the trip requires. Three kinds belong here, in this order of preference:
-  (a) A STYLE PIECE — the shelf's main purpose. Something nobody NEEDS but most people would want the option of. Normally include one or two, using these EXACT names and icons:
-      • cool, mild or cold trips: "Leather Jacket" (leather_jacket), "Denim Jacket" (denim_jacket), "Bomber Jacket" (bomber_jacket), "Chinos" (chinos), "Vest" (vest)
-      • warm, hot or beach trips: "Espadrilles" (espadrilles), and "Chinos" (chinos) still works for a smarter evening
-      Add "Casual Evening Outfit" (evening_outfit) whenever Dining or Cruise is among the activities — somewhere smarter to be in the evening.
-      Pick whichever genuinely suits the destination and the forecast.
-  (b) GEAR. ALWAYS include both "Tripod" (tripod) and "Drone" (drone), on every single trip, whatever the destination, forecast or activities — they are the shelf's fixed pair and must never be omitted. Add "Travel Games" (travel_games) whenever the trip is by train — long hours in a seat with company. Add "Headlamp" (headlamp) whenever Camping is among the activities — hands-free light after dark. Add "Beach Mat" (beach_mat) whenever Beach is among the activities — somewhere dry to lie that isn't sand. Add "Laundry Bag" (laundry_bag) whenever the trip runs longer than 8 days — by then there is dirty washing to keep apart from clean. Then, only when the trip plausibly calls for it, "Smart Watch" (smart_watch) for the gym or hiking and "USB Drive" (usb_drive) for work; skip those two when nothing about the trip suggests them.
-  (c) A WARMER LAYER, whenever the forecast is cold or freezing — normally include at least one of "Fleece Vest" (fleece_vest) or "Fleece Sweater" (fleece_sweater), and "Thermal Socks" (thermal_socks) only when the "freeze" tag is present, i.e. the forecast low is below 0°C. Add "Hand Warmers" (hand_warmers) only when the "freeze" tag is present, i.e. the forecast low is below 0°C — not merely chilly. These are extra warmth on top of what the list already carries, for someone who runs cold. Skip them only on a mild, warm or hot trip. "Thermal Socks" is wanted on a sub-zero trip even if "Wool Socks" happens to be on the required list — they are a deliberately warmer spare, not a repeat of it, and this is the one exception to the no-repeats rule below.
-  (d) ANYTHING ELSE this particular trip makes sense of. You are NOT limited to the names listed above — invent whatever genuinely fits, and lean on this to reach the target length. Match the item to the trip, not to a generic travel checklist: gaiters and a compass for a wet mountain hike, reusable utensils for a long journey, a dry bag for a boat day, a door wedge for a hostel, a power strip for a shared room, blister plasters for a walking city. Each still needs an "icon" from the list below, so pick the closest one that reads correctly.
-  Aim for AT LEAST ${MIN_MAYBE} items and never more than ${MAX_MAYBE}. Work through (a), (b) and (c) first — every one of those that applies to this trip belongs on the shelf — then fill the rest from (d) until you reach ${MIN_MAYBE}. If you somehow exceed ${MAX_MAYBE}, drop from (d), then (a), then (c) — never the fixed pair in (b).
+- "maybe" is the "Just in case" shelf: optional nice-to-haves, not things the trip requires. NOTHING has a reserved place on it. Every single item must be there because of THIS trip's destination, forecast or activities, and its "why" must name that reason. If you cannot say which of those three put an item on the shelf, it does not belong on the shelf.
+  Most of the shelf should come from this pool — items the catalogue has artwork for but never suggests on its own. Take the ones the trip earns and leave the rest:
+      • Sub-zero forecast only ("freeze" tag, low below 0°C): "Hand Warmers" (hand_warmers), "Thermal Socks" (thermal_socks). Thermal Socks are wanted even if Wool Socks is already on the required list — a deliberately warmer spare, the one exception to the no-repeats rule.
+      • Cold or chilly forecast: "Fleece Vest" (fleece_vest), "Fleece Sweater" (fleece_sweater), "Vest" (vest).
+      • Anything but a hot forecast, for someone who wants the option of looking good: "Leather Jacket" (leather_jacket), "Denim Jacket" (denim_jacket), "Bomber Jacket" (bomber_jacket).
+      • Hot or beach trips: "Espadrilles" (espadrilles).
+      • Dining, Night Out or Cruise: "Casual Evening Outfit" (evening_outfit). Also "Chinos" (chinos), which suit Business and City Sightseeing too.
+      • Something worth photographing — City Sightseeing, Hiking, Beach, Cruise, Road Trip, Camping: "Tripod" (tripod). For the open-scenery half of that list — Hiking, Beach, Cruise, Road Trip, Skiing, Camping — "Drone" (drone).
+      • Hiking or Camping: "Compass" (compass), "Headlamp" (headlamp), "Binoculars" (binoculars, also good on a Cruise). "Gaiters" (gaiters) only when the forecast is also wet or snowy.
+      • Hiking or Gym: "Trail Runners" (trail_runners), "Smart Watch" (smart_watch, also for Skiing).
+      • Beach or Swimming: "Beach Mat" (beach_mat).
+      • Hot, Beach or Skiing: "Sunburn Relief Spray" (sunburn_relief).
+      • Long hours sitting together — travelling by train, a Road Trip or a Cruise: "Travel Games" (travel_games), "Reusable Utensils" (reusable_utensils, also for Camping).
+      • City Sightseeing, Theme Park, Beach or Hiking: "Day Bag" (day_bag).
+      • Business: "USB Drive" (usb_drive). "Mini Sewing Kit" (sewing_kit) for Business or any trip over 5 days.
+      • Trips longer than 8 days: "Laundry Bag" (laundry_bag).
+      • Any trip, if it genuinely helps: "Pain Relievers" (pain_relievers), "Ziplock Bags" (ziplock_bags), "Printed Boarding Pass" (boarding_pass).
+  Use the EXACT names and icons above when you take one of those. An item whose condition this trip does not meet will be rejected, so do not reach for it.
+  Then invent whatever else THIS trip makes sense of, and lean on this to reach the target length. You are not limited to the pool. Match the item to the trip, not to a generic travel checklist: a dry bag for a boat day, a door wedge for a hostel, a power strip for a shared room, blister plasters for a walking city, a modest scarf for temple visits, a plug adapter for a sailing charter. Each still needs an "icon" from the list below, so pick the closest one that reads correctly.
+  Aim for AT LEAST ${MIN_MAYBE} items and never more than ${MAX_MAYBE}. If this trip does not earn ${MIN_MAYBE} from the pool, invent the rest rather than taking a pool item whose condition is not met.
   Never repeat anything from "added" or anything already on the list above, and never two items that are the same thing under different names. A shelf shorter than ${MIN_MAYBE} means you stopped thinking about the trip too early; padding it with things nobody would ever pack is just as wrong.
 - Each item in "added" and "maybe" MUST pick "icon" from exactly this list: ${ICON_KEYS}
 - Quantities must be integers from 1 to ${MAX_QTY}.
@@ -241,13 +251,28 @@ Rules:
        this the "only when the forecast is sub-zero" style rules are advice
        the model is free to ignore — which is how hand warmers reached a
        mild Barcelona trip. */
+    /* Every flag CONDITIONAL_SHELF_ITEMS reads. Keep the two in step: a
+       missing flag is undefined, which is falsy, so the item it gates
+       would be silently rejected on every trip rather than erroring. */
     const shelfContext = {
       freezing: !!profile.freezing,
       cold: !!profile.cold,
-      camping: !!profile.camping,
+      hot: !!profile.hot,
+      rainy: !!profile.rainy,
+      snowy: !!profile.snowy,
       beach: !!profile.beach,
+      swimming: !!profile.swimming,
+      hiking: !!profile.hiking,
+      camping: !!profile.camping,
+      ski: !!profile.ski,
+      gym: !!profile.gym,
+      business: !!profile.business,
       dining: !!profile.dining,
+      nightOut: !!profile.nightOut,
       cruise: !!profile.cruise,
+      themePark: !!profile.themePark,
+      roadTrip: !!profile.roadTrip,
+      citySightseeing: !!profile.citySightseeing,
       train: tripData.travelMode === 'train',
       days,
     };
