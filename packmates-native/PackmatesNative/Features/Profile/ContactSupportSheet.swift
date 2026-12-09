@@ -27,7 +27,7 @@ final class ContactSupportViewModel {
 
     func submit() async {
         guard isValid else {
-            errorMessage = "Please fill in all fields."
+            errorMessage = "profile.support.missingFields"
             return
         }
         errorMessage = nil
@@ -49,6 +49,7 @@ struct ContactSupportSheet: View {
     @State private var viewModel = ContactSupportViewModel()
     let prefillName: String?
     let prefillEmail: String?
+    @State private var language = LanguageManager.shared
     @FocusState private var focusedField: Field?
 
     private enum Field { case name, email, message }
@@ -124,10 +125,9 @@ struct ContactSupportSheet: View {
                 }
                 .frame(width: 72, height: 72)
 
-                Text("Contact Support").font(.blauerNue(.heavy, size: 19)).foregroundStyle(Brand.textPrimary)
+                Text(language.tr("profile.support.modalTitle")).font(.blauerNue(.heavy, size: 19)).foregroundStyle(Brand.textPrimary)
 
-                (Text("Tell us what's going on and we'll get back to you, typically within ")
-                    + Text("24 hours.").foregroundStyle(Brand.greenDark).fontWeight(.bold))
+                Text(language.tr("profile.support.modalDesc"))
                     .font(.montserrat(size: 12.5))
                     .foregroundStyle(Brand.textSecondary)
                     .multilineTextAlignment(.center)
@@ -135,8 +135,8 @@ struct ContactSupportSheet: View {
 
             VStack(spacing: 10) {
                 iconField(icon: "person.fill") {
-                    fieldText("Name")
-                    TextField("Your name", text: $viewModel.name)
+                    fieldText(language.tr("profile.support.nameLabel"))
+                    TextField(language.tr("profile.support.namePlaceholder"), text: $viewModel.name)
                         .textContentType(.name)
                         .focused($focusedField, equals: .name)
                         .submitLabel(.next)
@@ -144,8 +144,8 @@ struct ContactSupportSheet: View {
                         .font(.montserrat(size: 13)).foregroundStyle(Brand.textPrimary)
                 }
                 iconField(icon: "envelope.fill") {
-                    fieldText("Email")
-                    TextField("you@example.com", text: $viewModel.email)
+                    fieldText(language.tr("profile.support.emailLabel"))
+                    TextField(language.tr("profile.support.emailPlaceholder"), text: $viewModel.email)
                         .textContentType(.emailAddress)
                         .keyboardType(.emailAddress)
                         .autocorrectionDisabled()
@@ -156,7 +156,7 @@ struct ContactSupportSheet: View {
                         .font(.montserrat(size: 13)).foregroundStyle(Brand.textPrimary)
                 }
                 iconField(icon: "bubble.left.fill", alignTop: true) {
-                    fieldText("Describe the issue")
+                    fieldText(language.tr("profile.support.messageLabel"))
                     TextEditor(text: $viewModel.message)
                         .focused($focusedField, equals: .message)
                         .frame(height: 70)
@@ -164,7 +164,7 @@ struct ContactSupportSheet: View {
                         .font(.montserrat(size: 13)).foregroundStyle(Brand.textPrimary)
                         .overlay(alignment: .topLeading) {
                             if viewModel.message.isEmpty {
-                                Text("Tell us more about the issue...")
+                                Text(language.tr("profile.support.messagePlaceholder"))
                                     .font(.montserrat(size: 13)).foregroundStyle(Brand.textTertiary)
                                     .padding(.top, 8).padding(.leading, 5)
                                     .allowsHitTesting(false)
@@ -174,14 +174,14 @@ struct ContactSupportSheet: View {
             }
 
             if let error = viewModel.errorMessage {
-                Text(error).font(.montserrat(size: 11.5)).foregroundStyle(.red)
+                Text(language.tr(error)).font(.montserrat(size: 11.5)).foregroundStyle(.red)
             }
 
             HStack(spacing: 10) {
                 Button {
                     onDismiss()
                 } label: {
-                    Text("Cancel").font(.montserrat(.bold, size: 13.5)).foregroundStyle(Brand.textSecondary)
+                    Text(language.tr("profile.support.cancel")).font(.montserrat(.bold, size: 13.5)).foregroundStyle(Brand.textSecondary)
                         .frame(maxWidth: .infinity).padding(.vertical, 14)
                         .background(Brand.bg, in: Capsule())
                         .overlay(Capsule().stroke(Brand.border, lineWidth: 1))
@@ -197,7 +197,7 @@ struct ContactSupportSheet: View {
                         } else {
                             HStack(spacing: 7) {
                                 Image(systemName: "paperplane.fill").font(.system(size: 12))
-                                Text("Send").font(.montserrat(.bold, size: 13.5))
+                                Text(language.tr("profile.support.send")).font(.montserrat(.bold, size: 13.5))
                             }
                             .foregroundStyle(.white)
                         }
@@ -239,8 +239,8 @@ struct ContactSupportSheet: View {
         VStack(spacing: 14) {
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: 44)).foregroundStyle(Brand.green)
-            Text("Message sent").font(.blauerNue(.bold, size: 19)).foregroundStyle(Brand.textPrimary)
-            Text("We've got your message and will get back to you, typically within 24 hours.")
+            Text(language.tr("profile.support.sentTitle")).font(.blauerNue(.bold, size: 19)).foregroundStyle(Brand.textPrimary)
+            Text(language.tr("profile.support.sentBody"))
                 .font(.montserrat(size: 12.5))
                 .multilineTextAlignment(.center)
                 .foregroundStyle(Brand.textSecondary)
@@ -248,7 +248,7 @@ struct ContactSupportSheet: View {
             Button {
                 onDismiss()
             } label: {
-                Text("Done").font(.montserrat(.bold, size: 13)).foregroundStyle(.white)
+                Text(language.tr("profile.support.done")).font(.montserrat(.bold, size: 13)).foregroundStyle(.white)
                     .frame(maxWidth: .infinity).padding(.vertical, 14)
                     .background(
                         LinearGradient(colors: [Brand.green, Brand.tealA], startPoint: .leading, endPoint: .trailing),

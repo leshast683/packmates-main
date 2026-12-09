@@ -236,6 +236,7 @@ private struct PackingTabView: View {
 /// user to go find one themselves.
 private struct NoTripPackingEmptyState: View {
     let onCreateTrip: () -> Void
+    @State private var language = LanguageManager.shared
 
     var body: some View {
         ZStack {
@@ -256,16 +257,16 @@ private struct NoTripPackingEmptyState: View {
                     .clipShape(RoundedRectangle(cornerRadius: 16))
                     .shadow(radius: 8)
                 VStack(spacing: 6) {
-                    Text("No Trip Yet")
+                    Text(language.tr("app.noTrip.title"))
                         .font(.blauerNue(.heavy, size: 20))
                         .foregroundStyle(.white)
-                    Text("Create a trip to get your weather-aware packing list.")
+                    Text(language.tr("app.noTrip.subtitle"))
                         .font(.montserrat(size: 12))
                         .foregroundStyle(.white.opacity(0.75))
                         .multilineTextAlignment(.center)
                 }
                 Button(action: onCreateTrip) {
-                    Text("Create a Trip")
+                    Text(language.tr("app.noTrip.cta"))
                         .font(.montserrat(.bold, size: 13))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 22).padding(.vertical, 11)

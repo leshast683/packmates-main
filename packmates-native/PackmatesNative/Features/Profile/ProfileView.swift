@@ -808,10 +808,10 @@ struct ProfileView: View {
                     .background(Brand.navyMid, in: RoundedRectangle(cornerRadius: 10))
             }
             .buttonStyle(.plain)
-            .alert("Coming Soon", isPresented: $showProComingSoon) {
+            .alert(language.tr("profile.pro.comingSoonTitle"), isPresented: $showProComingSoon) {
                 Button("OK") {}
             } message: {
-                Text("Packmates AI Pro is coming soon — stay tuned!")
+                Text(language.tr("profile.pro.comingSoonBody"))
             }
         }
     }

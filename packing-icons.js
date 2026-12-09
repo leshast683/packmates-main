@@ -53,6 +53,8 @@ headlamp:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image hre
 sunburn_relief:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_sunburn_relief.png" x="0" y="0" width="20" height="20"/></svg>`,
 compass:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_compass.png" x="0" y="0" width="20" height="20"/></svg>`,
 binoculars:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_binoculars.png" x="0" y="0" width="20" height="20"/></svg>`,
+altitude_tablets:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_altitude_tablets.png" x="0" y="0" width="20" height="20"/></svg>`,
+travel_insurance:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_travel_insurance.png" x="0" y="0" width="20" height="20"/></svg>`,
 evening_outfit:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_evening_outfit.png" x="0" y="0" width="20" height="20"/></svg>`,
 gaiters:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_gaiters.png" x="0" y="0" width="20" height="20"/></svg>`,
 sewing_kit:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_sewing_kit.png" x="0" y="0" width="20" height="20"/></svg>`,
@@ -534,6 +536,10 @@ function getItemIcon(name, cat, gender) {
   if (n.includes('headlamp') || n.includes('head lamp') || n.includes('headtorch')) return PACKING_ICONS.headlamp;
   if (n.includes('compass'))                             return PACKING_ICONS.compass;
   if (n.includes('binocular'))                           return PACKING_ICONS.binoculars;
+  /* Before the generic 'tablet' reading as a device — this is medicine,
+     and 'altitude' is the unambiguous half of the name. */
+  if (n.includes('altitude'))                            return PACKING_ICONS.altitude_tablets;
+  if (n.includes('insurance'))                           return PACKING_ICONS.travel_insurance;
   if (n.includes('sewing'))                              return PACKING_ICONS.sewing_kit;
   if (n.includes('evening outfit'))                      return PACKING_ICONS.evening_outfit;
   if (n.includes('gaiter'))                              return PACKING_ICONS.gaiters;

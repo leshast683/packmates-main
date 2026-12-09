@@ -259,9 +259,23 @@ struct PackingListView: View {
 
     private func categoryCard(category: PackingCategory, items: [PackingListViewModel.DisplayItem]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(categoryTitle(category).uppercased())
-                .font(.montserrat(.bold, size: 10.5)).tracking(1.2)
-                .foregroundStyle(category == .aiSuggested ? Brand.aiAccent : Brand.textSecondary)
+            HStack(spacing: 7) {
+                Text(categoryTitle(category).uppercased())
+                    .font(.montserrat(.bold, size: 10.5)).tracking(1.2)
+                    .foregroundStyle(category == .aiSuggested ? Brand.navyDeep : Brand.textSecondary)
+                /* The "Just in case" shelf is the one section nothing on it
+                   was required — the chip says so plainly, rather than
+                   relying on a reader knowing what the heading means. */
+                if category == .aiSuggested {
+                    Text(language.tr("packing.aiChip"))
+                        .font(.montserrat(.bold, size: 8.5)).tracking(0.4)
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 7).padding(.vertical, 3)
+                        .background(Brand.green, in: Capsule())
+                }
+                Spacer(minLength: 0)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 14).padding(.vertical, 11)
             .background(Brand.bg)
             .overlay(alignment: .bottom) { Rectangle().fill(Brand.border).frame(height: 1) }
@@ -404,8 +418,8 @@ struct PackingListView: View {
         if viewModel.totalCount == 0 {
             VStack(spacing: 10) {
                 Text("🧳").font(.system(size: 40))
-                Text("Nothing to pack yet").font(.montserrat(.bold, size: 15)).foregroundStyle(Brand.textPrimary)
-                Text("Add an item or pick some activities for this trip to get suggestions.")
+                Text(language.tr("packing.empty.title")).font(.montserrat(.bold, size: 15)).foregroundStyle(Brand.textPrimary)
+                Text(language.tr("packing.empty.subtitle"))
                     .font(.montserrat(size: 12)).foregroundStyle(Brand.textTertiary)
                     .multilineTextAlignment(.center)
             }

@@ -120,7 +120,14 @@ actor PackingStateRepository {
             // project — retry without it so item_state/dismissed/
             // custom_items still sync instead of the whole row failing
             // (ported verbatim from auth.js's savePackState()).
-            guard String(describing: error).lowercased().contains("finished") else { return }
+            guard String(describing: error).lowercased().contains("finished") else {
+                /* Every other failure fell out of here silently — the user's
+                   packing changes just never reached the server and nothing
+                   said so. Still silent to them, but no longer to us. */
+                ErrorLogService.shared.report(error, page: "PackingState.save",
+                                              context: ["tripId": tripId])
+                return
+            }
             let reduced = UpsertRowNoFinished(
                 tripId: tripId, userId: userId,
                 itemState: state.itemState, dismissed: Array(state.dismissed),

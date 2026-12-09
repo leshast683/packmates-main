@@ -37,7 +37,7 @@ struct ResetPasswordView: View {
                     Image(systemName: "envelope.badge")
                         .font(.system(size: 40)).foregroundStyle(Brand.green)
                     Text(language.tr("login.resetLinkSent")).font(.blauerNue(.bold, size: 19)).foregroundStyle(.white)
-                    Text("If an account exists for \(viewModel.email), a reset link is on its way.")
+                    Text(language.tr("login.resetLinkBody", ["email": viewModel.email]))
                         .font(.montserrat(size: 12.5))
                         .multilineTextAlignment(.center)
                         .foregroundStyle(.white.opacity(0.6))

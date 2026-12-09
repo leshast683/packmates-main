@@ -311,24 +311,12 @@ struct NewTripView: View {
     }
 
     private func dateEditorSheet(for field: EditingDateField) -> some View {
-        NavigationStack {
-            DatePicker(
-                "",
-                selection: field == .from ? $viewModel.fromDate : $viewModel.toDate,
-                displayedComponents: .date
-            )
-            .datePickerStyle(.graphical)
-            .labelsHidden()
-            .padding()
-            .navigationTitle(field == .from ? language.tr("newTrip.departure") : language.tr("newTrip.return"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { editingDateField = nil }
-                }
-            }
-        }
-        .presentationDetents([.medium])
+        DateRangeEditorSheet(
+            initialField: field,
+            fromDate: $viewModel.fromDate,
+            toDate: $viewModel.toDate,
+            onDone: { editingDateField = nil }
+        )
     }
 
     private static let dateFieldFormatter: DateFormatter = {
@@ -560,4 +548,79 @@ private extension String {
 
 #Preview {
     NavigationStack { NewTripView(onTripCreated: {}) }
+}
+
+/// Picking a departure date used to leave you looking at a "Done" button,
+/// with the return date a second trip through the same sheet. The mobile
+/// web flow hands you the return picker the moment departure is chosen,
+/// so this does too: one sheet, two steps, no dismiss in between.
+///
+/// It is a separate view rather than inline state on NewTripView because
+/// the step has to RESET each time the sheet opens. Held on the parent it
+/// would persist, and opening "Return" after a previous run would reopen
+/// on departure.
+private struct DateRangeEditorSheet: View {
+    let initialField: EditingDateField
+    @Binding var fromDate: Date
+    @Binding var toDate: Date
+    let onDone: () -> Void
+
+    @State private var step: EditingDateField
+    @State private var language = LanguageManager.shared
+
+    init(initialField: EditingDateField, fromDate: Binding<Date>, toDate: Binding<Date>, onDone: @escaping () -> Void) {
+        self.initialField = initialField
+        self._fromDate = fromDate
+        self._toDate = toDate
+        self.onDone = onDone
+        self._step = State(initialValue: initialField)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if step == .from {
+                    DatePicker("", selection: $fromDate, displayedComponents: .date)
+                } else {
+                    /* The return can't precede departure. Enforcing it in the
+                       picker is kinder than validating after the fact — the
+                       invalid days simply aren't tappable. */
+                    DatePicker("", selection: $toDate, in: fromDate..., displayedComponents: .date)
+                }
+            }
+            .datePickerStyle(.graphical)
+            .labelsHidden()
+            .padding()
+            .navigationTitle(step == .from ? language.tr("newTrip.departure") : language.tr("newTrip.return"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(step == .from && initialField == .from
+                           ? language.tr("common.next")
+                           : language.tr("common.done")) {
+                        if step == .from && initialField == .from { advanceToReturn() } else { onDone() }
+                    }
+                }
+            }
+            /* Tapping a day is the signal to move on. Only when the sheet was
+               opened on departure — someone who tapped "Return" directly wants
+               that field and nothing else. */
+            .onChange(of: fromDate) {
+                guard step == .from, initialField == .from else { return }
+                advanceToReturn()
+            }
+        }
+        .presentationDetents([.medium])
+    }
+
+    /// Carries the existing trip length forward rather than snapping to a
+    /// fixed gap: moving a 10-day trip a week later should still be 10 days.
+    /// Falls back to a week when the old range is no longer valid.
+    private func advanceToReturn() {
+        if toDate <= fromDate {
+            let gap = max(1, Calendar.current.dateComponents([.day], from: fromDate, to: toDate).day ?? 0)
+            toDate = Calendar.current.date(byAdding: .day, value: gap > 0 ? gap : 7, to: fromDate) ?? fromDate
+        }
+        withAnimation(.easeInOut(duration: 0.18)) { step = .to }
+    }
 }

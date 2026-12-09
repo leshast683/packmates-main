@@ -78,6 +78,10 @@ enum PackingIcons {
         "daypack": "day_bag",
         "day pack": "day_bag",
         "binoculars": "binoculars",
+        "altitude sickness tablets": "altitude_tablets",
+        "altitude tablets": "altitude_tablets",
+        "travel insurance documents": "travel_insurance",
+        "travel insurance": "travel_insurance",
         // Matches the web rule added for the destination guides. The
         // substring pass would reach for Thermal Underwear on "layer".
         "light layer": "leather_jacket",

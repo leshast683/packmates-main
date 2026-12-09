@@ -138,12 +138,32 @@ const CONDITIONAL_SHELF_ITEMS = [
     { icon: 'laundry_bag',    name: 'laundry bag',    ok: t => t.days > 8 },
     { icon: 'sewing_kit',     name: 'mini sewing kit', ok: t => t.business || t.days > 5 },
 
+    /* Moved off the required list onto the shelf. Each was `suggest: true`,
+       so it rode along on every trip whether or not anyone wanted it —
+       the same problem the tripod and drone had. A cardigan still has a
+       forecast it suits; hand cream and wipes are wanted on roughly any
+       trip, so they sit with the unconditional group below. */
+    { icon: 'cardigan',       name: 'cardigan',       ok: t => !t.hot || t.business },
+
+    /* Altitude is not something the trip inputs carry — there is no "high
+       up" flag to test. Hiking and skiing are the activities that most
+       often put someone above the line where this matters, so the rule is
+       deliberately loose and the prompt carries the real judgement: the
+       model knows Cusco and La Paz are high and Amsterdam is not. */
+    { icon: 'altitude_tablets', name: 'altitude sickness tablets', ok: t => t.hiking || t.ski || t.camping },
+
     /* No condition worth writing: wanted on roughly any trip, and the
        prompt is what decides whether they're worth a slot. Listed anyway
        so the table reads as the whole pool rather than a partial one. */
+    { icon: 'hand_cream',     name: 'hand cream',     ok: () => true },
+    { icon: 'antibacterial_wipes', name: 'antibacterial wipes', ok: () => true },
     { icon: 'pain_relievers', name: 'pain relievers', ok: () => true },
     { icon: 'ziplock_bags',   name: 'ziplock bags',   ok: () => true },
     { icon: 'boarding_pass',  name: 'printed boarding pass', ok: () => true },
+    /* Worth carrying on any trip someone has insured, and the model is
+       better placed than a rule to judge when that's likely (a long haul,
+       a ski week, a trek) — so no condition beyond existing. */
+    { icon: 'travel_insurance', name: 'travel insurance documents', ok: () => true },
 ];
 
 function shelfItemAllowed(item, trip) {
