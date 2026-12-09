@@ -45,11 +45,16 @@ actor WeatherService {
         guard let daily = await Self.fetchDailyForecast(city: trip.destination, lang: trip.destinationLang ?? "en") else {
             // Matches the web app: a failed fetch doesn't clear an
             // existing cache, it just skips updating it.
-            return cache[trip.id]?.flags
+            return cache[trip.id]?.flags ?? LiveWeatherStore.get(tripId: trip.id)
         }
 
         let flags = Self.deriveFlags(daily)
         cache[trip.id] = CacheEntry(flags: flags, fetchedAt: Date())
+        /* Also persisted, because TripProfileBuilder reads it for every
+           screen that counts items — not just the one that asked for the
+           fetch — and because the in-memory cache above resets each
+           launch while web's localStorage one does not. */
+        LiveWeatherStore.set(flags, tripId: trip.id)
         return flags
     }
 

@@ -165,8 +165,8 @@ final class PackingListViewModel {
             // people see different item counts for the same list).
             listGender = Self.cachedListGender(tripId: trip.id) ?? userGender
 
-            let liveWeather = await weatherService.liveFlags(for: trip)
-            rebuildList(liveWeather: liveWeather)
+            liveWeatherFlags = await weatherService.liveFlags(for: trip)
+            rebuildList()
 
             await collab.start(
                 tripId: trip.id, myUserId: userId, myName: profile?.name ?? "You"
@@ -200,7 +200,7 @@ final class PackingListViewModel {
         Self.cacheListGender(isShared ? resolved : nil, tripId: trip.id)
         guard listGender != resolved else { return }
         listGender = resolved
-        rebuildList(liveWeather: nil)
+        rebuildList()
     }
 
     /// Pull in what trip-mates have packed, on demand.
@@ -231,7 +231,7 @@ final class PackingListViewModel {
         }
         guard changed else { return }
         save()
-        rebuildList(liveWeather: nil)
+        rebuildList()
     }
 
     /// What gender a SHARED trip's list should be built for.
@@ -305,7 +305,7 @@ final class PackingListViewModel {
             }
         }
         guard changed else { return }
-        rebuildList(liveWeather: nil)
+        rebuildList()
     }
 
     private struct ProfileGenderRow: Decodable {
@@ -313,7 +313,17 @@ final class PackingListViewModel {
         let name: String?
     }
 
-    private func rebuildList(liveWeather: LiveWeatherFlags?) {
+    /// The live-forecast override, fetched once per load.
+    ///
+    /// It has to be stored rather than passed in, because every rebuild
+    /// after the first one used to pass nil — so checking a single item,
+    /// or the shared-gender upgrade landing, silently dropped it. A
+    /// Barcelona trip showed Cold/Rainy/Hiking/Camping and 90 items where
+    /// web, which re-reads its cached flags on every render, showed Windy
+    /// too and 92.
+    private var liveWeatherFlags: LiveWeatherFlags?
+
+    private func rebuildList() {
         let profile = TripProfileBuilder.build(
             TripProfileInput(
                 destination: trip.destination, fromDate: trip.fromDate,
@@ -321,7 +331,7 @@ final class PackingListViewModel {
                 activityCategories: trip.activityCategories, id: trip.id,
                 weatherTags: trip.weatherTags
             ),
-            liveWeather: liveWeather
+            liveWeather: liveWeatherFlags
         )
         self.profile = profile
 
@@ -404,7 +414,7 @@ final class PackingListViewModel {
         if let result = await hintsService.load(tripId: trip.id, currentInputsHash: currentHash) {
             aiHints = result.hints
             aiHintsStale = result.isStale
-            rebuildList(liveWeather: nil)
+            rebuildList()
         }
         if aiHints == nil || aiHintsStale { await refineWithAi() }
     }
@@ -419,14 +429,14 @@ final class PackingListViewModel {
         guard let hints = try? await hintsService.refine(trip: trip) else { return }
         aiHints = hints
         aiHintsStale = false
-        rebuildList(liveWeather: nil)
+        rebuildList()
     }
 
     func togglePacked(_ item: DisplayItem) {
         var state = itemState[item.key] ?? ItemState(qty: defaultQty(category: item.category, name: item.name))
         state.packed.toggle()
         itemState[item.key] = state
-        rebuildList(liveWeather: nil)
+        rebuildList()
         save()
     }
 
@@ -434,7 +444,7 @@ final class PackingListViewModel {
         var state = itemState[item.key] ?? ItemState(qty: defaultQty(category: item.category, name: item.name))
         state.qty += 1
         itemState[item.key] = state
-        rebuildList(liveWeather: nil)
+        rebuildList()
         save()
     }
 
@@ -442,7 +452,7 @@ final class PackingListViewModel {
         var state = itemState[item.key] ?? ItemState(qty: defaultQty(category: item.category, name: item.name))
         state.qty = max(1, state.qty - 1)
         itemState[item.key] = state
-        rebuildList(liveWeather: nil)
+        rebuildList()
         save()
     }
 
@@ -456,7 +466,7 @@ final class PackingListViewModel {
             dismissed.insert(item.key)
         }
         itemState.removeValue(forKey: item.key)
-        rebuildList(liveWeather: nil)
+        rebuildList()
         save()
     }
 
@@ -468,7 +478,7 @@ final class PackingListViewModel {
         // matches the web app's "add item" behavior.
         dismissed.remove(PackingListEngine.itemKey(newCustomItemCategory, name))
         newCustomItemName = ""
-        rebuildList(liveWeather: nil)
+        rebuildList()
         save()
     }
 

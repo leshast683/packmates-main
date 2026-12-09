@@ -37,12 +37,36 @@ struct TripProfileInput {
 /// Live-forecast override, as polled by WeatherService (ported from
 /// notifications.js's checkWeatherChange(), Phase 2.4) — an actual live
 /// forecast beats the static destination/season guess below.
-struct LiveWeatherFlags {
+struct LiveWeatherFlags: Codable, Equatable {
     var hot = false
     var cold = false
     var snowy = false
     var rainy = false
     var windy = false
+}
+
+/// Per-trip live-forecast cache, keyed exactly as web keys its own
+/// (`pm_wx_live_<tripId>` in localStorage).
+///
+/// Web reads this store from inside buildTripProfile, so EVERY caller —
+/// dashboard ring, profile list, packing list — folds the same override
+/// in automatically. Native took the flags as a parameter instead, so
+/// only the packing list ever had them: a Barcelona trip whose live
+/// forecast had turned windy counted 92 items on the list and 90 on Home
+/// and Profile. Reading the store here is what makes those agree.
+enum LiveWeatherStore {
+    private static func key(_ tripId: String) -> String { "pm_wx_live_\(tripId)" }
+
+    static func get(tripId: String?) -> LiveWeatherFlags? {
+        guard let tripId, !tripId.isEmpty,
+              let data = UserDefaults.standard.data(forKey: key(tripId)) else { return nil }
+        return try? JSONDecoder().decode(LiveWeatherFlags.self, from: data)
+    }
+
+    static func set(_ flags: LiveWeatherFlags, tripId: String) {
+        guard let data = try? JSONEncoder().encode(flags) else { return }
+        UserDefaults.standard.set(data, forKey: key(tripId))
+    }
 }
 
 enum TripProfileBuilder {
@@ -116,6 +140,9 @@ enum TripProfileBuilder {
         // (never clears a flag the real-forecast block above already
         // set) — it exists to catch the weather genuinely shifting after
         // the trip was created, not to second-guess that snapshot.
+        // Falls back to whatever WeatherService last stored for this trip,
+        // the same way web's buildTripProfile reads pm_wx_live_<id>.
+        let liveWeather = liveWeather ?? LiveWeatherStore.get(tripId: input.id)
         if let liveWeather {
             if liveWeather.hot { hot = true }
             if liveWeather.cold { cold = true }
