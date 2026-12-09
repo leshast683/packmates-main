@@ -82,6 +82,8 @@ enum PackingIcons {
         "altitude tablets": "altitude_tablets",
         "travel insurance documents": "travel_insurance",
         "travel insurance": "travel_insurance",
+        "travel mug": "travel_mug",
+        "thermos": "travel_mug",
         // Matches the web rule added for the destination guides. The
         // substring pass would reach for Thermal Underwear on "layer".
         "light layer": "leather_jacket",

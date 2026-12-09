@@ -55,6 +55,7 @@ compass:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href
 binoculars:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_binoculars.png" x="0" y="0" width="20" height="20"/></svg>`,
 altitude_tablets:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_altitude_tablets.png" x="0" y="0" width="20" height="20"/></svg>`,
 travel_insurance:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_travel_insurance.png" x="0" y="0" width="20" height="20"/></svg>`,
+travel_mug:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_travel_mug.png" x="0" y="0" width="20" height="20"/></svg>`,
 evening_outfit:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_evening_outfit.png" x="0" y="0" width="20" height="20"/></svg>`,
 gaiters:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_gaiters.png" x="0" y="0" width="20" height="20"/></svg>`,
 sewing_kit:`<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><image href="img/item_sewing_kit.png" x="0" y="0" width="20" height="20"/></svg>`,
@@ -540,6 +541,9 @@ function getItemIcon(name, cat, gender) {
      and 'altitude' is the unambiguous half of the name. */
   if (n.includes('altitude'))                            return PACKING_ICONS.altitude_tablets;
   if (n.includes('insurance'))                           return PACKING_ICONS.travel_insurance;
+  /* Before the water-bottle rules — a travel mug is for a hot drink and
+     reads as its own thing, and 'thermos'/'tumbler' mean the same here. */
+  if (n.includes('travel mug') || n.includes('thermos') || n.includes('tumbler') || n.includes('coffee mug')) return PACKING_ICONS.travel_mug;
   if (n.includes('sewing'))                              return PACKING_ICONS.sewing_kit;
   if (n.includes('evening outfit'))                      return PACKING_ICONS.evening_outfit;
   if (n.includes('gaiter'))                              return PACKING_ICONS.gaiters;

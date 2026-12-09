@@ -196,6 +196,7 @@ Rules:
       • Beach or Swimming: "Beach Mat" (beach_mat).
       • Hot, Beach or Skiing: "Sunburn Relief Spray" (sunburn_relief).
       • Long hours sitting together — travelling by train, a Road Trip or a Cruise: "Travel Games" (travel_games), "Reusable Utensils" (reusable_utensils, also for Camping).
+      • A cold forecast, a long sit (train, Road Trip, Cruise), Camping, Hiking or Skiing: "Travel Mug" (travel_mug).
       • City Sightseeing, Theme Park, Beach or Hiking: "Day Bag" (day_bag).
       • Business: "USB Drive" (usb_drive). "Mini Sewing Kit" (sewing_kit) for Business or any trip over 5 days.
       • Trips longer than 8 days: "Laundry Bag" (laundry_bag).

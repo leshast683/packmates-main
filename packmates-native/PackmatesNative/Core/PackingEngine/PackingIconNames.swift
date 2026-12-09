@@ -1444,6 +1444,7 @@ enum PackingIconNames {
         "travel_games": "icon_item_travel_games",
         "travel_guidebook": "icon_travel_guidebook",
         "travel_insurance": "icon_item_travel_insurance",
+        "travel_mug": "icon_item_travel_mug",
         "travel_pillow": "icon_item_travel_pillow",
         "travel_potty_seat": "icon_item_travel_potty_seat",
         "trench_coat": "icon_item_trench_coat",

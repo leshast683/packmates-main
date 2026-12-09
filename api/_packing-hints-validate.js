@@ -164,6 +164,9 @@ const CONDITIONAL_SHELF_ITEMS = [
        better placed than a rule to judge when that's likely (a long haul,
        a ski week, a trek) — so no condition beyond existing. */
     { icon: 'travel_insurance', name: 'travel insurance documents', ok: () => true },
+    /* A hot drink that survives the journey — worth it on a cold trip, a
+       long sit (train, road trip, cruise) or a camp morning. */
+    { icon: 'travel_mug',     name: 'travel mug',     ok: t => t.cold || t.freezing || t.train || t.roadTrip || t.camping || t.hiking || t.ski },
 ];
 
 function shelfItemAllowed(item, trip) {
