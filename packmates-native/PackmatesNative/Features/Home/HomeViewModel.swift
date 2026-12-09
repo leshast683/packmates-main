@@ -104,6 +104,16 @@ final class HomeViewModel {
         let storedName = profile?.name?.trimmingCharacters(in: .whitespaces) ?? ""
         fullName = storedName.isEmpty ? firstName : storedName
         userGender = profile?.gender ?? ""
+        /* Warm the cache PackingListViewModel's init reads. It can only
+           seed itself (and skip its spinner) if a userId is already known,
+           and until now the only thing that set one was the packing list's
+           own load() — so the first "Full Packing List" of a session always
+           showed a spinner even though Home had just fetched that very
+           trip's state a moment earlier. */
+        if let userId = try? await supabase.auth.session.user.id {
+            ProfileGenderCache.userId = userId
+            ProfileGenderCache.gender = userGender
+        }
         if let avatar = profile?.avatar, let data = Self.decodeDataURL(avatar) {
             avatarImageData = data
         }

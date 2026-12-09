@@ -59,7 +59,7 @@ struct CustomTabBar: View {
     private func tabButton<Icon: View>(_ tab: TabRouter.Tab, label: String, @ViewBuilder icon: () -> Icon) -> some View {
         let isActive = tabRouter.selected == tab
         return Button {
-            tabRouter.selected = tab
+            tabRouter.select(tab)
         } label: {
             VStack(spacing: 2) {
                 icon()

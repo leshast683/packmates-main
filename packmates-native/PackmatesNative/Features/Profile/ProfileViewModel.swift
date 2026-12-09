@@ -42,6 +42,11 @@ final class ProfileViewModel {
     var statTrips = 0
     var statDestinations = 0
     var statPackmates = 0
+    /// Community Travelers the user tapped "+ Packmate" on in Discover.
+    /// profile.html lists these alongside the real packmates; native
+    /// previously skipped them, which is why the stat and the "View all"
+    /// sheet could disagree once the stat started counting them.
+    var followedTravelers: [CommunityTraveler] = []
 
     var heroPhotoURL: String?
     var packingStreakValue = 0
@@ -71,6 +76,19 @@ final class ProfileViewModel {
     /// Port of profile.html's openPackmatesModal() — loaded on demand when
     /// the packmates meta row is actually tapped, not eagerly on every
     /// profile load.
+    private func loadFollowedTravelers() async {
+        guard let userId = try? await supabase.auth.session.user.id else {
+            followedTravelers = []
+            return
+        }
+        let all = DiscoverContentLoader.demoTravelers
+        var followed: [CommunityTraveler] = []
+        for traveler in all where await discoverRepository.isFollowing(userId: userId, followKey: traveler.followKey) {
+            followed.append(traveler)
+        }
+        followedTravelers = followed
+    }
+
     func loadPackmates() async {
         isLoadingPackmates = true
         defer { isLoadingPackmates = false }
@@ -126,11 +144,11 @@ final class ProfileViewModel {
         }
         /* Real trip-mates PLUS Discover follows, matching profile.html,
            which stitches the two together. Counting only the real ones
-           meant tapping "+ Packmate" in Discover never moved this. */
-        let followed = (try? await supabase.auth.session.user.id).map { uid in
-            Task { await discoverRepository.followedCount(userId: uid) }
-        }
-        statPackmates = packmates.count + ((await followed?.value) ?? 0)
+           meant tapping "+ Packmate" in Discover never moved this — and
+           the list has to carry the same people, or the count and the
+           "View all" sheet contradict each other. */
+        await loadFollowedTravelers()
+        statPackmates = packmates.count + followedTravelers.count
     }
 
     private static let dateOnlyFormatter: DateFormatter = {

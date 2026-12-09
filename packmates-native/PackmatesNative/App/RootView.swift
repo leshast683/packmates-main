@@ -233,7 +233,8 @@ private struct PackingTabView: View {
     @State private var isLoading = true
 
     var body: some View {
-        NavigationStack {
+        @Bindable var tabRouter = tabRouter
+        return NavigationStack(path: $tabRouter.packingPath) {
             Group {
                 if isLoading {
                     ProgressView()

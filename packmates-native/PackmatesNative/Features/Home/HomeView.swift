@@ -10,7 +10,8 @@ struct HomeView: View {
     @State private var refreshCoalescer = RefreshCoalescer()
 
     var body: some View {
-        NavigationStack {
+        @Bindable var tabRouter = tabRouter
+        return NavigationStack(path: $tabRouter.homePath) {
             Group {
                 if viewModel.isLoading && viewModel.trips.isEmpty {
                     homeLoadingState

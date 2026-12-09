@@ -107,7 +107,7 @@ struct PackmatesListSheet: View {
 
             Spacer(minLength: 8)
 
-            Text(language.tr(viewModel.packmates.count == 1 ? "profile.packmates.countSingular" : "profile.packmates.countPlural", ["count": "\(viewModel.packmates.count)"]))
+            Text(language.tr(viewModel.statPackmates == 1 ? "profile.packmates.countSingular" : "profile.packmates.countPlural", ["count": "\(viewModel.statPackmates)"]))
                 .font(.montserrat(.semibold, size: 11.5))
                 .foregroundStyle(Brand.textTertiary)
                 .padding(.horizontal, 10).padding(.vertical, 3)
@@ -131,7 +131,7 @@ struct PackmatesListSheet: View {
     private var listBody: some View {
         if viewModel.isLoadingPackmates {
             ProgressView().frame(maxWidth: .infinity).padding(40)
-        } else if viewModel.packmates.isEmpty {
+        } else if viewModel.packmates.isEmpty && viewModel.followedTravelers.isEmpty {
             emptyState
         } else {
             // Mirrors the web's flex-column body: grows only as tall as its
@@ -160,8 +160,48 @@ struct PackmatesListSheet: View {
                 }
                 .buttonStyle(.plain)
             }
+
+            /* The Discover follows, after the real packmates. Without
+               these the header's count (which includes them) and this
+               list disagreed — 9 in the pill, "No packmates yet" below. */
+            ForEach(Array(viewModel.followedTravelers.enumerated()), id: \.element.id) { index, traveler in
+                Button { selectedTraveler = traveler } label: {
+                    followedRow(traveler, colorIndex: viewModel.packmates.count + index)
+                }
+                .buttonStyle(.plain)
+            }
         }
         .padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 16)
+    }
+
+    /// A followed Community Traveler reuses the real packmate row's shape;
+    /// only the subtitle differs, since there's no shared-trip count.
+    private func followedRow(_ traveler: CommunityTraveler, colorIndex: Int) -> some View {
+        HStack(spacing: 12) {
+            ZStack {
+                Circle().fill(
+                    LinearGradient(
+                        colors: Self.avatarGradients[colorIndex % Self.avatarGradients.count].map { Color(hex: $0) },
+                        startPoint: .topLeading, endPoint: .bottomTrailing
+                    )
+                )
+                Text(String(traveler.name.prefix(1)).uppercased())
+                    .font(.blauerNue(.bold, size: 15)).foregroundStyle(.white)
+            }
+            .frame(width: 40, height: 40)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(traveler.name)
+                    .font(.montserrat(.semibold, size: 13.5)).foregroundStyle(Brand.textPrimary)
+                Text(traveler.city)
+                    .font(.montserrat(size: 11)).foregroundStyle(Brand.textTertiary)
+            }
+            Spacer()
+            Image(systemName: "chevron.right")
+                .font(.system(size: 11, weight: .semibold)).foregroundStyle(Brand.textTertiary)
+        }
+        .padding(.horizontal, 14).padding(.vertical, 11)
+        .background(Brand.bg, in: RoundedRectangle(cornerRadius: 12))
     }
 
     private var emptyState: some View {
