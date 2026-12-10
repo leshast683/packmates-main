@@ -3,10 +3,20 @@
  * Fire-and-forget from the client; never blocks the UI. Auth required so
  * anonymous requests can't flood the table — errors are attributed to the
  * logged-in user via their own Supabase JWT (RLS enforces auth.uid() = user_id).
+ *
+ * Requiring auth stopped ANONYMOUS flooding; it did nothing about a signed-in
+ * client in a retry loop, which is the likely way this table fills up — a
+ * reporting path that fires on failure is exactly the path that repeats when
+ * something is failing repeatedly. Capped per user per hour as well. The cap
+ * is generous: this is legitimate telemetry, and the point is a ceiling, not
+ * a throttle.
  */
+
+const { checkRateLimit } = require('./_rate-limit');
 
 const ALLOWED_ORIGINS = ['https://packmatesai.com', 'https://www.packmatesai.com'];
 const MAX_FIELD_LEN = 2000;
+const MAX_CALLS_PER_HOUR = 60;
 
 function strip(str, max) {
   return String(str ?? '').slice(0, max);
@@ -44,6 +54,16 @@ module.exports = async function handler(req, res) {
     if (!userId) return res.status(401).json({ error: 'Invalid session.' });
   } catch {
     return res.status(401).json({ error: 'Could not verify session.' });
+  }
+
+  /* Skipped rather than fatal when the service key isn't configured:
+     losing error reports is worse than losing the cap. */
+  const SERVICE_KEY = process.env.SUPABASE_SERVICE_KEY;
+  if (SERVICE_KEY) {
+    const rl = await checkRateLimit({
+      userId, endpoint: 'log-error', maxPerHour: MAX_CALLS_PER_HOUR, SB_URL, SERVICE_KEY,
+    });
+    if (!rl.allowed) return res.status(429).json({ error: 'Too many reports.' });
   }
 
   const { message, stack, page, context } = req.body || {};

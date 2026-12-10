@@ -4,7 +4,7 @@ import { createRequire } from 'module';
 // lib/packing-items.js and packing-icons.js are browser <script> files with a
 // CommonJS guard appended, so they're required rather than imported.
 const require_ = createRequire(import.meta.url);
-const { validateHints, AI_CATEGORY, MAX_ADDED, MAX_QTY_HINTS } =
+const { validateHints, AI_CATEGORY, MAX_ADDED, MAX_QTY_HINTS, MAX_NAME_LEN, MAX_WHY_LEN } =
   require_('../api/_packing-hints-validate.js');
 
 // A realistic slice of what the engine would have suggested.
@@ -171,5 +171,69 @@ describe('validateHints — well-formed output', () => {
     expect(Object.keys(r.qty)).toEqual(['Clothing::T-Shirts']);
     expect(r.added.map(a => a.name)).toEqual(['Type-F Adapter']);
     expect(r.dropped).toHaveLength(3);
+  });
+});
+
+describe('validateHints — text that is not what it looks like', () => {
+  // The model's text goes into two renderers and a row every member of a
+  // trip reads. These are the characters that change what a string MEANS
+  // without changing what it appears to contain.
+  it('removes bidi overrides, which reverse how a name renders', () => {
+    const out = validateHints(
+      { added: [{ name: 'Dress\u202Egnihtemos', icon: 'backpack', qty: 1, why: 'x' }] },
+      SUGGESTED
+    );
+    expect(out.added[0].name).not.toMatch(/[\u202A-\u202E\u2066-\u2069]/);
+  });
+
+  it('removes zero-width characters, which hide text inside an ordinary-looking name', () => {
+    const out = validateHints(
+      { added: [{ name: 'Adap\u200Bter\uFEFF', icon: 'travel_adapter', qty: 1, why: 'y' }] },
+      SUGGESTED
+    );
+    expect(out.added[0].name).toBe('Adapter');
+  });
+
+  it('removes control characters from a reason', () => {
+    const out = validateHints(
+      { qty: { 'Clothing::Socks': { qty: 3, why: 'cold\u0000 snap\u0007' } } },
+      SUGGESTED
+    );
+    expect(out.qty['Clothing::Socks'].why).toBe('cold snap');
+  });
+
+  it('a name made only of invisible characters is rejected, not kept as empty', () => {
+    const out = validateHints(
+      { added: [{ name: '\u200B\u202E\uFEFF', icon: 'backpack', qty: 1, why: 'z' }] },
+      SUGGESTED
+    );
+    expect(out.added).toHaveLength(0);
+  });
+
+  it('truncates an over-long added name to the cap', () => {
+    const out = validateHints(
+      { added: [{ name: 'A'.repeat(500), icon: 'backpack', qty: 1, why: 'long' }] },
+      SUGGESTED
+    );
+    expect(out.added[0].name).toHaveLength(MAX_NAME_LEN);
+  });
+
+  it('truncates an over-long reason to the cap', () => {
+    const out = validateHints(
+      { qty: { 'Clothing::Socks': { qty: 3, why: 'B'.repeat(500) } } },
+      SUGGESTED
+    );
+    expect(out.qty['Clothing::Socks'].why).toHaveLength(MAX_WHY_LEN);
+  });
+
+  it('cannot reach Object.prototype through a quantity key', () => {
+    // The key has to be one the engine actually suggested, so a crafted
+    // key is dropped before it is ever used as a property name.
+    const out = validateHints(
+      { qty: { __proto__: { qty: 5, why: 'nope' }, 'constructor': { qty: 5, why: 'nope' } } },
+      SUGGESTED
+    );
+    expect(Object.keys(out.qty)).toHaveLength(0);
+    expect({}.qty).toBeUndefined();
   });
 });

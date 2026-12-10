@@ -62,8 +62,22 @@ const MAX_QTY_HINTS = 40;   // a refinement, not a rewrite of all 317 items
 /* Same stripping as api/destination-brief.js: the characters that would let
    model output break out of an HTML attribute or a SQL/JS string if anything
    downstream ever forgot to escape. Clients escape it again at render. */
+/* Invisible and direction-changing characters, which `\s` does not cover:
+   C0/C1 controls, the bidi overrides/embeddings/isolates (U+202A-202E,
+   U+2066-2069), zero-width space/non-joiner/joiner and the BOM. A model
+   emitting "Dress\u202Eemos" renders as something else entirely on the
+   packing list, and a zero-width run can hide text inside a name that
+   looks ordinary. Nothing legitimate in an item name or a one-line reason
+   needs any of them. */
+const INVISIBLE_OR_BIDI = /[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u206F\uFEFF]/g;
+
 function strip(str, max) {
-    return String(str ?? '').replace(/[<>'"`;]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
+    return String(str ?? '')
+        .replace(INVISIBLE_OR_BIDI, '')
+        .replace(/[<>'"`;]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, max);
 }
 
 /* Every catalogue item name, lowercased. An AI-added item may not reuse one:
