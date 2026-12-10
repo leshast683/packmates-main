@@ -44,7 +44,8 @@ final class InMemoryAuthStorage: AuthLocalStorage, @unchecked Sendable {
 /// sessions here — this focuses on the catch-up-on-load path instead,
 /// which is both more reliable to test (no realtime-timing flakiness) and
 /// the one genuinely new piece of logic in this file.
-@Suite("SocialEventsManager (live)")
+@Suite("SocialEventsManager (live)",
+       .enabled(if: pmLiveTestPassword != nil, "Set PM_NATIVE_TEST_PASSWORD (via TEST_RUNNER_PM_NATIVE_TEST_PASSWORD) to run live tests."))
 struct SocialEventsManagerTests {
     @Test("catch-up finds a real 'added to trip' event — self-joining by invite code does NOT count (added_by == own id), only an owner's add_packmate_to_trip call does")
     func catchUpFindsRealOwnerInitiatedAdd() async throws {

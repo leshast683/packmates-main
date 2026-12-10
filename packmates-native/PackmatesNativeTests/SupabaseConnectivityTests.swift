@@ -14,11 +14,18 @@ import Foundation
 /// (the TEST_RUNNER_ prefix forwards it to the test process). Keeps the
 /// disposable dev account's password out of git history entirely.
 ///
-/// nil when unset, which disables the live suite below. It used to be a
+/// nil when unset, which disables every live suite. It used to be a
 /// `fatalError` instead — that killed the whole test *process*, so running
 /// any unrelated test without these credentials produced a macOS crash
 /// report rather than a skipped suite.
-private let pmLiveTestPassword: String? = {
+///
+/// Not private: only THIS suite was gated on it, so the fourteen other
+/// suites that sign in with the same account failed instead of skipping —
+/// thirty-odd red tests that all meant "no password set", which is a very
+/// effective way to hide a real failure in the noise. One did hide:
+/// WeatherChangeNotificationTests had been pinned to dates that are now in
+/// the past.
+let pmLiveTestPassword: String? = {
     let pw = ProcessInfo.processInfo.environment["PM_NATIVE_TEST_PASSWORD"]
     return (pw?.isEmpty == false) ? pw : nil
 }()

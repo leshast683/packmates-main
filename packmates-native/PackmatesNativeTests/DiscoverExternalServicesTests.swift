@@ -3,7 +3,8 @@ import Testing
 
 /// Live tests against the real Supabase project + external APIs
 /// (Pexels proxy, Claude-backed destination brief).
-@Suite("Discover external services (live)")
+@Suite("Discover external services (live)",
+       .enabled(if: pmLiveTestPassword != nil, "Set PM_NATIVE_TEST_PASSWORD (via TEST_RUNNER_PM_NATIVE_TEST_PASSWORD) to run live tests."))
 struct DiscoverExternalServicesTests {
     @Test("PexelsService returns a real photo URL for a well-known query")
     func pexelsReturnsRealPhotoURL() async throws {

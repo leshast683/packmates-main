@@ -7,7 +7,8 @@ import Foundation
 /// every test — other tests/milestones may depend on this account's
 /// profile state (e.g. gender affecting icon/suggestion behavior), so nothing
 /// here should leave it permanently altered.
-@Suite("ProfileRepository (live)", .serialized)
+@Suite("ProfileRepository (live)", .serialized,
+       .enabled(if: pmLiveTestPassword != nil, "Set PM_NATIVE_TEST_PASSWORD (via TEST_RUNNER_PM_NATIVE_TEST_PASSWORD) to run live tests."))
 struct ProfileRepositoryTests {
     @Test("save and fetch round-trips every field correctly, then restores original state")
     func saveAndFetchRoundTrip() async throws {

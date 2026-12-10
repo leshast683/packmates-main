@@ -2,7 +2,8 @@ import Testing
 @testable import PackmatesNative
 import Foundation
 
-@Suite("BadgeLevelsService (live)", .serialized)
+@Suite("BadgeLevelsService (live)", .serialized,
+       .enabled(if: pmLiveTestPassword != nil, "Set PM_NATIVE_TEST_PASSWORD (via TEST_RUNNER_PM_NATIVE_TEST_PASSWORD) to run live tests."))
 struct BadgeLevelsServiceTests {
     @Test("totalItemsPacked sums packed items across all trips, counted once each")
     func totalItemsPackedSumsAcrossTrips() async throws {

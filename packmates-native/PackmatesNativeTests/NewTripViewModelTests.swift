@@ -3,7 +3,8 @@ import Testing
 import Foundation
 
 @MainActor
-@Suite("NewTripViewModel (live)", .serialized)
+@Suite("NewTripViewModel (live)", .serialized,
+       .enabled(if: pmLiveTestPassword != nil, "Set PM_NATIVE_TEST_PASSWORD (via TEST_RUNNER_PM_NATIVE_TEST_PASSWORD) to run live tests."))
 struct NewTripViewModelTests {
     @Test("save() creates a real trip + empty packing_state row, then cleans up")
     func saveCreatesTripAndEmptyPackState() async throws {

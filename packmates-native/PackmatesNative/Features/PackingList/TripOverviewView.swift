@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import UniformTypeIdentifiers
 
 /// Port of tripPreview.html's mobile layout — tapping a trip's hero card
 /// on Home lands here first (not straight into the packing list), same as
@@ -221,7 +222,7 @@ struct TripOverviewView: View {
                     }
                     Spacer()
                     Button {
-                        UIPasteboard.general.string = shareURL(inviteCode: inviteCode)
+                        InviteClipboard.copy(shareURL(inviteCode: inviteCode))
                         showingCopiedToast = true
                         Task {
                             try? await Task.sleep(for: .seconds(2))
@@ -695,5 +696,22 @@ struct TripOverviewView: View {
             TripActivity(name: lang.tr("tripPreview.defaultActivity.oldTown", ["destination": destination]), type: "Sightseeing"),
             TripActivity(name: lang.tr("tripPreview.defaultActivity.localMarket", ["destination": destination]), type: "Dining"),
         ]
+    }
+}
+
+/// Copies a trip invite link with an expiry.
+///
+/// The link is a bearer capability: anyone holding it can join the trip.
+/// A plain `UIPasteboard.general.string` leaves it on the clipboard
+/// indefinitely and, with Universal Clipboard, on every other device
+/// signed into the same Apple account. Ten minutes is long enough to
+/// paste it into a message and short enough that it isn't still sitting
+/// there days later.
+enum InviteClipboard {
+    static func copy(_ link: String) {
+        UIPasteboard.general.setItems(
+            [[UTType.utf8PlainText.identifier: link]],
+            options: [.expirationDate: Date().addingTimeInterval(10 * 60)]
+        )
     }
 }

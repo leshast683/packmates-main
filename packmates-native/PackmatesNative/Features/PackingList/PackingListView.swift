@@ -613,7 +613,7 @@ struct PackingListView: View {
                 .padding(.bottom, 20)
 
             Button {
-                UIPasteboard.general.string = shareURL
+                InviteClipboard.copy(shareURL)
                 showingCopiedToast = true
                 Task {
                     try? await Task.sleep(for: .seconds(2))

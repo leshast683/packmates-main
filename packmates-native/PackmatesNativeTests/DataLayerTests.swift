@@ -6,7 +6,8 @@ import Foundation
 /// against the REAL Supabase project (same disposable dev account), no UI.
 /// Cleans up its own test trip afterward so repeated runs don't accumulate
 /// junk rows in the real project.
-@Suite("Data layer (live)", .serialized)
+@Suite("Data layer (live)", .serialized,
+       .enabled(if: pmLiveTestPassword != nil, "Set PM_NATIVE_TEST_PASSWORD (via TEST_RUNNER_PM_NATIVE_TEST_PASSWORD) to run live tests."))
 struct DataLayerTests {
     @Test("save, fetch, and clean up a trip round-trips correctly")
     func tripRoundTrip() async throws {

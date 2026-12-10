@@ -25,7 +25,23 @@ actor ErrorLogService {
     /// subsystem ("PackingList", "TripRepository.save") so the two
     /// clients' rows stay queryable together.
     nonisolated func report(_ error: Error, page: String, context: [String: String] = [:]) {
-        report(message: String(describing: error), page: page, context: context)
+        report(message: Self.describe(error), page: page, context: context)
+    }
+
+    /// `String(describing:)` on a supabase-swift error dumps the whole
+    /// `NSHTTPURLResponse` — the full request URL with its query string,
+    /// plus every response header — and this payload leaves the device.
+    /// None of that is needed to diagnose a failure, and a URL carrying
+    /// PostgREST filters is the user's own data by another name. Keeps the
+    /// type and the message, drops the transcript.
+    nonisolated static func describe(_ error: Error) -> String {
+        let ns = error as NSError
+        var parts = ["\(type(of: error))", ns.localizedDescription]
+        // PostgrestError/AuthError surface a server message and code here;
+        // both are about the failure, not about the request contents.
+        if let message = ns.userInfo["message"] as? String { parts.append(message) }
+        if let code = ns.userInfo["code"] as? String { parts.append("code=\(code)") }
+        return parts.joined(separator: " | ")
     }
 
     nonisolated func report(message: String, page: String, context: [String: String] = [:]) {

@@ -118,6 +118,7 @@
 		BA605EA34B315818A9FF868B /* ContactSupportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 354D50CCA3B8AB98D118F466 /* ContactSupportService.swift */; };
 		B849DDBBC40DFE8120F78F0C /* PackingChangeBroadcast.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A271A2599477B54DD114B12 /* PackingChangeBroadcast.swift */; };
 		2CEACB67128359B37A528A73 /* ErrorLogService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A33460678389C63B1A1810E /* ErrorLogService.swift */; };
+		47638A257B67C901913FD1ED /* DeviceOnlyKeychainStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 447CD24C07272FF0F0111D37 /* DeviceOnlyKeychainStorage.swift */; };
 		A62308DE1E8ACB43E7C82149 /* WeatherService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C2BF42A44961D14EC1CBCCF /* WeatherService.swift */; };
 		9FC93DF3C36B8E5BC3DAF870 /* TempUnitManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87461FDA7827B626C12A56F4 /* TempUnitManager.swift */; };
 		A720578047D230F140A8B4A1 /* PackingListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE9F735F451899454321F8A6 /* PackingListView.swift */; };
@@ -156,6 +157,7 @@
 		DE895D4EFA9FD76F6581FFBB /* AirlineData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61EBC5478F77756C98F57973 /* AirlineData.swift */; };
 		DF09E4B434041E9F3D0CA249 /* mode-flying.png in Resources */ = {isa = PBXBuildFile; fileRef = 9957D2E88DB11F8BF3FD300B /* mode-flying.png */; };
 		E2AAA21204709B381160ECAA /* SessionPersistenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E43AF994A6E85DCC8F79C417 /* SessionPersistenceTests.swift */; };
+		DF2EC8B5641ED0DA923AAFA3 /* DeviceOnlyKeychainStorageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BA7CFC9F36F95CE6D61D4BA /* DeviceOnlyKeychainStorageTests.swift */; };
 		E586E9E5E8C79A6B7E7D99E8 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = F5C0C0FBFF29017367CA8B30 /* GoogleSignIn */; };
 		E6CF41C3D9A048CC6347A9BC /* TabRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3DC4AAC13C5DA2DC40401C6 /* TabRouter.swift */; };
 		E8DBC928C56951B7DAE27E6B /* DeviceTokenRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A49F5A5B6226703D06EF0279 /* DeviceTokenRepositoryTests.swift */; };
@@ -370,7 +372,9 @@
 		354D50CCA3B8AB98D118F466 /* ContactSupportService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactSupportService.swift; sourceTree = "<group>"; };
 		5A271A2599477B54DD114B12 /* PackingChangeBroadcast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackingChangeBroadcast.swift; sourceTree = "<group>"; };
 		2A33460678389C63B1A1810E /* ErrorLogService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorLogService.swift; sourceTree = "<group>"; };
+		447CD24C07272FF0F0111D37 /* DeviceOnlyKeychainStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceOnlyKeychainStorage.swift; sourceTree = "<group>"; };
 		E43AF994A6E85DCC8F79C417 /* SessionPersistenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionPersistenceTests.swift; sourceTree = "<group>"; };
+		4BA7CFC9F36F95CE6D61D4BA /* DeviceOnlyKeychainStorageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceOnlyKeychainStorageTests.swift; sourceTree = "<group>"; };
 		E4F4B10CE42B5A14718EE1BF /* OpenMeteoClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenMeteoClient.swift; sourceTree = "<group>"; };
 		E562B1A810D440E49D95FF85 /* shared_trips.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = shared_trips.json; sourceTree = "<group>"; };
 		E5A3E901B1ECA67354642C92 /* DiscoverModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoverModels.swift; sourceTree = "<group>"; };
@@ -576,6 +580,7 @@
 				503007C63FE59E4A80D77907 /* PasswordResetTests.swift */,
 				85D1371707CDF84D5E1B3F35 /* ProfileRepositoryTests.swift */,
 				E43AF994A6E85DCC8F79C417 /* SessionPersistenceTests.swift */,
+				4BA7CFC9F36F95CE6D61D4BA /* DeviceOnlyKeychainStorageTests.swift */,
 				243C3F9E9D8E276F069A96F5 /* SocialEventsManagerTests.swift */,
 				3C4EBA454C84690979CF792A /* SupabaseConnectivityTests.swift */,
 				A9E41F2C188B934E07EA0122 /* TripProfileBuilderTests.swift */,
@@ -727,6 +732,7 @@
 				354D50CCA3B8AB98D118F466 /* ContactSupportService.swift */,
 				5A271A2599477B54DD114B12 /* PackingChangeBroadcast.swift */,
 				2A33460678389C63B1A1810E /* ErrorLogService.swift */,
+				447CD24C07272FF0F0111D37 /* DeviceOnlyKeychainStorage.swift */,
 				52BDBFA1D9D041453CB503A1 /* DeviceTokenRepository.swift */,
 				5BD2E6565A7C021DD4EB2CF1 /* DiscoverContentLoader.swift */,
 				DDED246DE4E7DB8723616B09 /* DiscoverRepository.swift */,
@@ -1131,6 +1137,7 @@
 				BA605EA34B315818A9FF868B /* ContactSupportService.swift in Sources */,
 				B849DDBBC40DFE8120F78F0C /* PackingChangeBroadcast.swift in Sources */,
 				2CEACB67128359B37A528A73 /* ErrorLogService.swift in Sources */,
+				47638A257B67C901913FD1ED /* DeviceOnlyKeychainStorage.swift in Sources */,
 				802ACDFB54E43E92709117F2 /* PushNotificationService.swift in Sources */,
 				35F3A60F3F504C18E133C012 /* RealtimeCollabManager.swift in Sources */,
 				2E86E7428E434EF70A030D63 /* ResetPasswordView.swift in Sources */,
@@ -1184,6 +1191,7 @@
 				711795AED6B095F347843D2B /* PasswordResetTests.swift in Sources */,
 				6BE4E3940CC099DCE3115BD1 /* ProfileRepositoryTests.swift in Sources */,
 				E2AAA21204709B381160ECAA /* SessionPersistenceTests.swift in Sources */,
+				DF2EC8B5641ED0DA923AAFA3 /* DeviceOnlyKeychainStorageTests.swift in Sources */,
 				BA86402B7A48BA4398B9395E /* SocialEventsManagerTests.swift in Sources */,
 				FCEE3E01BC3D6E5F9D849BCF /* SupabaseConnectivityTests.swift in Sources */,
 				6BEBCD967A5242F171BD86CF /* TripProfileBuilderTests.swift in Sources */,
@@ -1211,6 +1219,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				APS_ENVIRONMENT = production;
 				CODE_SIGN_ENTITLEMENTS = PackmatesNative/PackmatesNative.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
@@ -1274,6 +1283,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				APS_ENVIRONMENT = development;
 				CODE_SIGN_ENTITLEMENTS = PackmatesNative/PackmatesNative.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;

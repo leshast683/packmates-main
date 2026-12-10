@@ -50,7 +50,8 @@ struct DiscoverRepositoryPureLogicTests {
 }
 
 /// Live tests against the real Supabase project.
-@Suite("DiscoverRepository (live)", .serialized)
+@Suite("DiscoverRepository (live)", .serialized,
+       .enabled(if: pmLiveTestPassword != nil, "Set PM_NATIVE_TEST_PASSWORD (via TEST_RUNNER_PM_NATIVE_TEST_PASSWORD) to run live tests."))
 struct DiscoverRepositoryLiveTests {
     @Test("fetchRealTravelers returns only discoverable users, with real server-computed stats — NOT the caller themselves (get_discoverable_travelers excludes auth.uid())")
     func fetchRealTravelersReturnsRealData() async throws {

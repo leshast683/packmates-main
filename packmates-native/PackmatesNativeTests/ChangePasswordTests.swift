@@ -6,7 +6,8 @@ import Testing
 /// sharing this account mid-change) so no other test observes the
 /// intermediate password. Restoration happens even if an assertion fails
 /// partway through, since #expect doesn't unwind the function.
-@Suite("Change password (live)", .serialized)
+@Suite("Change password (live)", .serialized,
+       .enabled(if: pmLiveTestPassword != nil, "Set PM_NATIVE_TEST_PASSWORD (via TEST_RUNNER_PM_NATIVE_TEST_PASSWORD) to run live tests."))
 struct ChangePasswordTests {
     @Test("change password succeeds, new password logs in, then restores the original")
     func changeThenRestore() async throws {

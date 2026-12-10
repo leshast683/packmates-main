@@ -2,7 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<!-- Driven by the APS_ENVIRONMENT build setting: development for Debug,
+	     production for Release. It was the literal string "development" for
+	     both configurations, which points a shipped build at Apple's APNs
+	     sandbox — the one environment a real user's device is never on, so
+	     every production push would have been dropped. -->
 	<key>aps-environment</key>
-	<string>development</string>
+	<string>$(APS_ENVIRONMENT)</string>
 </dict>
 </plist>

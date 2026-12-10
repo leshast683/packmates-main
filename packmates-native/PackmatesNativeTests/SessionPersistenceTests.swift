@@ -9,7 +9,8 @@ import Testing
 /// `supabase.auth.signIn` in a prior, separate process — a fresh process
 /// reading back a valid session with zero sign-in calls of its own is
 /// exactly equivalent to killing and relaunching the app.
-@Suite("Session persistence across process restart (live)")
+@Suite("Session persistence across process restart (live)",
+       .enabled(if: pmLiveTestPassword != nil, "Set PM_NATIVE_TEST_PASSWORD (via TEST_RUNNER_PM_NATIVE_TEST_PASSWORD) to run live tests."))
 struct SessionPersistenceTests {
     @Test("a session signed in by a PRIOR process is restored from Keychain, with no sign-in call in this process")
     func sessionRestoredFromKeychainAfterProcessRestart() async throws {

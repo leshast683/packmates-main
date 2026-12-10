@@ -16,7 +16,8 @@ import Supabase
 /// 2. `sessionStaysGoneInANewProcess` (run alone, afterward) confirms a
 ///    FRESH process also finds no session — proves the clear reached
 ///    Keychain for real, not just in-memory state in the first process.
-@Suite("Logout ordering (live)")
+@Suite("Logout ordering (live)",
+       .enabled(if: pmLiveTestPassword != nil, "Set PM_NATIVE_TEST_PASSWORD (via TEST_RUNNER_PM_NATIVE_TEST_PASSWORD) to run live tests."))
 struct LogoutOrderingTests {
     @Test("logout() awaits signOut() to completion — session is gone immediately after, same process")
     func signInThenLogout() async throws {

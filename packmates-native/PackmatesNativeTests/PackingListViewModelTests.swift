@@ -3,7 +3,8 @@ import Testing
 import Foundation
 
 @MainActor
-@Suite("PackingListViewModel (live)", .serialized)
+@Suite("PackingListViewModel (live)", .serialized,
+       .enabled(if: pmLiveTestPassword != nil, "Set PM_NATIVE_TEST_PASSWORD (via TEST_RUNNER_PM_NATIVE_TEST_PASSWORD) to run live tests."))
 struct PackingListViewModelTests {
     @Test("load builds a real suggested list, and toggle/dismiss/custom-item persist")
     func loadToggleDismissCustomItemPersist() async throws {

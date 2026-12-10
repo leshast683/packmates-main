@@ -7,6 +7,8 @@ struct RootView: View {
     @State private var language = LanguageManager.shared
     @State private var showLangSwitchSplash = false
     @State private var langSwitchCode: String?
+    /// Covers the UI for the snapshot iOS takes for the app switcher.
+    @State private var privacyShade = false
 
     var body: some View {
         // Base layer behind every branch below, so the very first frame of
@@ -50,6 +52,29 @@ struct RootView: View {
                 LanguageSwitchSplash(code: code)
                     .transition(.opacity)
             }
+
+            /* iOS photographs the screen when the app goes to the
+               background and shows that image in the app switcher, in
+               Spotlight, and to whoever picks the phone up next. For this
+               app that picture is somebody's trips, their packing list and
+               their profile. The brand splash stands in for it.
+
+               Keyed to didEnterBackground rather than scenePhase on
+               purpose: a permission dialog or a share sheet makes the
+               scene merely *inactive*, and shading on that would flash
+               this over the UI every time one appeared, while the app
+               switcher snapshot is taken only after backgrounding. */
+            if privacyShade {
+                SplashView()
+                    .transition(.identity)
+                    .zIndex(99)
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
+            privacyShade = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
+            privacyShade = false
         }
         .onChange(of: language.switchAnimationLanguage) { _, newValue in
             guard let code = newValue else { return }

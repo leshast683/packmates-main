@@ -7,7 +7,8 @@ import Foundation
 /// actual APNs/FCM delivery still needs on-device testing (push doesn't
 /// work in Simulator), but the upsert-by-token write path is pure
 /// Supabase/PostgREST and fully testable here.
-@Suite("DeviceTokenRepository (live)")
+@Suite("DeviceTokenRepository (live)",
+       .enabled(if: pmLiveTestPassword != nil, "Set PM_NATIVE_TEST_PASSWORD (via TEST_RUNNER_PM_NATIVE_TEST_PASSWORD) to run live tests."))
 struct DeviceTokenRepositoryTests {
     private struct DeviceTokenRow: Decodable {
         let userId: UUID

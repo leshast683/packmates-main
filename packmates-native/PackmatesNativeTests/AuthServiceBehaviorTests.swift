@@ -6,7 +6,8 @@ import Foundation
 /// project (same disposable dev account as SupabaseConnectivityTests) to
 /// prove the anti-enumeration and EMAIL_NOT_CONFIRMED behavior actually
 /// works, not just that it compiles.
-@Suite("AuthService behavior (live)", .serialized)
+@Suite("AuthService behavior (live)", .serialized,
+       .enabled(if: pmLiveTestPassword != nil, "Set PM_NATIVE_TEST_PASSWORD (via TEST_RUNNER_PM_NATIVE_TEST_PASSWORD) to run live tests."))
 struct AuthServiceBehaviorTests {
     static let existingEmail = SupabaseConnectivityTests.testEmail
     static let existingPassword = SupabaseConnectivityTests.testPassword

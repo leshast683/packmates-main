@@ -246,7 +246,12 @@ final class NewTripViewModel {
                upsert failed (RLS, a CHECK constraint, an expired session, no
                network). Log the real one; it costs nothing and it's the only
                trace that survives. */
-            Self.log.error("save failed: \(String(describing: error), privacy: .public)")
+            /* `.public` on the full error put the request URL and response
+               headers into the unified log in the clear, readable by
+               anyone who attaches the device. The summary is public
+               because that's the part worth reading; anything else stays
+               redacted by default. */
+            Self.log.error("save failed: \(ErrorLogService.describe(error), privacy: .public)")
             /* OSLog only helps if someone has the device attached. This is
                the same failure reported where it can actually be seen. */
             ErrorLogService.shared.report(error, page: "NewTrip.save",
