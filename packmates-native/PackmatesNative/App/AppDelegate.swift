@@ -9,10 +9,27 @@ import FirebaseMessaging
 final class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         FirebaseApp.configure()
+        Self.warnIfFirebaseBundleIdMismatched()
         Messaging.messaging().delegate = PushNotificationService.shared
         UNUserNotificationCenter.current().delegate = PushNotificationService.shared
         configureBrandAppearance()
         return true
+    }
+
+    /// Push silently does nothing when GoogleService-Info.plist belongs to
+    /// a different bundle id than the app actually builds as: Firebase
+    /// can't mint an FCM token, no row ever lands in `device_tokens`, and
+    /// the only trace is one INFO line buried in the system log, which is
+    /// how this went unnoticed. Says so in terms that name the fix.
+    private static func warnIfFirebaseBundleIdMismatched() {
+        guard let appId = Bundle.main.bundleIdentifier,
+              let url = Bundle.main.url(forResource: "GoogleService-Info", withExtension: "plist"),
+              let data = try? Data(contentsOf: url),
+              let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
+              let configId = plist["BUNDLE_ID"] as? String,
+              configId != appId
+        else { return }
+        NSLog("[Packmates] PUSH IS DISABLED: GoogleService-Info.plist is for %@, this build is %@. Add an iOS app with bundle id %@ in the Firebase console, download its GoogleService-Info.plist, and replace packmates-native/PackmatesNative/GoogleService-Info.plist with it.", configId, appId, appId)
     }
 
     /// Navigation/tab bar chrome is UIKit under the hood even in a pure
