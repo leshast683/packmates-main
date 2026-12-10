@@ -454,8 +454,36 @@ final class ProfileViewModel {
         let trips = ((try? await tripRepo.fetchTrips()) ?? []).map(\.trip)
         let bundle = ExportBundle(profile: profile, trips: trips)
         guard let data = try? JSONEncoder().encode(bundle) else { return nil }
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("packmates-export-\(userId.uuidString).json")
-        try? data.write(to: url)
+
+        /* This file is the whole account — profile and every trip — in
+           plaintext. It used to be written with default protection, named
+           after the user's uuid (which then travelled with the file to
+           whoever it was AirDropped to), and left in tmp/ indefinitely for
+           the OS to reclaim whenever it felt like it. Now: protected at
+           rest, kept out of backups, neutrally named, and any previous
+           export is removed before a new one is written. */
+        let fm = FileManager.default
+        let url = fm.temporaryDirectory.appendingPathComponent("Packmates-Data-Export.json")
+        Self.removeStaleExports(in: fm.temporaryDirectory)
+        do {
+            try data.write(to: url, options: [.atomic, .completeFileProtectionUnlessOpen])
+        } catch {
+            return nil
+        }
+        var mutableURL = url
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try? mutableURL.setResourceValues(values)
         return url
+    }
+
+    /// Includes the old uuid-named files, so an export written by a
+    /// previous build doesn't sit there forever.
+    private static func removeStaleExports(in directory: URL) {
+        let fm = FileManager.default
+        guard let names = try? fm.contentsOfDirectory(atPath: directory.path) else { return }
+        for name in names where name.hasPrefix("packmates-export-") || name == "Packmates-Data-Export.json" {
+            try? fm.removeItem(at: directory.appendingPathComponent(name))
+        }
     }
 }

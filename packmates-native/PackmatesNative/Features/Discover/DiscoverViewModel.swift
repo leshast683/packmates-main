@@ -24,11 +24,14 @@ final class DiscoverViewModel {
         travelers = real + DiscoverContentLoader.demoTravelers
 
         if let userId {
-            var keys: Set<String> = []
-            for traveler in travelers where await discoverRepository.isFollowing(userId: userId, followKey: traveler.followKey) {
-                keys.insert(traveler.followKey)
-            }
-            followedKeys = keys
+            /* One query for the whole set, not one per traveller. This was
+               a round trip per card — ~15 sequential requests just to
+               decide which "+ Packmate" buttons start filled in. */
+            let stored = await discoverRepository.followedKeys(userId: userId)
+            let storedLower = Set(stored.map { $0.lowercased() })
+            followedKeys = Set(
+                travelers.map(\.followKey).filter { storedLower.contains($0.lowercased()) }
+            )
         }
     }
 

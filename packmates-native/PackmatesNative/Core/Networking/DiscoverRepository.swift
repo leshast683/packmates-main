@@ -151,18 +151,17 @@ actor DiscoverRepository {
     /// Case-insensitive on the key: see ProfileViewModel's note — Swift
     /// uppercases uuids, Postgres lowercases them, so an exact match
     /// misses any follow written by the other client.
+    ///
+    /// Compares in Swift rather than with `.ilike`. `ilike` treats `%` and
+    /// `_` as wildcards — and PostgREST turns a `*` in the pattern into a
+    /// `%` as well — so the key was being used as a PATTERN, not a value.
+    /// Nothing user-controlled reaches it today (a real traveller's key is
+    /// their uuid; a demo one is a two-letter slug), but the day an
+    /// avatar or handle starts feeding this, "am I following X" silently
+    /// becomes "am I following anything shaped like X". Matching on the
+    /// fetched set removes the pattern from the query entirely.
     func isFollowing(userId: UUID, followKey: String) async -> Bool {
-        struct Row: Decodable { let travelerKey: String
-            enum CodingKeys: String, CodingKey { case travelerKey = "traveler_key" }
-        }
-        let rows: [Row] = (try? await supabase
-            .from("followed_travelers")
-            .select("traveler_key")
-            .eq("user_id", value: userId)
-            .ilike("traveler_key", pattern: followKey)
-            .execute()
-            .value) ?? []
-        return !rows.isEmpty
+        await followedKeys(userId: userId).contains { $0.lowercased() == followKey.lowercased() }
     }
 
     /// Every traveler key this user has tapped "+ Packmate" on, in ONE

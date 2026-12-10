@@ -68,6 +68,13 @@ final class AppState {
     func signOut() async {
         intentionalSignOut = true
         await authService.logout()
+        /* After the session is gone, not before: anything still running
+           when signOut() lands could otherwise re-seed a cache on its way
+           out. See SignedInDataStore for what this leaves behind if it
+           doesn't run — in short, the next account to sign in on this
+           device could be shown the previous one's packing state. */
+        SignedInDataStore.clearAll()
+        NotificationChecks.shared.stop()
     }
 
     private func handleAuthStateChange(event: AuthChangeEvent, session: Session?) async {

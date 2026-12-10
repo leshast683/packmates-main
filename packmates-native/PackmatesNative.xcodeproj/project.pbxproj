@@ -57,6 +57,7 @@
 		5BDE9CA660F82A6486BC9712 /* real_member_dests.json in Resources */ = {isa = PBXBuildFile; fileRef = B7803BC87F326F5F786BF6E9 /* real_member_dests.json */; };
 		5C0F47A010DF7BA248A51B79 /* AuthService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C229617B5A6546E8CEAAA2B8 /* AuthService.swift */; };
 		5D5A3B54005B7496ECE5BAAA /* LastTripStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD9C44A9BE807CBE97C4690D /* LastTripStore.swift */; };
+		F55A17AD0C223140F60248C7 /* SignedInDataStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A2659838F83BE3B90EEECC /* SignedInDataStore.swift */; };
 		5D5FF59242EF57BBAC518A16 /* DeviceTokenRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52BDBFA1D9D041453CB503A1 /* DeviceTokenRepository.swift */; };
 		5DEA365B21C60956F6EC9200 /* NewTripView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8EEA36339B3A21FFD3AD62A /* NewTripView.swift */; };
 		5E419C76F88FB57C49FAA5E4 /* PackingStatsBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB237D6E8A7400EA83DC2171 /* PackingStatsBar.swift */; };
@@ -158,6 +159,7 @@
 		DF09E4B434041E9F3D0CA249 /* mode-flying.png in Resources */ = {isa = PBXBuildFile; fileRef = 9957D2E88DB11F8BF3FD300B /* mode-flying.png */; };
 		E2AAA21204709B381160ECAA /* SessionPersistenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E43AF994A6E85DCC8F79C417 /* SessionPersistenceTests.swift */; };
 		DF2EC8B5641ED0DA923AAFA3 /* DeviceOnlyKeychainStorageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BA7CFC9F36F95CE6D61D4BA /* DeviceOnlyKeychainStorageTests.swift */; };
+		56555D51B049C38F61633965 /* SignedInDataStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50BF96D1CEB0DA6941F2DE24 /* SignedInDataStoreTests.swift */; };
 		E586E9E5E8C79A6B7E7D99E8 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = F5C0C0FBFF29017367CA8B30 /* GoogleSignIn */; };
 		E6CF41C3D9A048CC6347A9BC /* TabRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3DC4AAC13C5DA2DC40401C6 /* TabRouter.swift */; };
 		E8DBC928C56951B7DAE27E6B /* DeviceTokenRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A49F5A5B6226703D06EF0279 /* DeviceTokenRepositoryTests.swift */; };
@@ -356,6 +358,7 @@
 		C4CB1D4498C4D85339338BAC /* NewTripViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewTripViewModelTests.swift; sourceTree = "<group>"; };
 		CC662DF79BA8F9AED4243526 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		CD9C44A9BE807CBE97C4690D /* LastTripStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LastTripStore.swift; sourceTree = "<group>"; };
+		67A2659838F83BE3B90EEECC /* SignedInDataStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignedInDataStore.swift; sourceTree = "<group>"; };
 		CEB4AF4887FC9E59EE0E0C68 /* NotificationsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationsView.swift; sourceTree = "<group>"; };
 		CFA07D91F5726B3DF1C03497 /* DataLayerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataLayerTests.swift; sourceTree = "<group>"; };
 		D0B5E42E00C92B8159160426 /* DeleteAccountTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeleteAccountTests.swift; sourceTree = "<group>"; };
@@ -375,6 +378,7 @@
 		447CD24C07272FF0F0111D37 /* DeviceOnlyKeychainStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceOnlyKeychainStorage.swift; sourceTree = "<group>"; };
 		E43AF994A6E85DCC8F79C417 /* SessionPersistenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionPersistenceTests.swift; sourceTree = "<group>"; };
 		4BA7CFC9F36F95CE6D61D4BA /* DeviceOnlyKeychainStorageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceOnlyKeychainStorageTests.swift; sourceTree = "<group>"; };
+		50BF96D1CEB0DA6941F2DE24 /* SignedInDataStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignedInDataStoreTests.swift; sourceTree = "<group>"; };
 		E4F4B10CE42B5A14718EE1BF /* OpenMeteoClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenMeteoClient.swift; sourceTree = "<group>"; };
 		E562B1A810D440E49D95FF85 /* shared_trips.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = shared_trips.json; sourceTree = "<group>"; };
 		E5A3E901B1ECA67354642C92 /* DiscoverModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoverModels.swift; sourceTree = "<group>"; };
@@ -581,6 +585,7 @@
 				85D1371707CDF84D5E1B3F35 /* ProfileRepositoryTests.swift */,
 				E43AF994A6E85DCC8F79C417 /* SessionPersistenceTests.swift */,
 				4BA7CFC9F36F95CE6D61D4BA /* DeviceOnlyKeychainStorageTests.swift */,
+				50BF96D1CEB0DA6941F2DE24 /* SignedInDataStoreTests.swift */,
 				243C3F9E9D8E276F069A96F5 /* SocialEventsManagerTests.swift */,
 				3C4EBA454C84690979CF792A /* SupabaseConnectivityTests.swift */,
 				A9E41F2C188B934E07EA0122 /* TripProfileBuilderTests.swift */,
@@ -779,6 +784,7 @@
 			children = (
 				0902D664415EC5795235A094 /* Debouncer.swift */,
 				CD9C44A9BE807CBE97C4690D /* LastTripStore.swift */,
+				67A2659838F83BE3B90EEECC /* SignedInDataStore.swift */,
 				DCD62FAB4BD3099881FF468C /* SyncGuard.swift */,
 			);
 			path = Persistence;
@@ -1103,6 +1109,7 @@
 				44B8A059132A321ACC916D2D /* ItemTranslations.swift in Sources */,
 				18F9D0040B4A5C507EC81BA2 /* LanguageManager.swift in Sources */,
 				5D5A3B54005B7496ECE5BAAA /* LastTripStore.swift in Sources */,
+				F55A17AD0C223140F60248C7 /* SignedInDataStore.swift in Sources */,
 				941B4E864D186EA6ADA01557 /* LoginView.swift in Sources */,
 				90EFC9E8FEC0B84734431FBD /* AuthChrome.swift in Sources */,
 				A39F0BBB724536A9A745FE0F /* SocialSignInRow.swift in Sources */,
@@ -1192,6 +1199,7 @@
 				6BE4E3940CC099DCE3115BD1 /* ProfileRepositoryTests.swift in Sources */,
 				E2AAA21204709B381160ECAA /* SessionPersistenceTests.swift in Sources */,
 				DF2EC8B5641ED0DA923AAFA3 /* DeviceOnlyKeychainStorageTests.swift in Sources */,
+				56555D51B049C38F61633965 /* SignedInDataStoreTests.swift in Sources */,
 				BA86402B7A48BA4398B9395E /* SocialEventsManagerTests.swift in Sources */,
 				FCEE3E01BC3D6E5F9D849BCF /* SupabaseConnectivityTests.swift in Sources */,
 				6BEBCD967A5242F171BD86CF /* TripProfileBuilderTests.swift in Sources */,

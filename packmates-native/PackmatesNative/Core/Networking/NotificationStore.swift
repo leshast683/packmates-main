@@ -21,7 +21,23 @@ actor NotificationStore {
     private func persist() {
         guard let data = try? JSONEncoder().encode(entries) else { return }
         try? FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try? data.write(to: fileURL)
+        /* This file is the person's trips, their packmates' names and what
+           they were told about them, in plaintext JSON. Two defaults made
+           that worse than it needed to be: it was readable whenever the
+           device was unlocked-since-boot, and it was copied into every
+           iTunes/iCloud backup. `.completeUntilFirstUserAuthentication`
+           matches what the session itself now uses, and a notification
+           feed has no business in a backup — it rebuilds itself from the
+           next check pass. */
+        try? data.write(to: fileURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        excludeFromBackup()
+    }
+
+    private func excludeFromBackup() {
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        var url = fileURL
+        try? url.setResourceValues(values)
     }
 
     func all() -> [NotificationEntry] {
