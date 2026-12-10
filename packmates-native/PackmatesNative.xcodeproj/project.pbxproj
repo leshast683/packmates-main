@@ -1240,7 +1240,10 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.packmatesai.app.dev;
+				DEVELOPMENT_TEAM = YT69ZF4RX3;
+				CURRENT_PROJECT_VERSION = 16;
+				MARKETING_VERSION = 1.3;
+				PRODUCT_BUNDLE_IDENTIFIER = com.packmatesai.app;
 				SDKROOT = iphoneos;
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_VERSION = 6.0;
@@ -1304,7 +1307,10 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.packmatesai.app.dev;
+				DEVELOPMENT_TEAM = YT69ZF4RX3;
+				CURRENT_PROJECT_VERSION = 16;
+				MARKETING_VERSION = 1.3;
+				PRODUCT_BUNDLE_IDENTIFIER = com.packmatesai.app;
 				SDKROOT = iphoneos;
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_VERSION = 6.0;
