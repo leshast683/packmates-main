@@ -140,7 +140,13 @@ struct WelcomeView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.bottom, 28)
 
-            Text("Over 250 unique packing items for every type of trip")
+            /* 296 catalogue entries as of this change, so "over 290" is true
+               and stays true as items are added. "250 unique" was wrong in
+               both directions: there are 225 genuinely distinct names, and
+               296 entries once the same item appearing in several
+               categories is counted. Dropping "unique" is what makes the
+               sentence honest. */
+            Text("Over 290 packing items for every type of trip")
                 .font(.montserrat(.semibold, size: 12.48))
                 .foregroundStyle(Brand.green2)
         }
