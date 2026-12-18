@@ -27,6 +27,20 @@ actor AuthService {
     static let appleProviderUnavailable =
         "Apple sign-in isn't available yet. Please use your email and password for now."
 
+    /// Where Google sends the browser back to. The scheme is the one the
+    /// Capacitor build registered and this app inherits; only this app can
+    /// answer it, which is what makes it safe to carry a session.
+    ///
+    /// It has to be in Supabase's Redirect URLs allow-list. If it isn't,
+    /// Supabase quietly sends the browser to the project's Site URL
+    /// instead — the person signs in successfully on the website and the
+    /// app never hears about it, which looks like "nothing happened".
+    /// Hence the message below naming the actual cause.
+    static let oauthRedirect = URL(string: "packmatesai://auth-callback")!
+
+    static let googleProviderUnavailable =
+        "Google sign-in isn't available yet. Please use your email and password for now."
+
     static let invalidCredentialsNudge =
         "We couldn't find an account with that email and password. If you created your account on packmatesai.com (or an older version of this app) before, open the website once to activate it, then try again here."
 
@@ -184,6 +198,38 @@ actor AuthService {
         var updated = existing
         updated.name = name
         try? await ProfileRepository().save(userId: userId, profile: updated)
+    }
+
+    // MARK: - Sign in with Google
+
+    /// Reuses the Google client already configured on the Supabase project
+    /// for the website — the same one /auth/v1/authorize?provider=google
+    /// redirects to — rather than needing a separate iOS OAuth client.
+    /// There is no Google SDK here and no second client id to keep in step.
+    ///
+    /// supabase-swift drives the ASWebAuthenticationSession and the PKCE
+    /// exchange itself; all this adds is the redirect, the cancellation
+    /// behaviour and a failure message worth reading.
+    @MainActor
+    func signInWithGoogle() async -> AuthOutcome {
+        do {
+            try await supabase.auth.signInWithOAuth(
+                provider: .google,
+                redirectTo: Self.oauthRedirect
+            ) { session in
+                // Shares Safari's cookies, so someone already signed in to
+                // Google taps once instead of typing a password.
+                session.prefersEphemeralWebBrowserSession = false
+            }
+            return .success
+        } catch {
+            // Dismissing the browser sheet is a decision, not a failure.
+            if (error as? ASWebAuthenticationSessionError)?.code == .canceledLogin {
+                return .failure("")
+            }
+            ErrorLogService.shared.report(error, page: "Auth.signInWithGoogle")
+            return .failure(Self.googleProviderUnavailable)
+        }
     }
 
     func logout() async {

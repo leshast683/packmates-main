@@ -80,9 +80,12 @@ final class SignupViewModel {
     /// an empty message, which stays empty rather than putting "something
     /// went wrong" under a button the person deliberately dismissed.
     @MainActor
-    func signInWithApple() async {
+    func signIn(with provider: SocialSignInRow.Provider) async {
         errorMessage = nil
-        let outcome = await authService.signInWithApple(using: appleSignIn)
+        let outcome = switch provider {
+        case .apple:  await authService.signInWithApple(using: appleSignIn)
+        case .google: await authService.signInWithGoogle()
+        }
         if case .failure(let message) = outcome, !message.isEmpty {
             errorMessage = message
         }
@@ -240,8 +243,7 @@ struct SignupView: View {
             .padding(.bottom, 20)
 
             SocialSignInRow { provider in
-                guard provider == .apple else { return }
-                Task { await viewModel.signInWithApple() }
+                Task { await viewModel.signIn(with: provider) }
             }
                 .padding(.bottom, 20)
 

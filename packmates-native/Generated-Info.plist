@@ -18,6 +18,24 @@
 	<string>1.0</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
+	<!--
+	  `packmatesai` is the scheme the Capacitor build has registered since it
+	  shipped. Both builds carry the same bundle id, so this app inherits it
+	  rather than introducing a second scheme for the same product. Google
+	  sign-in comes back through it: Supabase sends the browser to
+	  packmatesai://auth-callback, which only this app can answer.
+	-->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.packmatesai.app</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>packmatesai</string>
+			</array>
+		</dict>
+	</array>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Montserrat-Regular.ttf</string>
