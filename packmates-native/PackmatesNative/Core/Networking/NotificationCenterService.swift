@@ -1,7 +1,6 @@
 import Foundation
 
-/// Port of notifications.js's checkTrip()/checkWeatherChange()/
-/// checkBotNotifs(). Real social events (trip_members realtime) live in
+/// Port of notifications.js's checkTrip()/checkWeatherChange(). Real social events (trip_members realtime) live in
 /// SocialEventsManager, a separate file, matching the web app's separation.
 actor NotificationCenterService {
     private let store: NotificationStore
@@ -109,53 +108,10 @@ actor NotificationCenterService {
         }
     }
 
-    // MARK: - Bot/social notifications (checkBotNotifs())
-
-    private static let botTravelers: [(name: String, dests: [String])] = [
-        ("Sofia Martinez", ["Santorini", "Havana", "Lisbon", "Marrakech", "Kyoto"]),
-        ("James Richardson", ["Tokyo", "Iceland", "Morocco", "Sri Lanka", "Patagonia"]),
-        ("Aiko Tanaka", ["Bali", "Seoul", "Chiang Mai", "Kyoto", "Reykjavik"]),
-        ("Carlos Vega", ["Nepal", "Tanzania", "Colombia", "Cuba", "Georgia"]),
-        ("Emma Laurent", ["Florence", "Amsterdam", "Copenhagen", "Buenos Aires", "New Orleans"]),
-        ("Noah Kim", ["Maldives", "Hawaii", "Fiji", "Azores", "Great Barrier Reef"]),
-        ("Priya Sharma", ["Rajasthan", "Bhutan", "Vietnam", "Jordan", "Portugal"]),
-        ("Liam Brooks", ["Banff", "Patagonia", "Norwegian Fjords", "New Zealand", "Yellowstone"]),
-    ]
-
-    private static let botTemplateKeys: [String] = [
-        "notif.bot.addedList",
-        "notif.bot.completedTrip",
-        "notif.bot.planning",
-        "notif.bot.landed",
-        "notif.bot.packedFast",
-        "notif.bot.headingNextWeek",
-        "notif.bot.hiddenGem",
-        "notif.bot.checkedOff",
-        "notif.bot.postedUpdate",
-        "notif.bot.sharedTip",
-    ]
-
-    private static let botHistoryKey = "pm_bot_notif_history"
-    private static let weekSeconds: TimeInterval = 7 * 24 * 3600
-    private static let minGapSeconds: TimeInterval = 2 * 24 * 3600
-
-    /// Capped at 2 per rolling 7 days, spaced at least 2 days apart.
-    func checkBotNotification() async {
-        let now = Date()
-        var history = (UserDefaults.standard.array(forKey: Self.botHistoryKey) as? [Double] ?? [])
-            .map { Date(timeIntervalSince1970: $0) }
-        history = history.filter { now.timeIntervalSince($0) < Self.weekSeconds }
-        guard history.count < 2 else { return }
-        if let lastSent = history.last, now.timeIntervalSince(lastSent) < Self.minGapSeconds { return }
-
-        guard let bot = Self.botTravelers.randomElement(),
-              let dest = bot.dests.randomElement(),
-              let templateKey = Self.botTemplateKeys.randomElement() else { return }
-        let lang = await MainActor.run { LanguageManager.shared.currentLanguage }
-        let text = I18n.tr(templateKey, ["name": bot.name, "destination": dest], language: lang)
-        await store.push(type: .social, text: text, tripName: nil, dedupId: "bot_\(now.timeIntervalSince1970)")
-
-        history.append(now)
-        UserDefaults.standard.set(history.map(\.timeIntervalSince1970), forKey: Self.botHistoryKey)
-    }
+    /* The invented-traveller notifications used to live here — "Carlos
+       Vega posted a new update from Georgia", twice a week, from people
+       who do not exist. Removed on both clients: a notification is a
+       claim that something happened, and nothing had. Real social events
+       still arrive from SocialEventsManager when someone actually joins
+       a trip. */
 }

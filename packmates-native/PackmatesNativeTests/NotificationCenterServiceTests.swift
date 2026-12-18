@@ -86,45 +86,8 @@ struct NotificationCenterServiceTests {
         #expect(notifs.isEmpty)
     }
 
-    @Test("bot notifications: capped at 2 per rolling 7-day window")
-    func botNotificationCap() async throws {
-        UserDefaults.standard.removeObject(forKey: "pm_bot_notif_history")
-        defer { UserDefaults.standard.removeObject(forKey: "pm_bot_notif_history") }
-
-        // Seed history as if 2 bot notifs already went out today.
-        let now = Date().timeIntervalSince1970
-        UserDefaults.standard.set([now, now], forKey: "pm_bot_notif_history")
-
-        let service = Self.makeService()
-        await service.checkBotNotification()
-        let notifs = await service.allNotifications()
-        #expect(notifs.isEmpty) // cap already hit, nothing new should push
-    }
-
-    @Test("bot notifications: respects the minimum 2-day gap even under the weekly cap")
-    func botNotificationMinGap() async throws {
-        UserDefaults.standard.removeObject(forKey: "pm_bot_notif_history")
-        defer { UserDefaults.standard.removeObject(forKey: "pm_bot_notif_history") }
-
-        // One notif sent an hour ago — under the cap (1 < 2) but within the 2-day gap.
-        let oneHourAgo = Date().addingTimeInterval(-3600).timeIntervalSince1970
-        UserDefaults.standard.set([oneHourAgo], forKey: "pm_bot_notif_history")
-
-        let service = Self.makeService()
-        await service.checkBotNotification()
-        let notifs = await service.allNotifications()
-        #expect(notifs.isEmpty)
-    }
-
-    @Test("bot notifications: fires when under cap and past the gap")
-    func botNotificationFiresWhenAllowed() async throws {
-        UserDefaults.standard.removeObject(forKey: "pm_bot_notif_history")
-        defer { UserDefaults.standard.removeObject(forKey: "pm_bot_notif_history") }
-
-        let service = Self.makeService()
-        await service.checkBotNotification()
-        let notifs = await service.allNotifications()
-        #expect(notifs.count == 1)
-        #expect(notifs.first?.type == .social)
-    }
+    /* Three tests for the invented-traveller notifications used to sit
+       here, covering a weekly cap and a minimum gap. The feature is gone
+       — nothing should announce that a person who does not exist did
+       something — so the thing they guarded no longer needs guarding. */
 }

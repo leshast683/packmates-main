@@ -170,6 +170,7 @@ const CONDITIONAL_SHELF_ITEMS = [
        prompt is what decides whether they're worth a slot. Listed anyway
        so the table reads as the whole pool rather than a partial one. */
     { icon: 'hand_cream',     name: 'hand cream',     ok: () => true },
+    { icon: 'face_mask',      name: 'face mask',      ok: () => true },
     { icon: 'antibacterial_wipes', name: 'antibacterial wipes', ok: () => true },
     { icon: 'pain_relievers', name: 'pain relievers', ok: () => true },
     { icon: 'ziplock_bags',   name: 'ziplock bags',   ok: () => true },

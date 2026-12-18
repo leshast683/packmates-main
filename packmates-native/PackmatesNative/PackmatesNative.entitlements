@@ -9,5 +9,21 @@
 	     every production push would have been dropped. -->
 	<key>aps-environment</key>
 	<string>$(APS_ENVIRONMENT)</string>
+
+	<!-- packmatesai.com already serves a matching
+	     /.well-known/apple-app-site-association naming
+	     YT69ZF4RX3.com.packmatesai.app and the /joinTrip.html* path, so the
+	     server half of this has been in place the whole time. -->
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:packmatesai.com</string>
+	</array>
+
+	<!-- The App ID carries the capability already (the Capacitor build has
+	     shipped with it since 1.2). -->
+	<key>com.apple.developer.applesignin</key>
+	<array>
+		<string>Default</string>
+	</array>
 </dict>
 </plist>

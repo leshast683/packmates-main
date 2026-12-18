@@ -5,7 +5,7 @@ import Supabase
 /// Notifications screen.
 ///
 /// notifications.js is a global script: `init()` runs trip reminders, the
-/// weather check, the bot roll and the social-event catch-up on EVERY page
+/// weather check and the social-event catch-up on EVERY page
 /// load, whether or not you ever open the bell. Here that pass lived in
 /// `NotificationsView.task`, so a trip reminder or a weather alert only
 /// came into existence at the moment you opened the sheet to look for it —
@@ -63,7 +63,6 @@ final class NotificationChecks {
             await service.checkTripReminders(trip: owned.trip, notif: notif)
             await service.checkWeatherChange(trip: owned.trip, notif: notif)
         }
-        await service.checkBotNotification()
         await socialEvents.catchUpMissedEvents(myUserId: uid, notificationCenter: service)
         if !socialEventsStarted {
             socialEventsStarted = true

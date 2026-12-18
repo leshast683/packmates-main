@@ -140,7 +140,6 @@ enum ItemDatabase {
             PackingItem(name: "Deodorant", suggest: { _, _ in true }),
             PackingItem(name: "Razor", suggest: { _, _ in true }),
             PackingItem(name: "Nail Clippers", suggest: { _, _ in true }),
-            PackingItem(name: "Face Mask", suggest: { _, _ in true }),
             PackingItem(name: "Eye Patches", suggest: { _, _ in true }),
             PackingItem(name: "Contact Lenses", suggest: { _, _ in true }),
             PackingItem(name: "Moisturizer", suggest: { _, _ in true }),

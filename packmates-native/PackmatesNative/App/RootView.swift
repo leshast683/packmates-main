@@ -9,6 +9,11 @@ struct RootView: View {
     @State private var langSwitchCode: String?
     /// Covers the UI for the snapshot iOS takes for the app switcher.
     @State private var privacyShade = false
+    /// An invite code from a packmatesai.com/joinTrip.html link. Held
+    /// rather than acted on, because the link can arrive while the app is
+    /// still on the splash or the person isn't signed in yet — in which
+    /// case it waits for them instead of being dropped.
+    @State private var pendingInviteCode: String?
 
     var body: some View {
         // Base layer behind every branch below, so the very first frame of
@@ -75,6 +80,28 @@ struct RootView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
             privacyShade = false
+        }
+        /* The site has served an apple-app-site-association naming this
+           app and /joinTrip.html* since the Capacitor build, so these
+           links were always eligible to open here; nothing in the app had
+           ever looked at one. An unrecognised link returns nil from
+           InviteLink and falls through to the system, which opens the web
+           page exactly as before. */
+        .onOpenURL { url in
+            guard let code = InviteLink.inviteCode(from: url) else { return }
+            pendingInviteCode = code
+        }
+        .sheet(isPresented: .init(
+            get: { pendingInviteCode != nil && appState.route == .loggedIn },
+            set: { if !$0 { pendingInviteCode = nil } }
+        )) {
+            if let code = pendingInviteCode {
+                JoinTripSheet(inviteCode: code) { _ in
+                    pendingInviteCode = nil
+                    NotificationCenter.default.post(name: .tripsDidChange, object: nil)
+                    tabRouter.select(.home)
+                }
+            }
         }
         .onChange(of: language.switchAnimationLanguage) { _, newValue in
             guard let code = newValue else { return }

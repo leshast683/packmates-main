@@ -456,52 +456,10 @@
     } catch (e) {}
   }
 
-  // ── Bot social notifications ──────────────────────────────────────
-  const _BOT_TRAVELERS = [
-    { name:'Sofia Martinez',   dests:['Santorini','Havana','Lisbon','Marrakech','Kyoto'] },
-    { name:'James Richardson', dests:['Tokyo','Iceland','Morocco','Sri Lanka','Patagonia'] },
-    { name:'Aiko Tanaka',      dests:['Bali','Seoul','Chiang Mai','Kyoto','Reykjavik'] },
-    { name:'Carlos Vega',      dests:['Nepal','Tanzania','Colombia','Cuba','Georgia'] },
-    { name:'Emma Laurent',     dests:['Florence','Amsterdam','Copenhagen','Buenos Aires','New Orleans'] },
-    { name:'Noah Kim',         dests:['Maldives','Hawaii','Fiji','Azores','Great Barrier Reef'] },
-    { name:'Priya Sharma',     dests:['Rajasthan','Bhutan','Vietnam','Jordan','Portugal'] },
-    { name:'Liam Brooks',      dests:['Banff','Patagonia','Norwegian Fjords','New Zealand','Yellowstone'] },
-  ];
-  const _BOT_TEMPLATE_KEYS = [
-    'notif.bot.addedList', 'notif.bot.completedTrip', 'notif.bot.planning', 'notif.bot.landed',
-    'notif.bot.packedFast', 'notif.bot.headingNextWeek', 'notif.bot.hiddenGem', 'notif.bot.checkedOff',
-    'notif.bot.postedUpdate', 'notif.bot.sharedTip',
-  ];
-
-  // Capped to 2 per rolling 7 days (was up to 1/day = 7/week) and spaced
-  // at least 2 days apart so they don't cluster together.
-  function checkBotNotifs() {
-    try {
-      if (!_key()) return;
-      const now = Date.now();
-      const WEEK_MS = 7 * 24 * 3600000;
-      const MIN_GAP_MS = 2 * 24 * 3600000;
-      const historyKey = 'pm_bot_notif_history';
-      let history = [];
-      try { history = JSON.parse(localStorage.getItem(historyKey) || '[]'); } catch {}
-      history = history.filter(t => now - t < WEEK_MS);
-      if (history.length >= 2) return;
-      const lastSent = history[history.length - 1] || 0;
-      if (now - lastSent < MIN_GAP_MS) return;
-
-      const rng = (n) => Math.floor(Math.random() * n);
-      const bot  = _BOT_TRAVELERS[rng(_BOT_TRAVELERS.length)];
-      const dest = bot.dests[rng(bot.dests.length)];
-      const tplKey = _BOT_TEMPLATE_KEYS[rng(_BOT_TEMPLATE_KEYS.length)];
-      const html = tr(tplKey, { name: bot.name, destination: dest });
-      const plain = html.replace(/<[^>]+>/g, '');
-      push('social', html, '', 'bot_' + now);
-      setTimeout(() => showToast(plain, 'social', ''), 3000);
-
-      history.push(now);
-      localStorage.setItem(historyKey, JSON.stringify(history));
-    } catch(e) {}
-  }
+  /* The invented-traveller notifications used to live here — two a week
+     from people who do not exist. Removed on both clients: a notification
+     is a claim that something happened, and nothing had. Real social
+     events still arrive via _initRealSocialEvents() below. */
 
   // ── Real social notifications: trip_members inserts/deletes ────────
   // Runs alongside the bot notifications above rather than replacing
@@ -659,7 +617,6 @@
     _injectStyles();
     checkTrip();
     checkWeatherChange();
-    checkBotNotifs();
     _initRealSocialEvents();
     _catchUpMissedEvents();
     // Bell badge runs after a tick so DOM is fully rendered
