@@ -1,3 +1,4 @@
+import AuthenticationServices
 import Foundation
 import Supabase
 
@@ -16,6 +17,15 @@ actor AuthService {
         case needsEmailConfirmation
         case failure(String)
     }
+
+    /// Shown when Supabase rejects the Apple token. The overwhelmingly
+    /// likely cause is the one piece of this that lives outside the repo:
+    /// Apple has to be enabled as a provider in the Supabase dashboard with
+    /// com.packmatesai.app in its Client IDs. Said plainly rather than as
+    /// "something went wrong", because that is the sentence that tells
+    /// whoever sees it what to do.
+    static let appleProviderUnavailable =
+        "Apple sign-in isn't available yet. Please use your email and password for now."
 
     static let invalidCredentialsNudge =
         "We couldn't find an account with that email and password. If you created your account on packmatesai.com (or an older version of this app) before, open the website once to activate it, then try again here."
@@ -114,6 +124,68 @@ actor AuthService {
     /// "signed out" session. `AppState.intentionalSignOut` must be set
     /// before calling this so the resulting `.signedOut` auth-state event
     /// isn't mistaken for an unexpected session expiry.
+    // MARK: - Sign in with Apple
+
+    /// Exchanges an Apple ID token for a Supabase session.
+    ///
+    /// Apple hands over the person's name exactly once — on the very first
+    /// authorization, in the credential rather than in the token — so if it
+    /// is there and the profile row doesn't have one yet, it is written
+    /// immediately. There is no second chance at it.
+    @MainActor
+    func signInWithApple(using service: AppleSignInService) async -> AuthOutcome {
+        let credential: ASAuthorizationAppleIDCredential
+        do {
+            credential = try await service.signIn()
+        } catch AppleSignInService.AppleSignInError.cancelled {
+            // Backing out of the sheet is not an error to report back.
+            return .failure("")
+        } catch AppleSignInService.AppleSignInError.noAppleAccount {
+            return .failure("Sign in to your Apple Account in Settings first, then try again.")
+        } catch {
+            return .failure("Apple sign-in didn't complete. Please try again.")
+        }
+
+        guard let tokenData = credential.identityToken,
+              let idToken = String(data: tokenData, encoding: .utf8),
+              let nonce = service.nonceForExchange else {
+            return .failure("Apple sign-in didn't complete. Please try again.")
+        }
+
+        do {
+            try await supabase.auth.signInWithIdToken(
+                credentials: OpenIDConnectCredentials(provider: .apple, idToken: idToken, nonce: nonce)
+            )
+        } catch {
+            ErrorLogService.shared.report(error, page: "Auth.signInWithApple")
+            return .failure(Self.appleProviderUnavailable)
+        }
+
+        await Self.backfillAppleName(credential.fullName)
+        return .success
+    }
+
+    /// Only ever fills a blank. A returning Apple user gets no name from
+    /// Apple at all, and someone who has since edited their name in
+    /// Profile should keep it.
+    @MainActor
+    private static func backfillAppleName(_ components: PersonNameComponents?) async {
+        guard let components else { return }
+        let name = [components.givenName, components.familyName]
+            .compactMap { $0 }
+            .joined(separator: " ")
+            .trimmingCharacters(in: .whitespaces)
+        guard !name.isEmpty,
+              let userId = try? await supabase.auth.session.user.id,
+              let existing = try? await ProfileRepository().fetch(userId: userId),
+              (existing.name ?? "").trimmingCharacters(in: .whitespaces).isEmpty
+        else { return }
+
+        var updated = existing
+        updated.name = name
+        try? await ProfileRepository().save(userId: userId, profile: updated)
+    }
+
     func logout() async {
         try? await supabase.auth.signOut()
     }

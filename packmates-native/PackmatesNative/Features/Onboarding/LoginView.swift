@@ -10,6 +10,7 @@ final class LoginViewModel {
     var showEmailNotConfirmed = false
 
     private let authService = AuthService()
+    private let appleSignIn = AppleSignInService()
 
     func submit() async {
         errorMessage = nil
@@ -28,6 +29,22 @@ final class LoginViewModel {
             }
         }
     }
+
+    /// Shared by both onboarding screens. The sheet is Apple's, so there
+    /// is no "loading" to show until it closes; backing out of it returns
+    /// an empty message, which stays empty rather than putting "something
+    /// went wrong" under a button the person deliberately dismissed.
+    @MainActor
+    func signInWithApple() async {
+        errorMessage = nil
+        let outcome = await authService.signInWithApple(using: appleSignIn)
+        if case .failure(let message) = outcome, !message.isEmpty {
+            errorMessage = message
+        }
+        // Success needs nothing here: AppState's auth-state listener
+        // drives navigation, same as a password login.
+    }
+
 }
 
 /// Port of login.html — dark gradient background, frosted card, "Welcome
@@ -114,7 +131,10 @@ struct LoginView: View {
                 }
                 .padding(.bottom, 20)
 
-                SocialSignInRow()
+                SocialSignInRow { provider in
+                    guard provider == .apple else { return }
+                    Task { await viewModel.signInWithApple() }
+                }
 
                     .padding(.bottom, 20)
 
