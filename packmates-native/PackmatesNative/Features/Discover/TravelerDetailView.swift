@@ -83,7 +83,7 @@ struct TravelerDetailView: View {
                         chipSection(language.tr("discover.travelStyle").uppercased(), traveler.travelStyles, style: .plain)
                     }
                     if !traveler.places.isEmpty {
-                        chipSection(language.tr("discover.favoriteDestinations").uppercased(), traveler.places, style: .place)
+                        destinationSection(traveler.places)
                     }
                     if !traveler.activities.isEmpty {
                         chipSection(language.tr("discover.favoriteActivities").uppercased(), traveler.activities, style: .activity)
@@ -229,6 +229,27 @@ struct TravelerDetailView: View {
 
     private enum ChipStyle { case plain, place, activity }
 
+    /// Favourite destinations, one card per place.
+    ///
+    /// These were plain text chips, so five countries were five words and
+    /// the only photograph anywhere on the card was the traveller's own
+    /// banner. Each place carries its own picture now — the whole point of
+    /// a destination is what it looks like.
+    private func destinationSection(_ places: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(language.tr("discover.favoriteDestinations").uppercased())
+                .font(.montserrat(.bold, size: 10)).tracking(0.8).foregroundStyle(Brand.textTertiary)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 10) {
+                    ForEach(places, id: \.self) { place in
+                        DestinationChipCard(name: place)
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+        }
+    }
+
     private func chipSection(_ title: String, _ items: [String], style: ChipStyle) -> some View {
         // Port of discover.html's activityIcon(a) prefix on each Favorite
         // Activities chip - travel-style/place chips stay plain text,
@@ -336,5 +357,60 @@ extension Color {
         let g = Double((int >> 8) & 0xFF) / 255
         let b = Double(int & 0xFF) / 255
         self.init(red: r, green: g, blue: b)
+    }
+}
+
+/// One favourite destination: its photo, its name.
+///
+/// The photo comes from the same proxied Pexels endpoint the trip cards
+/// use, which caches per query on the device — so a profile opened twice
+/// costs one request, and the generic traveller cover art stands in while
+/// it loads or if it never arrives. Keyed on the destination name, so two
+/// different countries can never land on the same picture.
+private struct DestinationChipCard: View {
+    let name: String
+
+    @State private var photoURL: String?
+    private let pexels = PexelsService()
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Color.clear
+                .frame(width: 128, height: 82)
+                .background {
+                    if let photoURL, let url = URL(string: photoURL) {
+                        AsyncImage(url: url) { phase in
+                            if let image = phase.image { image.resizable().scaledToFill() } else { placeholder }
+                        }
+                    } else {
+                        placeholder
+                    }
+                }
+                .clipped()
+
+            Text(name)
+                .font(.montserrat(.semibold, size: 11.5))
+                .foregroundStyle(Brand.textPrimary)
+                .lineLimit(1)
+                .frame(width: 128, alignment: .leading)
+                .padding(.horizontal, 9).padding(.vertical, 7)
+        }
+        .frame(width: 128)
+        .background(Brand.surface)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Brand.border, lineWidth: 1))
+        .task {
+            guard photoURL == nil else { return }
+            photoURL = await pexels.photoURL(for: "\(name) travel destination")
+        }
+    }
+
+    /// Bundled, so a destination always has a picture even offline.
+    @ViewBuilder private var placeholder: some View {
+        if let uiImage = TravelerCovers.image(for: name) {
+            Image(uiImage: uiImage).resizable().scaledToFill()
+        } else {
+            Brand.border
+        }
     }
 }

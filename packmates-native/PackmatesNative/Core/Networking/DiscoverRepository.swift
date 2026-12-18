@@ -41,6 +41,31 @@ actor DiscoverRepository {
         "Festival": "Cultural", "City Sightseeing": "Cultural", "Dining": "Foodie", "Cruise": "Luxury",
     ]
 
+    /// One country, one entry.
+    ///
+    /// Favourite destinations are free text, so people write "France,
+    /// Italy & Spain" in a single box and it rendered as one chip for
+    /// three countries — and, once destinations carry a photo each, would
+    /// have been one photo for three countries too.
+    static func splitDestinations(_ raw: [String]) -> [String] {
+        var out: [String] = []
+        for entry in raw {
+            // "&" and "/" are how people join places; "(" is how they
+            // qualify one ("Georgia (Caucasus)"), so it is left alone.
+            let parts = entry
+                .replacingOccurrences(of: " & ", with: ",")
+                .replacingOccurrences(of: " / ", with: ",")
+                .replacingOccurrences(of: ";", with: ",")
+                .split(separator: ",")
+                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .filter { !$0.isEmpty }
+            for part in parts where !out.contains(where: { $0.caseInsensitiveCompare(part) == .orderedSame }) {
+                out.append(part)
+            }
+        }
+        return out
+    }
+
     static func stylesFromActivities(_ activities: [String]) -> [String] {
         var out: [String] = []
         for activity in activities {
@@ -122,7 +147,15 @@ actor DiscoverRepository {
 
         return rows.map { row in
             let name = row.name.map(Self.capitalizedName) ?? "Traveler"
-            let activities = row.favoriteActivities ?? []
+            let places = Self.splitDestinations(row.favoriteDestinations ?? [])
+            /* Most real members never pick favourite activities, which
+               left both that section and Travel Styles (derived from it)
+               empty on their card while every demo profile showed four of
+               each. Inferred from their own bio, then their own
+               destinations — never fabricated. */
+            let activities = TravelerActivityInference.activities(
+                bio: row.bio, destinations: places, existing: row.favoriteActivities ?? []
+            )
             return CommunityTraveler(
                 name: name,
                 city: row.location ?? row.handle.map { "@\($0)" } ?? "World",
@@ -137,7 +170,7 @@ actor DiscoverRepository {
                 level: Self.levelForTrips(row.tripCount ?? 0),
                 travelStyles: Self.stylesFromActivities(activities),
                 bio: row.bio ?? "",
-                places: row.favoriteDestinations ?? [],
+                places: places,
                 activities: activities,
                 packingLists: [],
                 recentTrips: [],

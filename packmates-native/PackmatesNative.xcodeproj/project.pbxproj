@@ -121,6 +121,7 @@
 		2CEACB67128359B37A528A73 /* ErrorLogService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A33460678389C63B1A1810E /* ErrorLogService.swift */; };
 		06A2117B9B4C8611A0785D6E /* InviteLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A417A7EDCCA758DC4B539E2 /* InviteLink.swift */; };
 		830A962B767AA19AF559D9B5 /* AppleSignInService.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF57FE0FE056C5FCE6F42C58 /* AppleSignInService.swift */; };
+		45C14EB690DA596190B10008 /* TravelerActivityInference.swift in Sources */ = {isa = PBXBuildFile; fileRef = B742AD7DEA9C403B5FBB20A3 /* TravelerActivityInference.swift */; };
 		47638A257B67C901913FD1ED /* DeviceOnlyKeychainStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 447CD24C07272FF0F0111D37 /* DeviceOnlyKeychainStorage.swift */; };
 		A62308DE1E8ACB43E7C82149 /* WeatherService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C2BF42A44961D14EC1CBCCF /* WeatherService.swift */; };
 		9FC93DF3C36B8E5BC3DAF870 /* TempUnitManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87461FDA7827B626C12A56F4 /* TempUnitManager.swift */; };
@@ -164,6 +165,7 @@
 		DF2EC8B5641ED0DA923AAFA3 /* DeviceOnlyKeychainStorageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BA7CFC9F36F95CE6D61D4BA /* DeviceOnlyKeychainStorageTests.swift */; };
 		56555D51B049C38F61633965 /* SignedInDataStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50BF96D1CEB0DA6941F2DE24 /* SignedInDataStoreTests.swift */; };
 		5B703F7BDC0C039CCA8DBEE6 /* InviteLinkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B32BE761AF7737A167857DD /* InviteLinkTests.swift */; };
+		40953007A22E411F28FE84C9 /* TravelerActivityInferenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 464091910058245FFB776436 /* TravelerActivityInferenceTests.swift */; };
 		E586E9E5E8C79A6B7E7D99E8 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = F5C0C0FBFF29017367CA8B30 /* GoogleSignIn */; };
 		E6CF41C3D9A048CC6347A9BC /* TabRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3DC4AAC13C5DA2DC40401C6 /* TabRouter.swift */; };
 		E8DBC928C56951B7DAE27E6B /* DeviceTokenRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A49F5A5B6226703D06EF0279 /* DeviceTokenRepositoryTests.swift */; };
@@ -382,11 +384,13 @@
 		2A33460678389C63B1A1810E /* ErrorLogService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorLogService.swift; sourceTree = "<group>"; };
 		4A417A7EDCCA758DC4B539E2 /* InviteLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InviteLink.swift; sourceTree = "<group>"; };
 		FF57FE0FE056C5FCE6F42C58 /* AppleSignInService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleSignInService.swift; sourceTree = "<group>"; };
+		B742AD7DEA9C403B5FBB20A3 /* TravelerActivityInference.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TravelerActivityInference.swift; sourceTree = "<group>"; };
 		447CD24C07272FF0F0111D37 /* DeviceOnlyKeychainStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceOnlyKeychainStorage.swift; sourceTree = "<group>"; };
 		E43AF994A6E85DCC8F79C417 /* SessionPersistenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionPersistenceTests.swift; sourceTree = "<group>"; };
 		4BA7CFC9F36F95CE6D61D4BA /* DeviceOnlyKeychainStorageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceOnlyKeychainStorageTests.swift; sourceTree = "<group>"; };
 		50BF96D1CEB0DA6941F2DE24 /* SignedInDataStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignedInDataStoreTests.swift; sourceTree = "<group>"; };
 		3B32BE761AF7737A167857DD /* InviteLinkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InviteLinkTests.swift; sourceTree = "<group>"; };
+		464091910058245FFB776436 /* TravelerActivityInferenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TravelerActivityInferenceTests.swift; sourceTree = "<group>"; };
 		E4F4B10CE42B5A14718EE1BF /* OpenMeteoClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenMeteoClient.swift; sourceTree = "<group>"; };
 		E562B1A810D440E49D95FF85 /* shared_trips.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = shared_trips.json; sourceTree = "<group>"; };
 		E5A3E901B1ECA67354642C92 /* DiscoverModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoverModels.swift; sourceTree = "<group>"; };
@@ -595,6 +599,7 @@
 				4BA7CFC9F36F95CE6D61D4BA /* DeviceOnlyKeychainStorageTests.swift */,
 				50BF96D1CEB0DA6941F2DE24 /* SignedInDataStoreTests.swift */,
 				3B32BE761AF7737A167857DD /* InviteLinkTests.swift */,
+				464091910058245FFB776436 /* TravelerActivityInferenceTests.swift */,
 				243C3F9E9D8E276F069A96F5 /* SocialEventsManagerTests.swift */,
 				3C4EBA454C84690979CF792A /* SupabaseConnectivityTests.swift */,
 				A9E41F2C188B934E07EA0122 /* TripProfileBuilderTests.swift */,
@@ -748,6 +753,7 @@
 				2A33460678389C63B1A1810E /* ErrorLogService.swift */,
 				4A417A7EDCCA758DC4B539E2 /* InviteLink.swift */,
 				FF57FE0FE056C5FCE6F42C58 /* AppleSignInService.swift */,
+				B742AD7DEA9C403B5FBB20A3 /* TravelerActivityInference.swift */,
 				447CD24C07272FF0F0111D37 /* DeviceOnlyKeychainStorage.swift */,
 				52BDBFA1D9D041453CB503A1 /* DeviceTokenRepository.swift */,
 				5BD2E6565A7C021DD4EB2CF1 /* DiscoverContentLoader.swift */,
@@ -1159,6 +1165,7 @@
 				2CEACB67128359B37A528A73 /* ErrorLogService.swift in Sources */,
 				06A2117B9B4C8611A0785D6E /* InviteLink.swift in Sources */,
 				830A962B767AA19AF559D9B5 /* AppleSignInService.swift in Sources */,
+				45C14EB690DA596190B10008 /* TravelerActivityInference.swift in Sources */,
 				47638A257B67C901913FD1ED /* DeviceOnlyKeychainStorage.swift in Sources */,
 				802ACDFB54E43E92709117F2 /* PushNotificationService.swift in Sources */,
 				35F3A60F3F504C18E133C012 /* RealtimeCollabManager.swift in Sources */,
@@ -1216,6 +1223,7 @@
 				DF2EC8B5641ED0DA923AAFA3 /* DeviceOnlyKeychainStorageTests.swift in Sources */,
 				56555D51B049C38F61633965 /* SignedInDataStoreTests.swift in Sources */,
 				5B703F7BDC0C039CCA8DBEE6 /* InviteLinkTests.swift in Sources */,
+				40953007A22E411F28FE84C9 /* TravelerActivityInferenceTests.swift in Sources */,
 				BA86402B7A48BA4398B9395E /* SocialEventsManagerTests.swift in Sources */,
 				FCEE3E01BC3D6E5F9D849BCF /* SupabaseConnectivityTests.swift in Sources */,
 				6BEBCD967A5242F171BD86CF /* TripProfileBuilderTests.swift in Sources */,
