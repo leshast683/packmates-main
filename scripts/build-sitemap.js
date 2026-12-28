@@ -85,6 +85,19 @@ const pages = all.filter(f =>
    'privacy.html', 'terms.html', 'support.html'].includes(f)
 ).sort();
 
+/* Every mirrored post gets its own URL. Read from blog/posts/ rather than
+   by globbing blog/*.html so the sitemap and the pages can't disagree:
+   both come from the same data, and a post removed upstream drops out of
+   both at once. `lastmod` is the real publish date — git's date would be
+   the day the mirror was synced, which tells a crawler the whole blog
+   changed every time any post did. */
+const BLOG_DIR = path.join(REPO, 'blog', 'posts');
+const blogPosts = fs.existsSync(BLOG_DIR)
+  ? fs.readdirSync(BLOG_DIR).filter(f => f.endsWith('.json'))
+      .map(f => JSON.parse(fs.readFileSync(path.join(BLOG_DIR, f), 'utf8')))
+      .sort((a, b) => a.slug.localeCompare(b.slug))
+  : [];
+
 const entries = [['', ...[]], ...pages.map(p => [p])].map(([f]) => f);
 
 function alternates(file) {
@@ -130,7 +143,18 @@ function robotsAllows(urlPath) {
     return re.test(urlPath);
   });
 }
-const blocked = entries.map(f => '/' + f).filter(p => !robotsAllows(p));
+const blogUrls = blogPosts.map(post => [
+  '  <url>',
+  `    <loc>${ORIGIN}/blog/${post.slug}.html</loc>`,
+  `    <lastmod>${(post.isoDate || '').slice(0, 10)}</lastmod>`,
+  '    <changefreq>monthly</changefreq>',
+  '    <priority>0.7</priority>',
+  '  </url>',
+].join('\n'));
+urls.push(...blogUrls);
+
+const blocked = [...entries.map(f => '/' + f), ...blogPosts.map(p => `/blog/${p.slug}.html`)]
+  .filter(p => !robotsAllows(p));
 if (blocked.length) {
   console.error('\nThese would be listed in the sitemap but robots.txt blocks them:');
   blocked.forEach(b => console.error('  ' + b));
@@ -148,10 +172,11 @@ const xml = [
 ].join('\n');
 
 const current = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : null;
-if (current === xml) { console.log(`sitemap.xml is current (${entries.length} URLs).`); process.exit(0); }
+const total = entries.length + blogPosts.length;
+if (current === xml) { console.log(`sitemap.xml is current (${total} URLs).`); process.exit(0); }
 if (check) {
   console.error('\nsitemap.xml is out of date.\nRun: node scripts/build-sitemap.js\n');
   process.exit(1);
 }
 fs.writeFileSync(OUT, xml);
-console.log(`Wrote sitemap.xml — ${entries.length} URLs (was ${(current||'').split('<loc>').length - 1}).`);
+console.log(`Wrote sitemap.xml — ${total} URLs incl. ${blogPosts.length} blog posts (was ${(current||'').split('<loc>').length - 1}).`);

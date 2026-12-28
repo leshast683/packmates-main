@@ -8,7 +8,7 @@
 - Welcome / overview: https://packmatesai.com/welcome.html
 - Shared packing list app: https://packmatesai.com/shared-packing-list-app.html
 - Packing list generator: https://packmatesai.com/packing-list-generator.html
-- Blog: https://packmatesai.com/blog.html
+- Blog: https://packmatesai.com/blog.html (index; each post has its own page at https://packmatesai.com/blog/<slug>.html, all listed in sitemap.xml)
 
 ## Facts
 

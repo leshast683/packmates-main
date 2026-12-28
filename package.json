@@ -10,6 +10,9 @@
     "check:locales": "node scripts/build-locale-pages.js --check",
     "build:locales": "node scripts/build-locale-pages.js",
     "check:icons": "node scripts/build-guide-icons.js --check && node scripts/build-destination-icons.js --check",
+    "sync:blog": "node scripts/fetch-blog.js",
+    "build:blog": "node scripts/build-blog.js",
+    "check:blog": "node scripts/build-blog.js --check",
     "build:sitemap": "node scripts/build-sitemap.js",
     "check:sitemap": "node scripts/build-sitemap.js --check",
     "indexnow": "node scripts/ping-indexnow.js"
