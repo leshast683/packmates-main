@@ -32,10 +32,17 @@ struct PartnerAppCard: View {
                 openURL(Self.url)
             } label: {
                 VStack(alignment: .leading, spacing: 8) {
+                    /* 160pt is this banner's own ratio at the card's
+                       width. It is not a free choice: the artwork runs
+                       edge to edge with the logo at the top and the Try
+                       BudgetCore button at the bottom, so a shorter frame
+                       crops both away — at 115pt scaledToFill was cutting
+                       29% off each end. A genuinely shorter card needs
+                       artwork drawn wider, not this one squeezed. */
                     Image(uiImage: image)
                         .resizable().scaledToFill()
                         .frame(maxWidth: .infinity)
-                        .frame(height: 115)
+                        .frame(height: 160)
                         .clipShape(RoundedRectangle(cornerRadius: 18))
                         .overlay(
                             RoundedRectangle(cornerRadius: 18)
