@@ -141,22 +141,15 @@ struct NotificationsView: View {
     }
 
     private var allClearCard: some View {
-        ZStack(alignment: .bottomLeading) {
-            if let uiImage = Self.bundledImage("notif_empty_bg") {
-                Image(uiImage: uiImage).resizable().scaledToFill()
-            } else {
-                Color(hex: "b8dcc8")
-            }
-            LinearGradient(colors: [.black.opacity(0.72), .black.opacity(0.25), .clear], startPoint: .leading, endPoint: .trailing)
-            VStack(alignment: .leading, spacing: 2) {
-                Image(systemName: "checkmark.circle.fill").font(.system(size: 15)).foregroundStyle(.white)
-                Text(language.tr("notif.allClear")).font(.montserrat(.bold, size: 13)).foregroundStyle(.white)
-                Text(language.tr("notif.allCaughtUp")).font(.montserrat(size: 9.5)).foregroundStyle(.white.opacity(0.75))
-            }
-            .padding(12)
+        VStack(alignment: .leading, spacing: 2) {
+            Image(systemName: "checkmark.circle.fill").font(.system(size: 15)).foregroundStyle(.white)
+            Text(language.tr("notif.allClear")).font(.montserrat(.bold, size: 13)).foregroundStyle(.white)
+            Text(language.tr("notif.allCaughtUp")).font(.montserrat(size: 9.5)).foregroundStyle(.white.opacity(0.75))
         }
-        .frame(maxWidth: .infinity)
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .bottomLeading)
         .frame(height: 96)
+        .background { artwork(fallback: Color(hex: "b8dcc8"), shade: 0.72) }
         .clipShape(RoundedRectangle(cornerRadius: 16))
     }
 
@@ -302,24 +295,44 @@ struct NotificationsView: View {
     }
 
     private var emptyState: some View {
-        ZStack(alignment: .leading) {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(language.tr("notif.emptyTitle")).font(.blauerNue(.heavy, size: 19)).foregroundStyle(.white)
+            Text(language.tr("notif.emptySubtitle"))
+                .font(.montserrat(size: 12)).foregroundStyle(.white.opacity(0.75))
+                .frame(maxWidth: 260, alignment: .leading)
+        }
+        .padding(28)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(height: 260)
+        .background { artwork(fallback: Brand.navyDeep, shade: 0.68) }
+        .clipShape(RoundedRectangle(cornerRadius: 20))
+    }
+
+    /// The backdrop both of those cards sit on: the artwork, darkened from
+    /// the left so white text stays readable over it.
+    ///
+    /// In `.background` rather than at the bottom of a ZStack, which is
+    /// what pushed this whole screen sideways. `scaledToFill` answers a
+    /// proposed size with whatever size actually COVERS it, and for a
+    /// 700×384 image filling a 260pt-tall box that answer is 474pt wide.
+    /// `.frame(maxWidth: .infinity)` doesn't clamp that — maxWidth only
+    /// stretches a child that wants less, it can't shrink one that wants
+    /// more — so the card reported 474 inside a 402pt sheet, the VStack
+    /// above it took that width, and every row from the bell icon down
+    /// was laid out against a column wider than the screen and clipped at
+    /// both edges. A background is sized by its host and never reports
+    /// back, so the overflow stays where it belongs: behind the clip.
+    @ViewBuilder
+    private func artwork(fallback: Color, shade: Double) -> some View {
+        ZStack {
             if let uiImage = Self.bundledImage("notif_empty_bg") {
                 Image(uiImage: uiImage).resizable().scaledToFill()
             } else {
-                Brand.navyDeep
+                fallback
             }
-            LinearGradient(colors: [.black.opacity(0.68), .black.opacity(0.18), .clear], startPoint: .leading, endPoint: .trailing)
-            VStack(alignment: .leading, spacing: 8) {
-                Text(language.tr("notif.emptyTitle")).font(.blauerNue(.heavy, size: 19)).foregroundStyle(.white)
-                Text(language.tr("notif.emptySubtitle"))
-                    .font(.montserrat(size: 12)).foregroundStyle(.white.opacity(0.75))
-                    .frame(maxWidth: 260, alignment: .leading)
-            }
-            .padding(28)
+            LinearGradient(colors: [.black.opacity(shade), .black.opacity(shade * 0.35), .clear],
+                           startPoint: .leading, endPoint: .trailing)
         }
-        .frame(maxWidth: .infinity)
-        .frame(height: 260)
-        .clipShape(RoundedRectangle(cornerRadius: 20))
     }
 
     // MARK: Type -> icon/tint/time helpers
