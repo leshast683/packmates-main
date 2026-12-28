@@ -52,6 +52,62 @@ if (empty.length) {
   process.exit(1);
 }
 
+// ── repo-side images dropped into a post body ──────────────────────────
+
+/* blog/posts/*.json is a mirror and fetch-blog.js rewrites it wholesale,
+   so an image edited into a body there would disappear on the next sync.
+   These are applied at build time instead. */
+const INLINE_FILE = path.join(REPO, 'blog', 'inline-images.json');
+const inlineImages = fs.existsSync(INLINE_FILE)
+  ? JSON.parse(fs.readFileSync(INLINE_FILE, 'utf8')) : {};
+
+function figure(img) {
+  return `<figure class="pg-inline-figure">
+  <img src="${esc(img.src)}" alt="${esc(img.alt)}"${img.width ? ` width="${img.width}"` : ''}${img.height ? ` height="${img.height}"` : ''} loading="lazy">
+</figure>`;
+}
+
+/** Inserts before an <h2> rather than at a raw character offset, so the
+    picture lands between sections instead of splitting a sentence. */
+function withInlineImage(post) {
+  const img = inlineImages[post.slug];
+  if (!img) return post.content;
+
+  const heads = [...post.content.matchAll(/<h2[ >]/gi)].map(m => m.index);
+  if (!heads.length) return figure(img) + '\n' + post.content;
+
+  let at;
+  const explicit = /^after-h2:(\d+)$/.exec(img.position || '');
+  if (explicit) {
+    const n = Number(explicit[1]);
+    if (n < 1 || n > heads.length) {
+      console.error(`${post.slug}: position "${img.position}" but the body has ${heads.length} <h2>.`);
+      process.exit(1);
+    }
+    at = n === heads.length ? post.content.length : heads[n];
+  } else {
+    // Nearest heading to the half-way point of the body.
+    const mid = post.content.length / 2;
+    at = heads.reduce((best, i) => Math.abs(i - mid) < Math.abs(best - mid) ? i : best, heads[0]);
+  }
+  return post.content.slice(0, at) + figure(img) + '\n' + post.content.slice(at);
+}
+
+/* A missing slug or a missing file means someone meant to publish an
+   image and it silently won't appear — louder than a blank space. */
+for (const [slug, img] of Object.entries(inlineImages)) {
+  if (slug.startsWith('_')) continue;
+  if (!posts.some(p => p.slug === slug)) {
+    console.error(`inline-images.json names "${slug}", which is not a post.`);
+    process.exit(1);
+  }
+  const file = path.join(REPO, img.src.replace(/^\//, ''));
+  if (!fs.existsSync(file)) {
+    console.error(`inline-images.json points at ${img.src}, which does not exist.`);
+    process.exit(1);
+  }
+}
+
 // ── shared chrome, lifted from blog.html so the two can't drift ─────────
 
 const indexSrc = fs.readFileSync(path.join(REPO, 'blog.html'), 'utf8');
@@ -131,6 +187,11 @@ const POST_CSS = `    :root {
 
     .pg-figure { margin: 0 0 24px; }
     .pg-figure img { width: 100%; height: auto; border-radius: 12px; display: block; }
+    /* Breathes a little more than the hero: it interrupts the text, so it
+       needs air above and below rather than sitting flush against a
+       paragraph and the heading that follows it. */
+    .pg-inline-figure { margin: 30px 0; }
+    .pg-inline-figure img { width: 100%; height: auto; border-radius: 12px; display: block; }
 
     .pg-article { font-size: 0.97rem; line-height: 1.75; color: #2a3b47; }
     .pg-article h2 { font-family: 'Blauer Nue', sans-serif; font-weight: 700; font-size: 1.35rem; line-height: 1.25; color: var(--ink); margin: 34px 0 12px; }
@@ -304,7 +365,7 @@ ${post.image ? `      <figure class="pg-figure">
         <img src="${esc(post.image)}" alt="${esc(post.title)}" width="1200" height="630" loading="eager">
       </figure>
 ` : ''}      <div class="pg-article">
-${post.content}
+${withInlineImage(post)}
       </div>
 
       <div class="pg-related">

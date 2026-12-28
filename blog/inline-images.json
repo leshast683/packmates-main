@@ -1,0 +1,22 @@
+{
+  "_comment": [
+    "Images added to a post HERE, in the repo, rather than upstream in Soro.",
+    "",
+    "blog/posts/*.json is a mirror: scripts/fetch-blog.js rewrites each file",
+    "wholesale from the API, so anything edited into a post body there is",
+    "gone the next time the blog syncs. This file is applied at build time",
+    "instead, so a repo-side image survives every sync.",
+    "",
+    "Keyed by slug. `position` is 'middle' (before the <h2> nearest the",
+    "midpoint of the body, so a section is never split) or a 1-based",
+    "'after-h2:N'. build-blog.js fails if a slug or an image file is missing",
+    "rather than quietly dropping the picture."
+  ],
+  "can-couples-share-packing-lists": {
+    "src": "/img/blog/couples-shared-packing-list.jpg",
+    "alt": "A couple sitting together on a sofa looking at a shared packing list on a phone, with a suitcase and a world map behind them",
+    "width": 1200,
+    "height": 800,
+    "position": "middle"
+  }
+}
