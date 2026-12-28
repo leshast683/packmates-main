@@ -72,6 +72,7 @@
 		6A6BA19300299D2393912D4C /* cancun.jpg in Resources */ = {isa = PBXBuildFile; fileRef = A52A62A42EC5ADA8778438DB /* cancun.jpg */; };
 		6B676EEA6193B72A348707A1 /* afternoon.png in Resources */ = {isa = PBXBuildFile; fileRef = EDCFB33FF6DA854E06FBDC9B /* afternoon.png */; };
 		FCDE1A9363BACAA2E38CE832 /* levelup_adventurer.png in Resources */ = {isa = PBXBuildFile; fileRef = 8040BCA484579E029BCBE526 /* levelup_adventurer.png */; };
+		D4E5F60718293A4B5C6D7E8F /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 1A2B3C4D5E6F708192A3B4C5 /* PrivacyInfo.xcprivacy */; };
 		2FB881EB2ED3416D84627337 /* levelup_world_citizen.png in Resources */ = {isa = PBXBuildFile; fileRef = 79C9291CF7E54A3EBA103671 /* levelup_world_citizen.png */; };
 		F03136C6DD7B4805ABE4CFAD /* levelup_globetrotter.png in Resources */ = {isa = PBXBuildFile; fileRef = D231F93F69B5447F94EB909C /* levelup_globetrotter.png */; };
 		FD75486D609B4628A6771751 /* levelup_explorer.png in Resources */ = {isa = PBXBuildFile; fileRef = 94F47A6C3A1B4612BE94722A /* levelup_explorer.png */; };
@@ -415,6 +416,7 @@
 		EBA24C7498D0833E0B5041E7 /* ChangePasswordTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangePasswordTests.swift; sourceTree = "<group>"; };
 		EDCFB33FF6DA854E06FBDC9B /* afternoon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = afternoon.png; sourceTree = "<group>"; };
 		8040BCA484579E029BCBE526 /* levelup_adventurer.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = levelup_adventurer.png; sourceTree = "<group>"; };
+		1A2B3C4D5E6F708192A3B4C5 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		79C9291CF7E54A3EBA103671 /* levelup_world_citizen.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = levelup_world_citizen.png; sourceTree = "<group>"; };
 		D231F93F69B5447F94EB909C /* levelup_globetrotter.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = levelup_globetrotter.png; sourceTree = "<group>"; };
 		94F47A6C3A1B4612BE94722A /* levelup_explorer.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = levelup_explorer.png; sourceTree = "<group>"; };
@@ -709,6 +711,7 @@
 			children = (
 				FBF5B44566F6A1B02756DCF0 /* GoogleService-Info.plist */,
 				49D3034D07390C25ACD7CD2E /* PackmatesNative.entitlements */,
+				1A2B3C4D5E6F708192A3B4C5 /* PrivacyInfo.xcprivacy */,
 				2F2F97A005EE6DD3541F3E59 /* LaunchScreen.storyboard */,
 				E820FC0147A73C93031F501C /* App */,
 				313739C05A1DFF130086E4D5 /* Core */,
@@ -1092,6 +1095,7 @@
 				85DEBE4C179BDE2F82517D21 /* activity_themepark.png in Resources */,
 				6B676EEA6193B72A348707A1 /* afternoon.png in Resources */,
 				FCDE1A9363BACAA2E38CE832 /* levelup_adventurer.png in Resources */,
+				D4E5F60718293A4B5C6D7E8F /* PrivacyInfo.xcprivacy in Resources */,
 				2FB881EB2ED3416D84627337 /* levelup_world_citizen.png in Resources */,
 				F03136C6DD7B4805ABE4CFAD /* levelup_globetrotter.png in Resources */,
 				FD75486D609B4628A6771751 /* levelup_explorer.png in Resources */,
@@ -1301,7 +1305,7 @@
 					"@executable_path/Frameworks",
 				);
 				DEVELOPMENT_TEAM = YT69ZF4RX3;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 17;
 				MARKETING_VERSION = 1.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.packmatesai.app;
 				PRODUCT_NAME = Packmates;
@@ -1370,7 +1374,7 @@
 					"@executable_path/Frameworks",
 				);
 				DEVELOPMENT_TEAM = YT69ZF4RX3;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 17;
 				MARKETING_VERSION = 1.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.packmatesai.app;
 				PRODUCT_NAME = Packmates;
