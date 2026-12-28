@@ -35,7 +35,7 @@ struct PartnerAppCard: View {
                     Image(uiImage: image)
                         .resizable().scaledToFill()
                         .frame(maxWidth: .infinity)
-                        .frame(height: 170)
+                        .frame(height: 115)
                         .clipShape(RoundedRectangle(cornerRadius: 18))
                         .overlay(
                             RoundedRectangle(cornerRadius: 18)
