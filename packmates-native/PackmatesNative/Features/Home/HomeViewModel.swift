@@ -279,6 +279,31 @@ final class HomeViewModel {
     }
 
     @discardableResult
+    /// Port of index.js's `switchToTrip()`: tapping a trip that is not
+    /// the current one makes it current, rather than opening it.
+    ///
+    /// Native had no equivalent — every card navigated to the trip
+    /// overview regardless — so the only trip anyone could make active
+    /// was whichever one the app had already chosen. The hero card, the
+    /// progress ring, the weather card and the Packing tab all resume
+    /// from `currentTrip`, which left those stuck on a trip the person
+    /// could not change.
+    ///
+    /// Reloads rather than patching state in place, which is what web
+    /// does with its `location.reload()`: the hero photo, the forecast
+    /// and the packed counts are all derived from the current trip, and
+    /// setting the field alone would leave them showing the old one.
+    func makeCurrent(_ owned: OwnedTrip) async {
+        guard let userId = try? await supabase.auth.session.user.id,
+              owned.id != currentTrip?.id else { return }
+        LastTripStore.set(owned.id, userId: userId)
+        currentTrip = owned
+        await load()
+        // The Packing tab resumes from the same saved trip and looks it
+        // up once, so it has to be told the choice changed.
+        NotificationCenter.default.post(name: .tripsDidChange, object: nil)
+    }
+
     func deleteOrLeaveTrip(_ trip: OwnedTrip) async -> Bool {
         do {
             guard let userId = try? await supabase.auth.session.user.id else { return false }

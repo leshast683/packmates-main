@@ -520,6 +520,9 @@ struct TripGridCardView: View {
     /// had done nothing. HomeView's own state is not rebuilt, so the
     /// dialog lives there now.
     let onDeleteRequested: () -> Void
+    /// Called when a card that is NOT the current trip is tapped. Web
+    /// switches to it rather than opening it — see HomeViewModel.makeCurrent.
+    let onSelectRequested: () -> Void
 
     @State private var language = LanguageManager.shared
 
@@ -537,16 +540,30 @@ struct TripGridCardView: View {
         // block and the dates text — and the controls occupy their own
         // part of the bottom row, where nothing else can claim the tap.
         VStack(alignment: .leading, spacing: 0) {
-            NavigationLink(value: HomeRoute.tripOverview(owned.trip.id)) {
-                cardHeader
-            }
-            .buttonStyle(.plain)
-
-            HStack {
+            /* Two behaviours, as on web: the current trip opens, any
+               other one becomes current. Before this every card opened,
+               so the only way to change the active trip was whichever
+               one the app had picked for you. */
+            if isActive {
                 NavigationLink(value: HomeRoute.tripOverview(owned.trip.id)) {
-                    datesRow
+                    cardHeader
                 }
                 .buttonStyle(.plain)
+            } else {
+                Button(action: onSelectRequested) { cardHeader }
+                    .buttonStyle(.plain)
+            }
+
+            HStack {
+                if isActive {
+                    NavigationLink(value: HomeRoute.tripOverview(owned.trip.id)) {
+                        datesRow
+                    }
+                    .buttonStyle(.plain)
+                } else {
+                    Button(action: onSelectRequested) { datesRow }
+                        .buttonStyle(.plain)
+                }
                 Spacer(minLength: 8)
                 actionButtons
             }

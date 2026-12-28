@@ -290,7 +290,8 @@ struct HomeView: View {
                                 isActive: owned.id == viewModel.currentTrip?.id,
                                 isPast: viewModel.isPast(owned.trip),
                                 daysLabel: daysLabel(for: owned.trip),
-                                onDeleteRequested: { tripPendingDelete = owned }
+                                onDeleteRequested: { tripPendingDelete = owned },
+                                onSelectRequested: { Task { await viewModel.makeCurrent(owned) } }
                             )
                         }
                     }
