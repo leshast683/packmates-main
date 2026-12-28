@@ -78,9 +78,18 @@
     .pg-figure img { width: 100%; height: auto; border-radius: 12px; display: block; }
     /* Breathes a little more than the hero: it interrupts the text, so it
        needs air above and below rather than sitting flush against a
-       paragraph and the heading that follows it. */
+       paragraph and the heading that follows it.
+
+       Bounded by height, not width. The column is ~690px, so a landscape
+       photo fills it and stops; a SQUARE one would be 690px tall and eat
+       most of a screen mid-article. Capping the height and centring lets
+       either shape sit in the same slot without cropping the picture to
+       fit a ratio it wasn't composed for. */
     .pg-inline-figure { margin: 30px 0; }
-    .pg-inline-figure img { width: 100%; height: auto; border-radius: 12px; display: block; }
+    .pg-inline-figure img {
+      display: block; margin: 0 auto; border-radius: 12px;
+      width: auto; height: auto; max-width: 100%; max-height: 560px;
+    }
 
     .pg-article { font-size: 0.97rem; line-height: 1.75; color: #2a3b47; }
     .pg-article h2 { font-family: 'Blauer Nue', sans-serif; font-weight: 700; font-size: 1.35rem; line-height: 1.25; color: var(--ink); margin: 34px 0 12px; }

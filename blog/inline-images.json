@@ -18,5 +18,12 @@
     "width": 1200,
     "height": 800,
     "position": "middle"
+  },
+  "best-trip-organization-methods": {
+    "src": "/img/blog/group-trip-organization-methods.jpg",
+    "alt": "Four friends leaning over a paper map at an outdoor table with a laptop, compass, camera and passport, planning a trip together in front of a lake and mountains",
+    "width": 1100,
+    "height": 1100,
+    "position": "middle"
   }
 }

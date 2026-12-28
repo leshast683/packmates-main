@@ -78,9 +78,18 @@
     .pg-figure img { width: 100%; height: auto; border-radius: 12px; display: block; }
     /* Breathes a little more than the hero: it interrupts the text, so it
        needs air above and below rather than sitting flush against a
-       paragraph and the heading that follows it. */
+       paragraph and the heading that follows it.
+
+       Bounded by height, not width. The column is ~690px, so a landscape
+       photo fills it and stops; a SQUARE one would be 690px tall and eat
+       most of a screen mid-article. Capping the height and centring lets
+       either shape sit in the same slot without cropping the picture to
+       fit a ratio it wasn't composed for. */
     .pg-inline-figure { margin: 30px 0; }
-    .pg-inline-figure img { width: 100%; height: auto; border-radius: 12px; display: block; }
+    .pg-inline-figure img {
+      display: block; margin: 0 auto; border-radius: 12px;
+      width: auto; height: auto; max-width: 100%; max-height: 560px;
+    }
 
     .pg-article { font-size: 0.97rem; line-height: 1.75; color: #2a3b47; }
     .pg-article h2 { font-family: 'Blauer Nue', sans-serif; font-weight: 700; font-size: 1.35rem; line-height: 1.25; color: var(--ink); margin: 34px 0 12px; }
@@ -180,6 +189,9 @@
 <h3>Use status, not memory</h3>
 <p>Add a simple status to each item: need to buy, ready to pack, packed, or not needed. This matters most for items that are easy to assume someone else handled, like adapters, a rain jacket, baby supplies, or a card for a birthday trip.</p>
 <p>Do not wait until the car is in the driveway to check the list. Review it two days before departure, then do a final Items Packed check the night before. That gives people time to borrow, buy, or swap an item without panic.</p>
+<figure class="pg-inline-figure">
+  <img src="/img/blog/group-trip-organization-methods.jpg" alt="Four friends leaning over a paper map at an outdoor table with a laptop, compass, camera and passport, planning a trip together in front of a lake and mountains" width="1100" height="1100" loading="lazy">
+</figure>
 <h2>4. Organize by trip moments, not one giant checklist</h2>
 <p>A huge list becomes easy to ignore. Break planning into the moments when travelers need information or gear.</p>
 <p>For a flight, create sections for before leaving home, airport, plane, arrival, and first night. For a road trip, use car, stops, lodging, and activities. For a cabin weekend, think groceries, outdoor gear, kitchen items, and cozy extras.</p>
