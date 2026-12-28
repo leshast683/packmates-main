@@ -39,14 +39,20 @@ struct PartnerAppCard: View {
                        away — scaledToFill crops from the centre. Letting
                        the image set its own height removes the arithmetic
                        entirely, and keeps working if the banner is ever
-                       redrawn at another ratio.
-
-                       The card is taller than the picture because of the
-                       inset below: the border needs somewhere to sit. */
+                       redrawn at another ratio. */
                     Image(uiImage: image)
                         .resizable()
                         .aspectRatio(contentMode: .fit)
-                        .clipShape(RoundedRectangle(cornerRadius: 13))
+                        .clipShape(RoundedRectangle(cornerRadius: 16))
+                        /* The app's own green rather than the usual grey
+                           hairline: it ties a card from another product
+                           back to this one. On the picture itself, not
+                           around the whole card — the byline below is a
+                           caption, not part of the banner. */
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 16)
+                                .stroke(Brand.green, lineWidth: 1.5)
+                        )
 
                     /* Said plainly rather than disguised. A recommendation
                        from a product someone already uses lands better
@@ -62,15 +68,6 @@ struct PartnerAppCard: View {
                     .foregroundStyle(Brand.textTertiary)
                     .frame(maxWidth: .infinity)
                 }
-                .padding(7)
-                .padding(.bottom, 2)
-                .background(Brand.surface, in: RoundedRectangle(cornerRadius: 18))
-                /* The app's own green rather than the usual grey hairline:
-                   it ties a card from another product back to this one. */
-                .overlay(
-                    RoundedRectangle(cornerRadius: 18)
-                        .stroke(Brand.green, lineWidth: 1.5)
-                )
             }
             .buttonStyle(.plain)
             .padding(.horizontal, 40)
