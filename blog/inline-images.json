@@ -67,5 +67,14 @@
     "layout": "float-right",
     "floatWidth": 300,
     "position": "middle"
+  },
+  "who-packs-group-toiletries": {
+    "src": "/img/blog/who-packs-group-toiletries.jpg",
+    "alt": "Four friends around an open suitcase and a washbag of bottles, one holding up a pump bottle, with a thought bubble above them showing shared toiletries - shampoo, toothpaste, a toothbrush and deodorant - ticked off next to a group icon",
+    "width": 1000,
+    "height": 1000,
+    "layout": "float-right",
+    "floatWidth": 300,
+    "position": "middle"
   }
 }
