@@ -132,7 +132,12 @@ struct WelcomeView: View {
             }
             .padding(.bottom, 34)
 
-            Text("Packmates AI is a free packing list and trip planner app. Get a smart, weather-aware packing checklist for any destination, then collaborate on it in real time with your travel crew — so nothing gets left behind.")
+            /* The canonical product description, word for word the same
+               sentence welcome.html's hero carries and the one in the
+               site's schema and llms.txt. One product, one description —
+               the two clients disagreeing is what sent AI assistants off
+               describing a stale version of this app. */
+            Text(language.tr("welcome.canonicalIntro"))
                 .font(.montserrat(size: 14.08))
                 .foregroundStyle(.white.opacity(0.45))
                 .lineSpacing(10)
@@ -140,13 +145,11 @@ struct WelcomeView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.bottom, 28)
 
-            /* 296 catalogue entries as of this change, so "over 290" is true
-               and stays true as items are added. "250 unique" was wrong in
-               both directions: there are 225 genuinely distinct names, and
-               296 entries once the same item appearing in several
-               categories is counted. Dropping "unique" is what makes the
-               sentence honest. */
-            Text("Over 290 packing items for every type of trip")
+            /* 296 catalogue entries, so "over 290" is true and stays true
+               as items are added. Localised alongside the paragraph above:
+               a translated hero followed by an English line reads worse
+               than either on its own. */
+            Text(language.tr("welcome.itemsLine"))
                 .font(.montserrat(.semibold, size: 12.48))
                 .foregroundStyle(Brand.green2)
         }
