@@ -168,6 +168,7 @@
 		DC50D1A35DFCAC82413AA0A6 /* ProfileViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F88F78912D2C3A1365BBE2CD /* ProfileViewModel.swift */; };
 		DC89E8C221A133FB633896E6 /* CustomTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B7867A9D9E7F46733CC1EBA /* CustomTabBar.swift */; };
 		DCF4352DFF4D7395529330A2 /* DiscoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F858AB684CAD08B398D81AD /* DiscoverView.swift */; };
+		E1F2A3B4C5D6E7F809A1B2C3 /* PartnerAppCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F8E7D6C5B4A39281716A5B4 /* PartnerAppCard.swift */; };
 		DD3723AF3AEDBCED7A434D81 /* NotificationStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 307A394302B9B7D468997983 /* NotificationStore.swift */; };
 		DE895D4EFA9FD76F6581FFBB /* AirlineData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61EBC5478F77756C98F57973 /* AirlineData.swift */; };
 		DF09E4B434041E9F3D0CA249 /* mode-flying.png in Resources */ = {isa = PBXBuildFile; fileRef = 9957D2E88DB11F8BF3FD300B /* mode-flying.png */; };
@@ -263,6 +264,7 @@
 		0B8989B836002C689E94128D /* barcelona.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = barcelona.jpg; sourceTree = "<group>"; };
 		1623B2E4501352B4E6F72BCB /* activity_hiking.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = activity_hiking.png; sourceTree = "<group>"; };
 		1F858AB684CAD08B398D81AD /* DiscoverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoverView.swift; sourceTree = "<group>"; };
+		9F8E7D6C5B4A39281716A5B4 /* PartnerAppCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PartnerAppCard.swift; sourceTree = "<group>"; };
 		22EDA5698B696A5701A2A40A /* SocialEventsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialEventsManager.swift; sourceTree = "<group>"; };
 		243C3F9E9D8E276F069A96F5 /* SocialEventsManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialEventsManagerTests.swift; sourceTree = "<group>"; };
 		27D9AC6F99043026060EC142 /* NotificationCenterServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationCenterServiceTests.swift; sourceTree = "<group>"; };
@@ -873,6 +875,7 @@
 			isa = PBXGroup;
 			children = (
 				1F858AB684CAD08B398D81AD /* DiscoverView.swift */,
+				9F8E7D6C5B4A39281716A5B4 /* PartnerAppCard.swift */,
 				C2398F644361B593CD542E0A /* DiscoverViewModel.swift */,
 				53ABB9A4ADA9A83F48D0A4C3 /* TravelerDetailView.swift */,
 				DA5D21EFE5A2F1747672414F /* TravelerCovers.swift */,
@@ -1154,6 +1157,7 @@
 				BD430F339A516977223A9837 /* DiscoverModels.swift in Sources */,
 				AA96BACD3CCF28D1D8B16A6B /* DiscoverRepository.swift in Sources */,
 				DCF4352DFF4D7395529330A2 /* DiscoverView.swift in Sources */,
+				E1F2A3B4C5D6E7F809A1B2C3 /* PartnerAppCard.swift in Sources */,
 				867BF8947108F33AA2337F3B /* DiscoverViewModel.swift in Sources */,
 				6C40407A0A809DD0FA874B1F /* HomeBentoCards.swift in Sources */,
 				D788B209C953F5B8DC42551C /* HomeView.swift in Sources */,

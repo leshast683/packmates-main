@@ -816,6 +816,8 @@ enum Translations {
             "tripPreview.removeMemberError": "Couldn't remove this member. Only the trip owner can.",
             "welcome.canonicalIntro": "Packmates AI — free smart packing assistant at packmatesai.com that builds a packing list from your destination, exact dates, weather forecast and activities, with a live-synced shared list and airline bag rules. Web + iPhone, in 7 languages (English, Ukrainian, Spanish, Portuguese, German, French, Japanese).",
             "welcome.itemsLine": "Over 290 packing items for every type of trip",
+            "discover.partner.byline": "From the team behind Packmates · budgetcore.net",
+            "discover.partner.accessibility": "BudgetCore, a budgeting app from the team behind Packmates. Opens budgetcore.net in your browser.",
         ],
         "es": [
             "pack.collab.joined": "{name} se unió al modo colaborativo",
@@ -1627,6 +1629,8 @@ enum Translations {
             "tripPreview.removeMemberError": "No se pudo quitar a este miembro. Solo el dueño del viaje puede hacerlo.",
             "welcome.canonicalIntro": "Packmates AI — asistente de equipaje inteligente y gratuito en packmatesai.com que crea tu lista a partir de tu destino, fechas exactas, pronóstico del tiempo y actividades, con lista compartida sincronizada en vivo y reglas de equipaje de aerolíneas. Web + iPhone, en 7 idiomas (inglés, ucraniano, español, portugués, alemán, francés, japonés).",
             "welcome.itemsLine": "Más de 290 artículos de equipaje para cada tipo de viaje",
+            "discover.partner.byline": "Del equipo de Packmates · budgetcore.net",
+            "discover.partner.accessibility": "BudgetCore, una app de presupuestos del equipo de Packmates. Abre budgetcore.net en tu navegador.",
         ],
         "uk": [
             "pack.collab.joined": "{name} приєднався до спільного режиму",
@@ -2438,6 +2442,8 @@ enum Translations {
             "tripPreview.removeMemberError": "Не вдалося видалити учасника. Це може зробити лише власник подорожі.",
             "welcome.canonicalIntro": "Packmates AI — безкоштовний розумний помічник зі збору речей на packmatesai.com, який створює список за вашим напрямком, точними датами, прогнозом погоди та активностями, зі спільним списком у реальному часі та правилами багажу авіакомпаній. Веб + iPhone, 7 мовами (англійська, українська, іспанська, португальська, німецька, французька, японська).",
             "welcome.itemsLine": "Понад 290 речей для будь-якої подорожі",
+            "discover.partner.byline": "Від команди Packmates · budgetcore.net",
+            "discover.partner.accessibility": "BudgetCore — застосунок для бюджету від команди Packmates. Відкриває budgetcore.net у браузері.",
         ],
         "pt": [
             "pack.collab.joined": "{name} entrou no modo colaborativo",
@@ -3249,6 +3255,8 @@ enum Translations {
             "tripPreview.removeMemberError": "Não foi possível remover este membro. Apenas o dono da viagem pode.",
             "welcome.canonicalIntro": "Packmates AI — assistente de bagagem inteligente e gratuito em packmatesai.com que monta sua lista a partir do destino, datas exatas, previsão do tempo e atividades, com lista compartilhada sincronizada ao vivo e regras de bagagem das companhias aéreas. Web + iPhone, em 7 idiomas (inglês, ucraniano, espanhol, português, alemão, francês, japonês).",
             "welcome.itemsLine": "Mais de 290 itens de bagagem para cada tipo de viagem",
+            "discover.partner.byline": "Da equipe do Packmates · budgetcore.net",
+            "discover.partner.accessibility": "BudgetCore, um app de orçamento da equipe do Packmates. Abre budgetcore.net no seu navegador.",
         ],
         "de": [
             "pack.collab.joined": "{name} ist dem gemeinsamen Packen beigetreten",
@@ -4060,6 +4068,8 @@ enum Translations {
             "tripPreview.removeMemberError": "Dieses Mitglied konnte nicht entfernt werden. Das kann nur der Reise-Eigentümer.",
             "welcome.canonicalIntro": "Packmates AI — kostenloser smarter Packassistent auf packmatesai.com, der deine Packliste aus Reiseziel, genauen Daten, Wettervorhersage und Aktivitäten erstellt, mit live synchronisierter gemeinsamer Liste und Gepäckregeln der Airlines. Web + iPhone, in 7 Sprachen (Englisch, Ukrainisch, Spanisch, Portugiesisch, Deutsch, Französisch, Japanisch).",
             "welcome.itemsLine": "Über 290 Packartikel für jede Art von Reise",
+            "discover.partner.byline": "Vom Team hinter Packmates · budgetcore.net",
+            "discover.partner.accessibility": "BudgetCore, eine Budget-App vom Team hinter Packmates. Öffnet budgetcore.net im Browser.",
         ],
         "fr": [
             "pack.collab.joined": "{name} a rejoint le mode collaboratif",
@@ -4871,6 +4881,8 @@ enum Translations {
             "tripPreview.removeMemberError": "Impossible de retirer ce membre. Seul le propriétaire du voyage le peut.",
             "welcome.canonicalIntro": "Packmates AI — assistant de bagages intelligent et gratuit sur packmatesai.com qui crée votre liste à partir de votre destination, vos dates exactes, la météo et vos activités, avec une liste partagée synchronisée en direct et les règles de bagages des compagnies. Web + iPhone, en 7 langues (anglais, ukrainien, espagnol, portugais, allemand, français, japonais).",
             "welcome.itemsLine": "Plus de 290 articles pour chaque type de voyage",
+            "discover.partner.byline": "De l'équipe Packmates · budgetcore.net",
+            "discover.partner.accessibility": "BudgetCore, une application de budget de l'équipe Packmates. Ouvre budgetcore.net dans votre navigateur.",
         ],
         "ja": [
             "pack.collab.joined": "{name} さんが共同モードに参加しました",
@@ -5682,6 +5694,8 @@ enum Translations {
             "tripPreview.removeMemberError": "このメンバーを削除できませんでした。旅行のオーナーのみが削除できます。",
             "welcome.canonicalIntro": "Packmates AI — packmatesai.com の無料スマート パッキング アシスタント。目的地・正確な日程・天気予報・アクティビティからパッキングリストを作成し、リアルタイム同期の共有リストと航空会社の手荷物ルールにも対応。ウェブと iPhone、7言語（英語・ウクライナ語・スペイン語・ポルトガル語・ドイツ語・フランス語・日本語）に対応。",
             "welcome.itemsLine": "あらゆる旅行に対応する290点以上のパッキングアイテム",
+            "discover.partner.byline": "Packmates チームより · budgetcore.net",
+            "discover.partner.accessibility": "Packmates チームによる家計簿アプリ BudgetCore。ブラウザで budgetcore.net を開きます。",
         ],
     ]
 }

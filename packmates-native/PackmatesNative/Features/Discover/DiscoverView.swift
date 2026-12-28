@@ -19,6 +19,7 @@ struct DiscoverView: View {
                                 heroBanner
                                 trendingSection
                                 travelersSection
+                                PartnerAppCard()
                                 inspirationSection
                             }
                             .padding(.bottom)
