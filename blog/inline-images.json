@@ -94,5 +94,14 @@
     "layout": "float-right",
     "floatWidth": 300,
     "position": "middle"
+  },
+  "how-to-build-packing-profiles": {
+    "src": "/img/blog/build-packing-profiles.jpg",
+    "alt": "A woman by a mountain lake tapping her phone, thinking of four trip types - hiking, beach, city and ski - which appear beside her as saved packing profiles, each with its own kit: jacket and boots, swimwear and sandals, shirt and camera, parka and gloves",
+    "width": 1000,
+    "height": 1000,
+    "layout": "float-right",
+    "floatWidth": 300,
+    "position": "middle"
   }
 }
