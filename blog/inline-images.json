@@ -40,5 +40,14 @@
     "layout": "float-right",
     "floatWidth": 300,
     "position": "middle"
+  },
+  "packing-app-review-group-travelers": {
+    "src": "/img/blog/group-travel-app-features.jpg",
+    "alt": "Four friends crowded around one phone at an outdoor table above a coastline, with icons floating around them for a checklist, flight dates, a budget wallet, packed luggage, a route map and accommodation",
+    "width": 1000,
+    "height": 1000,
+    "layout": "float-right",
+    "floatWidth": 300,
+    "position": "middle"
   }
 }
