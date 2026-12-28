@@ -79,23 +79,40 @@ struct DiscoverRepositoryLiveTests {
 
         struct ProfileUpdate: Encodable {
             let discoverable: Bool
+            /* Required since 20261203000001: the RPC screens out profiles
+               with a blank name server-side, so a signed-up-but-unnamed
+               account like this one is no longer discoverable at all. */
+            let name: String
             let bio: String
             let favoriteActivities: [String]
-            enum CodingKeys: String, CodingKey { case discoverable, bio, favoriteActivities = "favorite_activities" }
+            enum CodingKeys: String, CodingKey { case discoverable, name, bio, favoriteActivities = "favorite_activities" }
         }
         try await secondClient.from("profiles")
-            .update(ProfileUpdate(discoverable: true, bio: "Live discover test bio", favoriteActivities: ["Beach", "Hiking"]))
+            .update(ProfileUpdate(discoverable: true, name: "Discover Test",
+                                  bio: "Live discover test bio", favoriteActivities: ["Beach", "Hiking"]))
             .eq("id", value: userIdB)
             .execute()
 
         let discoverRepo = DiscoverRepository()
-        let real = await discoverRepo.fetchRealTravelers()
-        let foundB = real.first { $0.userId == userIdB }
+        /* Everyone, not the default twelve. The same migration changed the
+           ordering to md5(id || today) — a stable daily shuffle — so B is
+           in the default slice only by luck, and asserting on it there
+           would pass or fail depending on the date and how many people are
+           discoverable. */
+        let all = await discoverRepo.fetchRealTravelers(limit: 1000)
+        let foundB = all.first { $0.userId == userIdB }
 
         #expect(foundB != nil)
         #expect(foundB?.isReal == true)
         #expect(foundB?.travelStyles.contains("Beach") == true)
         #expect(foundB?.travelStyles.contains("Hiking") == true)
+
+        // What the default slice must hold whoever is in it: never the
+        // caller, and never a nameless profile.
+        let slice = await discoverRepo.fetchRealTravelers()
+        let callerId = try await supabase.auth.session.user.id
+        #expect(!slice.contains { $0.userId == callerId })
+        #expect(!slice.contains { $0.name.trimmingCharacters(in: .whitespaces).isEmpty })
 
         // Cleanup: delete the throwaway B account.
         var deleteRequest = URLRequest(url: URL(string: "https://packmatesai.com/api/delete-account")!)

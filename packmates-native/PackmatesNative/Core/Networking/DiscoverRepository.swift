@@ -135,12 +135,18 @@ actor DiscoverRepository {
         return dests[Int(hash(userId)) % dests.count]
     }
 
-    func fetchRealTravelers() async -> [CommunityTraveler] {
+    /// `limit` is the RPC's own `p_limit`. The default is what Discover
+    /// shows; it is a parameter only so a test can ask for everyone.
+    /// Since 20261203000001 the RPC returns a slice ordered by
+    /// `md5(id || today)` — stable for a day, different the next — so
+    /// with the default any particular profile is in the result only by
+    /// chance, and a test that needs to find one must lift the cap.
+    func fetchRealTravelers(limit: Int = 12) async -> [CommunityTraveler] {
         struct Params: Encodable { let pLimit: Int
             enum CodingKeys: String, CodingKey { case pLimit = "p_limit" }
         }
         guard let rows: [DiscoverableTravelerRow] = try? await supabase
-            .rpc("get_discoverable_travelers", params: Params(pLimit: 12))
+            .rpc("get_discoverable_travelers", params: Params(pLimit: limit))
             .execute()
             .value
         else { return [] }
