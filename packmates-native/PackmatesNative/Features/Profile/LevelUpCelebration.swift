@@ -55,6 +55,13 @@ struct LevelUpCelebration: View {
 
     @State private var shown = false
     @State private var language = LanguageManager.shared
+    /// Drives the halo's slow breath and the rays' turn. Separate from
+    /// `shown` because they loop for as long as the card is up, where
+    /// `shown` is a one-shot.
+    @State private var glowBreath = false
+    @State private var rayAngle: Double = 0
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Long enough to read and register, short enough that it never feels
     /// like something you have to dismiss.
@@ -69,15 +76,27 @@ struct LevelUpCelebration: View {
                 .ignoresSafeArea()
                 .onTapGesture { dismiss() }
 
-            card
-                .scaleEffect(shown ? 1 : 0.72)
-                .opacity(shown ? 1 : 0)
-                .onTapGesture { dismiss() }
+            ZStack {
+                /* Fades up at a fixed size rather than popping with the
+                   card. Screen blend means this brightens whatever is
+                   behind it, so scaling it scales a bright patch of the
+                   screen underneath — which reads as the background
+                   zooming in, not as the card arriving. The pop belongs
+                   to the artwork alone. */
+                sunGlow
+                    .opacity(shown ? 1 : 0)
+
+                card
+                    .scaleEffect(shown ? 1 : 0.72)
+                    .opacity(shown ? 1 : 0)
+            }
+            .onTapGesture { dismiss() }
         }
         .onAppear {
             // Spring, not easeOut: the slight overshoot is what makes it
             // read as a "pop" rather than a fade-in.
             withAnimation(.spring(response: 0.42, dampingFraction: 0.62)) { shown = true }
+            startGlow()
             Task {
                 try? await Task.sleep(for: .seconds(Self.holdSeconds))
                 dismiss()
@@ -87,6 +106,78 @@ struct LevelUpCelebration: View {
         .accessibilityLabel(
             language.tr("profile.badgeTier.levelUpNotification", ["level": localisedTierName])
         )
+    }
+
+    // MARK: - Sun glow
+
+    /// Light behind the trophy: a warm halo that breathes, and a slow turn
+    /// of rays behind it.
+    ///
+    /// Screen blend rather than plain opacity, because this is light, not
+    /// paint — over the dimmed scrim it brightens what it covers instead
+    /// of laying a translucent disc on top of it. Nothing here is
+    /// hit-testable; tapping the glow is tapping the card.
+    ///
+    /// Kept tight around the artwork on purpose. At 440pt this was wider
+    /// than the phone, and a radial gradient that big visibly spreads
+    /// outward as it fades up — which does not look like a glow coming on,
+    /// it looks like the screen behind it zooming in. Small enough to read
+    /// as light attached to the trophy and the growth stops registering.
+    private var sunGlow: some View {
+        ZStack {
+            /* Spokes, blurred until they read as light rather than as a
+               shape. The turn is slow enough (a full revolution takes far
+               longer than the card is on screen) that it never looks like
+               a spinner — it just keeps the glow from sitting still. */
+            AngularGradient(colors: Self.raySpokes, center: .center)
+                .frame(width: 260, height: 260)
+                .blur(radius: 22)
+                .rotationEffect(.degrees(rayAngle))
+                .opacity(0.2)
+
+            RadialGradient(
+                colors: [
+                    Color(hex: "f5c518").opacity(0.34),
+                    Brand.green.opacity(0.15),
+                    .clear,
+                ],
+                center: .center, startRadius: 4, endRadius: 150
+            )
+            .frame(width: 300, height: 300)
+            /* The breath is in brightness, not size. Breathing the scale
+               would swell and shrink a lit patch of the screen behind the
+               card for as long as it is up — the same background-zoom
+               read, just slower. Light that brightens and dims is what a
+               glow does anyway. */
+            .opacity(glowBreath ? 1 : 0.68)
+        }
+        .blendMode(.screen)
+        .allowsHitTesting(false)
+    }
+
+    /// Twelve spokes: a warm stop alternating with a gap, with the first
+    /// stop repeated at the end so the gradient closes seamlessly instead
+    /// of showing a seam at 0°.
+    private static let raySpokes: [Color] = {
+        let warm = Color(hex: "ffd451")
+        var colors = (0..<12).map { $0.isMultiple(of: 2) ? warm : Color.clear }
+        colors.append(warm)
+        return colors
+    }()
+
+    private func startGlow() {
+        // An endlessly looping animation is exactly what Reduce Motion is
+        // for, so there it stays lit but still.
+        guard !reduceMotion else {
+            glowBreath = true
+            return
+        }
+        withAnimation(.easeInOut(duration: 2.1).repeatForever(autoreverses: true)) {
+            glowBreath = true
+        }
+        withAnimation(.linear(duration: 24).repeatForever(autoreverses: false)) {
+            rayAngle = 360
+        }
     }
 
     @ViewBuilder private var card: some View {
