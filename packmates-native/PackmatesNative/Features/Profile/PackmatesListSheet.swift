@@ -66,7 +66,14 @@ struct PackmatesListSheet: View {
                     .clipShape(RoundedRectangle(cornerRadius: 24))
                     .shadow(color: .black.opacity(0.3), radius: 20, y: 8)
                     .padding(.horizontal, 16)
-                    .padding(.vertical, 60)
+                    /* Matches how Discover presents the same view rather
+                       than an even 60/60. The card is sized by what is
+                       left after this padding, so a flat 60 made it
+                       taller than its content needed — hence the empty
+                       stretch under Favourite Destinations — and left its
+                       bottom edge almost against the tab bar. */
+                    .padding(.top, 50)
+                    .padding(.bottom, 100)
                 }
                 .transition(.opacity)
             }
