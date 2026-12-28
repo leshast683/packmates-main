@@ -76,5 +76,14 @@
     "layout": "float-right",
     "floatWidth": 300,
     "position": "middle"
+  },
+  "group-travel-dashboard": {
+    "src": "/img/blog/group-travel-dashboard.jpg",
+    "alt": "Four friends at a campsite table looking at one phone, with a dashboard panel above them showing rows for travellers, luggage, dates and budget, ringed by icons for the group, packed bags, a calendar, money, a route map and a checklist",
+    "width": 1000,
+    "height": 1000,
+    "layout": "float-right",
+    "floatWidth": 300,
+    "position": "middle"
   }
 }
