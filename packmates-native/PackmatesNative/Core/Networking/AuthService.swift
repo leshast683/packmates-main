@@ -27,6 +27,23 @@ actor AuthService {
     static let appleProviderUnavailable =
         "Apple sign-in isn't available yet. Please use your email and password for now."
 
+    /// The friendly message, plus the real reason on a Debug build.
+    ///
+    /// Both social flows fail for configuration reasons that live in the
+    /// Supabase dashboard, not in this repo — an audience the project
+    /// doesn't accept, a redirect it hasn't been told about. "Isn't
+    /// available yet" is the right thing to tell a user and exactly the
+    /// wrong thing to tell whoever is setting it up, who then has to go
+    /// digging in error_logs to find out which of the two it was. Release
+    /// builds are unchanged.
+    static func diagnostic(_ friendly: String, _ error: Error) -> String {
+        #if DEBUG
+        return friendly + "\n\n[debug] " + ErrorLogService.describe(error)
+        #else
+        return friendly
+        #endif
+    }
+
     /// Where Google sends the browser back to. The scheme is the one the
     /// Capacitor build registered and this app inherits; only this app can
     /// answer it, which is what makes it safe to carry a session.
@@ -172,7 +189,7 @@ actor AuthService {
             )
         } catch {
             ErrorLogService.shared.report(error, page: "Auth.signInWithApple")
-            return .failure(Self.appleProviderUnavailable)
+            return .failure(Self.diagnostic(Self.appleProviderUnavailable, error))
         }
 
         await Self.backfillAppleName(credential.fullName)
@@ -228,7 +245,7 @@ actor AuthService {
                 return .failure("")
             }
             ErrorLogService.shared.report(error, page: "Auth.signInWithGoogle")
-            return .failure(Self.googleProviderUnavailable)
+            return .failure(Self.diagnostic(Self.googleProviderUnavailable, error))
         }
     }
 
