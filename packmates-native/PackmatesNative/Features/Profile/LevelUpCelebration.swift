@@ -55,11 +55,8 @@ struct LevelUpCelebration: View {
 
     @State private var shown = false
     @State private var language = LanguageManager.shared
-    /// Drives the halo's slow breath and the rays' turn. Separate from
-    /// `shown` because they loop for as long as the card is up, where
-    /// `shown` is a one-shot.
-    @State private var glowBreath = false
-    @State private var rayAngle: Double = 0
+    /// The glow's own fade-in, kept off the card's spring. See `sunGlow`.
+    @State private var glowIn = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -84,7 +81,7 @@ struct LevelUpCelebration: View {
                    zooming in, not as the card arriving. The pop belongs
                    to the artwork alone. */
                 sunGlow
-                    .opacity(shown ? 1 : 0)
+                    .opacity(glowIn ? 1 : 0)
 
                 card
                     .scaleEffect(shown ? 1 : 0.72)
@@ -118,41 +115,61 @@ struct LevelUpCelebration: View {
     /// of laying a translucent disc on top of it. Nothing here is
     /// hit-testable; tapping the glow is tapping the card.
     ///
-    /// Kept tight around the artwork on purpose. At 440pt this was wider
-    /// than the phone, and a radial gradient that big visibly spreads
-    /// outward as it fades up — which does not look like a glow coming on,
-    /// it looks like the screen behind it zooming in. Small enough to read
-    /// as light attached to the trophy and the growth stops registering.
+    /// What made this read as the screen zooming in was the fade, not the
+    /// size: a radial gradient's dim outer falloff crosses the threshold
+    /// of visibility later than its core, so a slow fade-up grows a lit
+    /// area outward even though nothing scales. Shrinking the glow hid
+    /// that, but it also threw away the glow. So it comes up fast instead
+    /// — 0.18s, off the card's spring — and there is no spread to watch.
+    ///
+    /// Driven by a TimelineView rather than two `repeatForever`
+    /// animations, because those silently stopped running here. Recording
+    /// the hold and reading the frames back showed the ring around the
+    /// trophy pinned at the same brightness, to a tenth, for thirty
+    /// straight frames — both the breath and the rotation frozen inside
+    /// the blend group. A timeline recomputes every frame and can't be
+    /// optimised away.
     private var sunGlow: some View {
-        ZStack {
-            /* Spokes, blurred until they read as light rather than as a
-               shape. The turn is slow enough (a full revolution takes far
-               longer than the card is on screen) that it never looks like
-               a spinner — it just keeps the glow from sitting still. */
-            AngularGradient(colors: Self.raySpokes, center: .center)
-                .frame(width: 260, height: 260)
-                .blur(radius: 22)
-                .rotationEffect(.degrees(rayAngle))
-                .opacity(0.2)
+        TimelineView(.animation(paused: reduceMotion)) { timeline in
+            let t = timeline.date.timeIntervalSinceReferenceDate
+            ZStack {
+                /* Spokes, blurred until they read as light rather than as
+                   a shape. A full revolution takes 24s — far longer than
+                   the card is ever up — so it never reads as a spinner, it
+                   just keeps the light from sitting still. */
+                AngularGradient(colors: Self.raySpokes, center: .center)
+                    .frame(width: 400, height: 400)
+                    .blur(radius: 32)
+                    .rotationEffect(.degrees(t * 15))
+                    .opacity(0.34)
 
-            RadialGradient(
-                colors: [
-                    Color(hex: "f5c518").opacity(0.34),
-                    Brand.green.opacity(0.15),
-                    .clear,
-                ],
-                center: .center, startRadius: 4, endRadius: 150
-            )
-            .frame(width: 300, height: 300)
-            /* The breath is in brightness, not size. Breathing the scale
-               would swell and shrink a lit patch of the screen behind the
-               card for as long as it is up — the same background-zoom
-               read, just slower. Light that brightens and dims is what a
-               glow does anyway. */
-            .opacity(glowBreath ? 1 : 0.68)
+                RadialGradient(
+                    colors: [
+                        Color(hex: "f5c518").opacity(0.52),
+                        Brand.green.opacity(0.24),
+                        .clear,
+                    ],
+                    center: .center, startRadius: 6, endRadius: 200
+                )
+                .frame(width: 410, height: 410)
+                /* The breath is in brightness, not size. Breathing the
+                   scale would swell and shrink a lit patch of the screen
+                   behind the card for as long as it is up — the same
+                   background-zoom read, just slower. Light that brightens
+                   and dims is what a glow does anyway. */
+                .opacity(Self.breath(at: t))
+            }
+            .blendMode(.screen)
         }
-        .blendMode(.screen)
         .allowsHitTesting(false)
+    }
+
+    /// 0.62 → 1 and back on a 4.2-second cycle. Paused (Reduce Motion) the
+    /// timeline stops handing out new dates, so this holds whatever value
+    /// it last had — hence the `max`, which keeps a frozen glow from
+    /// sticking at its dimmest.
+    private static func breath(at t: TimeInterval) -> Double {
+        max(0.82, 0.81 + 0.19 * sin(t * .pi / 2.1))
     }
 
     /// Twelve spokes: a warm stop alternating with a gap, with the first
@@ -165,19 +182,10 @@ struct LevelUpCelebration: View {
         return colors
     }()
 
+    /// Fast, so the light is simply there rather than visibly growing.
+    /// The breath and the rotation run themselves off the timeline.
     private func startGlow() {
-        // An endlessly looping animation is exactly what Reduce Motion is
-        // for, so there it stays lit but still.
-        guard !reduceMotion else {
-            glowBreath = true
-            return
-        }
-        withAnimation(.easeInOut(duration: 2.1).repeatForever(autoreverses: true)) {
-            glowBreath = true
-        }
-        withAnimation(.linear(duration: 24).repeatForever(autoreverses: false)) {
-            rayAngle = 360
-        }
+        withAnimation(.easeOut(duration: 0.18)) { glowIn = true }
     }
 
     @ViewBuilder private var card: some View {
@@ -234,7 +242,10 @@ struct LevelUpCelebration: View {
 
     private func dismiss() {
         guard shown else { return }
-        withAnimation(.easeOut(duration: 0.22)) { shown = false }
+        withAnimation(.easeOut(duration: 0.22)) {
+            shown = false
+            glowIn = false  // on its own flag now, so it needs taking down too
+        }
         Task {
             try? await Task.sleep(for: .milliseconds(240))
             onDismiss()
