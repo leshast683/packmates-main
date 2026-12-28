@@ -85,5 +85,14 @@
     "layout": "float-right",
     "floatWidth": 300,
     "position": "middle"
+  },
+  "how-to-manage-packing-changes": {
+    "src": "/img/blog/manage-packing-changes.jpg",
+    "alt": "Four friends by the coast looking at one phone, above them a shared packing list showing items ticked off against each traveller's photo, flanked by a swap from one jacket to another, sync arrows, and sunscreen being added",
+    "width": 1000,
+    "height": 1000,
+    "layout": "float-right",
+    "floatWidth": 300,
+    "position": "middle"
   }
 }
