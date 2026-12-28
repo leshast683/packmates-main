@@ -49,7 +49,7 @@ struct ResetPasswordView: View {
 
                     Text(language.tr("login.resetPasswordTitle")).font(.blauerNue(.bold, size: 22)).foregroundStyle(.white)
                     Text(language.tr("login.resetPasswordSubtitle"))
-                        .font(.montserrat(size: 12)).foregroundStyle(.white.opacity(0.4))
+                        .font(.montserrat(size: 12)).foregroundStyle(.white.opacity(0.58))
                         .padding(.bottom, 22)
 
                     if let message = viewModel.errorMessage {

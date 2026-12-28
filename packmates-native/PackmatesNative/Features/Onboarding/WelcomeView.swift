@@ -47,8 +47,10 @@ struct WelcomeView: View {
                         .padding(.horizontal, pad)
                         /* Web uses `calc(44px + safe-area-top)`, but the
                            safe area is already accounted for natively, so
-                           44 on top of it sat the logo far down the screen. */
-                        .padding(.top, 0)
+                           44 on top of it sat the logo far down the screen.
+                           Zero overcorrected: the logo then sat hard under
+                           the clock with nothing between them. */
+                        .padding(.top, 14)
                         .padding(.bottom, 20)
                     }
                 }

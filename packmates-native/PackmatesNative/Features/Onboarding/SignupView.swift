@@ -126,7 +126,7 @@ struct SignupView: View {
 
             Text(language.tr("signup.title")).font(.blauerNue(.bold, size: 24)).foregroundStyle(.white)
             Text(language.tr("signup.subtitle"))
-                .font(.montserrat(size: 12)).foregroundStyle(.white.opacity(0.4))
+                .font(.montserrat(size: 12)).foregroundStyle(.white.opacity(0.58))
                 .padding(.bottom, 22)
 
             if let message = viewModel.errorMessage {
@@ -173,7 +173,7 @@ struct SignupView: View {
                     .submitLabel(.next)
                     .onSubmit { focusedField = .confirm }
                     Button(showPassword ? language.tr("login.hide") : language.tr("login.show")) { showPassword.toggle() }
-                        .font(.montserrat(.semibold, size: 11)).foregroundStyle(.white.opacity(0.4))
+                        .font(.montserrat(.semibold, size: 11)).foregroundStyle(.white.opacity(0.58))
                         .buttonStyle(.plain)
                 }
                 .authFieldStyle()
@@ -248,7 +248,7 @@ struct SignupView: View {
                 .padding(.bottom, 20)
 
             HStack(spacing: 4) {
-                Text(language.tr("signup.alreadyHaveAccount")).font(.montserrat(size: 12)).foregroundStyle(.white.opacity(0.4))
+                Text(language.tr("signup.alreadyHaveAccount")).font(.montserrat(size: 12)).foregroundStyle(.white.opacity(0.58))
                 NavigationLink(language.tr("signup.signInLink")) { LoginView() }
                     .font(.montserrat(.bold, size: 12)).foregroundStyle(Brand.green)
             }

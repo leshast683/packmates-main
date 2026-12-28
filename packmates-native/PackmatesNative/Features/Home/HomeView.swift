@@ -52,10 +52,17 @@ struct HomeView: View {
                 appState.initialContentReady = true
             }
             .refreshable { await viewModel.load() }
-            .confirmationDialog(
+            /* An alert, not a confirmationDialog. On iOS 26 a dialog
+               renders as a small translucent popover floating wherever
+               it lands — in testing, halfway up the screen over Explore
+               Destinations, nowhere near the trash that opened it, with
+               the Cancel button not visibly drawn. For a destructive
+               action that is the wrong shape: you cannot tell what you
+               are deleting or how to back out. An alert is centred,
+               opaque, and shows both buttons. */
+            .alert(
                 language.tr("dash.confirm.deleteTitle"),
                 isPresented: .init(get: { tripPendingDelete != nil }, set: { if !$0 { tripPendingDelete = nil } }),
-                titleVisibility: .visible,
                 presenting: tripPendingDelete
             ) { owned in
                 Button(language.tr("dash.confirm.deleteOk"), role: .destructive) {

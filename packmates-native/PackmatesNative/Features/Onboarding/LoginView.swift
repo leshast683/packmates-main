@@ -71,7 +71,7 @@ struct LoginView: View {
 
                 Text(language.tr("login.welcomeBack")).font(.blauerNue(.bold, size: 24)).foregroundStyle(.white)
                 Text(language.tr("login.subtitle"))
-                    .font(.montserrat(size: 12)).foregroundStyle(.white.opacity(0.4))
+                    .font(.montserrat(size: 12)).foregroundStyle(.white.opacity(0.58))
                     .padding(.bottom, 22)
 
                 if viewModel.showEmailNotConfirmed {
@@ -110,7 +110,7 @@ struct LoginView: View {
                         .submitLabel(.go)
                         .onSubmit { Task { await viewModel.submit() } }
                         Button(showPassword ? language.tr("login.hide") : language.tr("login.show")) { showPassword.toggle() }
-                            .font(.montserrat(.semibold, size: 11)).foregroundStyle(.white.opacity(0.4))
+                            .font(.montserrat(.semibold, size: 11)).foregroundStyle(.white.opacity(0.58))
                             .buttonStyle(.plain)
                     }
                     .authFieldStyle()
@@ -142,7 +142,7 @@ struct LoginView: View {
 
 
                 HStack(spacing: 4) {
-                    Text(language.tr("login.noAccount")).font(.montserrat(size: 12)).foregroundStyle(.white.opacity(0.4))
+                    Text(language.tr("login.noAccount")).font(.montserrat(size: 12)).foregroundStyle(.white.opacity(0.58))
                     NavigationLink(language.tr("login.signUp")) { SignupView() }
                         .font(.montserrat(.bold, size: 12)).foregroundStyle(Brand.green)
                 }

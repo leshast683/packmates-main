@@ -126,6 +126,24 @@ struct RootView: View {
                 language.switchAnimationLanguage = nil
             }
         }
+        /* The app is light-only and always has been: Brand has no dark
+           variants — bg is a fixed #eef1f5, surface is white, the text
+           colours are fixed navy. On a phone in dark mode that is not a
+           theme, it is a bug, and it showed up everywhere a view let the
+           system paint behind it: Discover went black under navy
+           headings, the Packing tab's spinner sat on a black screen, and
+           all nine sheets in the app turned dark grey while their text
+           stayed navy.
+
+           Pinning the scene to light fixes the class rather than the nine
+           instances, and keeps fixing it for screens nobody has written
+           yet. The deliberate `.environment(\.colorScheme, .dark)` calls
+           — frosted glass over dark artwork — are local overrides and are
+           unaffected.
+
+           Supporting dark mode properly means giving every Brand colour a
+           dark variant. That is a design decision, not a bug fix. */
+        .preferredColorScheme(.light)
     }
 }
 
@@ -380,13 +398,20 @@ private struct PackingTabView: View {
         return NavigationStack(path: $tabRouter.packingPath) {
             Group {
                 if isLoading {
-                    ProgressView()
+                    ProgressView().tint(Brand.green)
                 } else if let trip {
                     PackingListView(trip: trip)
                 } else {
                     NoTripPackingEmptyState { tabRouter.selected = .newTrip }
                 }
             }
+            /* A NavigationStack with no background of its own falls
+               through to the system's, which is black in dark mode — so
+               resuming the last trip showed a black screen with a bare
+               spinner on it for as long as the fetch took. The palette
+               has no dark variants, so every screen paints its own. */
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Brand.bg)
             .task { await loadLastTrip() }
             .onReceive(NotificationCenter.default.publisher(for: .tripsDidChange)) { _ in
                 Task { await loadLastTrip(showSpinner: false) }

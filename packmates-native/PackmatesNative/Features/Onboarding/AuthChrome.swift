@@ -25,7 +25,7 @@ struct AuthBackground<Content: View>: View {
         /// card has to stay fairly solid or the coastline swallows the
         /// labels; the navy map is much flatter and reads better with the
         /// card lighter and more of the map showing through.
-        var cardOpacity: Double { self == .teal ? 0.62 : 0.40 }
+        var cardOpacity: Double { self == .teal ? 0.72 : 0.52 }
     }
 
     var map: Map = .teal
@@ -110,8 +110,8 @@ struct AuthFieldStyle: ViewModifier {
             .font(.montserrat(size: 14))
             .foregroundStyle(.white)
             .padding(.horizontal, 16).padding(.vertical, 13)
-            .background(.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(.white.opacity(0.1), lineWidth: 1))
+            .background(.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(.white.opacity(0.18), lineWidth: 1))
     }
 }
 
@@ -130,7 +130,7 @@ struct AuthFieldLabel: View {
         Text(text.uppercased())
             .font(.montserrat(.bold, size: 10.9))
             .tracking(1.1)
-            .foregroundStyle(.white.opacity(0.5))
+            .foregroundStyle(.white.opacity(0.68))
     }
 }
 
@@ -153,7 +153,7 @@ struct AuthSubmitButton: View {
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
-            .background(isDisabled ? Brand.green.opacity(0.5) : Brand.green, in: RoundedRectangle(cornerRadius: 12))
+            .background(isDisabled ? Brand.green.opacity(0.68) : Brand.green, in: RoundedRectangle(cornerRadius: 12))
         }
         .buttonStyle(.plain)
         .disabled(isDisabled || isLoading)

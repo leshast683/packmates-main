@@ -28,6 +28,15 @@ struct DiscoverView: View {
                         .ignoresSafeArea(edges: .top)
                     }
                 }
+                /* Every other tab paints this behind its content and this
+                   one did not, which was invisible until the phone was in
+                   dark mode: a NavigationStack with no background of its
+                   own falls through to the system's, near-white in light
+                   mode and black in dark. The palette has no dark
+                   variants — Brand.bg is a fixed #eef1f5 and the section
+                   headings a fixed navy — so on black the headings were
+                   navy on black and close to unreadable. */
+                .background(Brand.bg)
 
                 // A system `.sheet` covers the whole window, including the
                 // custom tab bar (which lives in a sibling layer at the
