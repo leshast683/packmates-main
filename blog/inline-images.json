@@ -112,5 +112,14 @@
     "layout": "float-right",
     "floatWidth": 300,
     "position": "middle"
+  },
+  "trip-board-versus-group-chat": {
+    "src": "/img/blog/trip-board-vs-group-chat.jpg",
+    "alt": "Two phones above four friends at a coastal table: on the left a group chat where questions about flights, the hotel, dinner and the route go unanswered; on the right a trip board with the same four things settled and ticked off",
+    "width": 1000,
+    "height": 1000,
+    "layout": "float-right",
+    "floatWidth": 300,
+    "position": "middle"
   }
 }
