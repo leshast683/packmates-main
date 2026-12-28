@@ -10,7 +10,13 @@
     "Keyed by slug. `position` is 'middle' (before the <h2> nearest the",
     "midpoint of the body, so a section is never split) or a 1-based",
     "'after-h2:N'. build-blog.js fails if a slug or an image file is missing",
-    "rather than quietly dropping the picture."
+    "rather than quietly dropping the picture.",
+    "",
+    "`layout` defaults to a full-width block capped at 560px tall, or",
+    "`maxHeight` for a taller one. 'float-right'/'float-left' sets it beside",
+    "the text at `floatWidth` px instead, which reads better for a tall",
+    "image; a float is placed before a <p> rather than an <h2>, since a",
+    "heading wrapping around a picture looks like a mistake."
   ],
   "can-couples-share-packing-lists": {
     "src": "/img/blog/couples-shared-packing-list.jpg",
@@ -24,6 +30,15 @@
     "alt": "Four friends leaning over a paper map at an outdoor table with a laptop, compass, camera and passport, planning a trip together in front of a lake and mountains",
     "width": 1100,
     "height": 1100,
+    "position": "middle"
+  },
+  "notes-app-versus-packing-tool": {
+    "src": "/img/blog/notes-app-vs-packing-tool.jpg",
+    "alt": "Two phones side by side: on the left a plain Notes checklist headed Paris - Packing List with eight generic items like Clothes and Toiletries; on the right the same trip in Packmates AI, showing 77 suggested items grouped into categories, a packed/total/remaining counter, and weather tags for cold, rainy and windy",
+    "width": 1199,
+    "height": 1312,
+    "layout": "float-right",
+    "floatWidth": 300,
     "position": "middle"
   }
 }

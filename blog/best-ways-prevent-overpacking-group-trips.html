@@ -90,6 +90,23 @@
       display: block; margin: 0 auto; border-radius: 12px;
       width: auto; height: auto; max-width: 100%; max-height: 560px;
     }
+    /* Beside the text instead of interrupting it. The next h2 clears the
+       float so a section can never start halfway up the picture, and
+       below 620px the column is too narrow to wrap around anything, so it
+       goes back to being a normal block. */
+    .pg-inline-figure--float-right,
+    .pg-inline-figure--float-left { max-width: 46%; margin: 4px 0 16px; }
+    .pg-inline-figure--float-right { float: right; margin-left: 24px; }
+    .pg-inline-figure--float-left { float: left; margin-right: 24px; }
+    .pg-inline-figure--float-right img,
+    .pg-inline-figure--float-left img { width: 100%; max-height: none; }
+    .pg-article h2 { clear: both; }
+    @media (max-width: 620px) {
+      .pg-inline-figure--float-right,
+      .pg-inline-figure--float-left {
+        float: none; width: 100% !important; max-width: 100%; margin: 24px 0;
+      }
+    }
 
     .pg-article { font-size: 0.97rem; line-height: 1.75; color: #2a3b47; }
     .pg-article h2 { font-family: 'Blauer Nue', sans-serif; font-weight: 700; font-size: 1.35rem; line-height: 1.25; color: var(--ink); margin: 34px 0 12px; }

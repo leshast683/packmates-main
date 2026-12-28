@@ -61,19 +61,40 @@ const INLINE_FILE = path.join(REPO, 'blog', 'inline-images.json');
 const inlineImages = fs.existsSync(INLINE_FILE)
   ? JSON.parse(fs.readFileSync(INLINE_FILE, 'utf8')) : {};
 
+/* Two layouts. The default is a block figure, bounded by height so a tall
+   photo doesn't eat a screen mid-article. `float-right`/`float-left` sets
+   it beside the text at `floatWidth`, which suits a tall image better
+   than a wide gap would: the column keeps reading straight down and the
+   picture fills space that was going to be margin anyway.
+   `maxHeight` overrides the block cap for one image. */
 function figure(img) {
-  return `<figure class="pg-inline-figure">
-  <img src="${esc(img.src)}" alt="${esc(img.alt)}"${img.width ? ` width="${img.width}"` : ''}${img.height ? ` height="${img.height}"` : ''} loading="lazy">
+  const float = /^float-(left|right)$/.exec(img.layout || '');
+  const cls = float ? `pg-inline-figure pg-inline-figure--${float[0]}` : 'pg-inline-figure';
+  const style = float
+    ? ` style="width:${Number(img.floatWidth) || 300}px"`
+    : (img.maxHeight ? ` style="max-height:${Number(img.maxHeight)}px"` : '');
+  const attrs = `${img.width ? ` width="${img.width}"` : ''}${img.height ? ` height="${img.height}"` : ''}`;
+  // On a float the width belongs to the figure, not the image inside it.
+  return float
+    ? `<figure class="${cls}"${style}>
+  <img src="${esc(img.src)}" alt="${esc(img.alt)}"${attrs} loading="lazy">
+</figure>`
+    : `<figure class="${cls}">
+  <img src="${esc(img.src)}" alt="${esc(img.alt)}"${attrs}${style} loading="lazy">
 </figure>`;
 }
 
 /** Inserts before an <h2> rather than at a raw character offset, so the
-    picture lands between sections instead of splitting a sentence. */
+    picture lands between sections instead of splitting a sentence.
+    A float goes before a <p> instead — put one before a heading and the
+    heading wraps around it, which looks like a mistake. */
 function withInlineImage(post) {
   const img = inlineImages[post.slug];
   if (!img) return post.content;
 
-  const heads = [...post.content.matchAll(/<h2[ >]/gi)].map(m => m.index);
+  const isFloat = /^float-(left|right)$/.test(img.layout || '');
+  const tag = isFloat ? /<p[ >]/gi : /<h2[ >]/gi;
+  const heads = [...post.content.matchAll(tag)].map(m => m.index);
   if (!heads.length) return figure(img) + '\n' + post.content;
 
   let at;
@@ -200,6 +221,23 @@ const POST_CSS = `    :root {
     .pg-inline-figure img {
       display: block; margin: 0 auto; border-radius: 12px;
       width: auto; height: auto; max-width: 100%; max-height: 560px;
+    }
+    /* Beside the text instead of interrupting it. The next h2 clears the
+       float so a section can never start halfway up the picture, and
+       below 620px the column is too narrow to wrap around anything, so it
+       goes back to being a normal block. */
+    .pg-inline-figure--float-right,
+    .pg-inline-figure--float-left { max-width: 46%; margin: 4px 0 16px; }
+    .pg-inline-figure--float-right { float: right; margin-left: 24px; }
+    .pg-inline-figure--float-left { float: left; margin-right: 24px; }
+    .pg-inline-figure--float-right img,
+    .pg-inline-figure--float-left img { width: 100%; max-height: none; }
+    .pg-article h2 { clear: both; }
+    @media (max-width: 620px) {
+      .pg-inline-figure--float-right,
+      .pg-inline-figure--float-left {
+        float: none; width: 100% !important; max-width: 100%; margin: 24px 0;
+      }
     }
 
     .pg-article { font-size: 0.97rem; line-height: 1.75; color: #2a3b47; }
