@@ -58,5 +58,14 @@
     "layout": "float-right",
     "floatWidth": 320,
     "position": "middle"
+  },
+  "how-to-create-group-trips": {
+    "src": "/img/blog/create-group-trips.jpg",
+    "alt": "Three friends at a pavement cafe table looking at one phone, with a crossed-out cluster of chat bubbles on one side and an arrow pointing to a panel of trip icons on the other: dates, a checklist, a flight, accommodation and the group",
+    "width": 1000,
+    "height": 1000,
+    "layout": "float-right",
+    "floatWidth": 300,
+    "position": "middle"
   }
 }
