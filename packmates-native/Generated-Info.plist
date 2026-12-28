@@ -44,6 +44,23 @@
 	-->
 	<key>NSCameraUsageDescription</key>
 	<string>Packmates AI uses your camera so you can take a profile photo.</string>
+	<!-- Export compliance, declared here so App Store Connect stops
+	     asking on every upload.
+
+	     False because the app adds no encryption of its own. The shipped
+	     binary links exactly two crypto libraries, both Apple's:
+	     Security.framework and CryptoKit.framework. Nothing third-party
+	     is bundled — no OpenSSL, no BoringSSL. Network traffic is HTTPS
+	     through URLSession, which is the operating system's TLS.
+
+	     The only direct call is SHA256.hash() in AppleSignInService,
+	     hashing the Sign in with Apple nonce. That is a hash rather than
+	     encryption, it comes from CryptoKit rather than being
+	     implemented here, and authentication is itself exempt.
+
+	     Revisit this if a dependency ever bundles its own crypto. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Montserrat-Regular.ttf</string>
