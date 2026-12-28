@@ -31,24 +31,22 @@ struct PartnerAppCard: View {
             Button {
                 openURL(Self.url)
             } label: {
-                VStack(alignment: .leading, spacing: 8) {
-                    /* 109pt is the banner's ratio at the card's width,
-                       not a free choice — the frame has to match or
-                       scaledToFill eats the logo off the top and the Try
-                       BudgetCore button off the bottom. The artwork was
-                       letterboxed 2:1 and is trimmed to its content
-                       before bundling — pure white above and below, so
-                       the crop is lossless — which is what lets the card
-                       be this short at all. */
+                VStack(spacing: 8) {
+                    /* Fit, not fill, and no fixed height. The artwork's
+                       Try BudgetCore button sits 3px from its bottom edge
+                       and the logo close to its top, so any frame whose
+                       ratio differs from the image's crops one of them
+                       away — scaledToFill crops from the centre. Letting
+                       the image set its own height removes the arithmetic
+                       entirely, and keeps working if the banner is ever
+                       redrawn at another ratio.
+
+                       The card is taller than the picture because of the
+                       inset below: the border needs somewhere to sit. */
                     Image(uiImage: image)
-                        .resizable().scaledToFill()
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 109)
-                        .clipShape(RoundedRectangle(cornerRadius: 18))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 18)
-                                .stroke(Brand.border, lineWidth: 1)
-                        )
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .clipShape(RoundedRectangle(cornerRadius: 13))
 
                     /* Said plainly rather than disguised. A recommendation
                        from a product someone already uses lands better
@@ -62,7 +60,17 @@ struct PartnerAppCard: View {
                     }
                     .font(.montserrat(.semibold, size: 10))
                     .foregroundStyle(Brand.textTertiary)
+                    .frame(maxWidth: .infinity)
                 }
+                .padding(7)
+                .padding(.bottom, 2)
+                .background(Brand.surface, in: RoundedRectangle(cornerRadius: 18))
+                /* The app's own green rather than the usual grey hairline:
+                   it ties a card from another product back to this one. */
+                .overlay(
+                    RoundedRectangle(cornerRadius: 18)
+                        .stroke(Brand.green, lineWidth: 1.5)
+                )
             }
             .buttonStyle(.plain)
             .padding(.horizontal, 40)
