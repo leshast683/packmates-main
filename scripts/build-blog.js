@@ -127,6 +127,18 @@ for (const [slug, img] of Object.entries(inlineImages)) {
     console.error(`inline-images.json points at ${img.src}, which does not exist.`);
     process.exit(1);
   }
+  /* Alt text is not optional here. These are illustrations carrying real
+     content — comparisons, shared lists, who-packs-what — so an empty alt
+     would be a lie (it means "decorative, skip me") and a missing one
+     leaves a screen reader announcing the filename. The 20-character
+     floor is there because "image" and "photo" pass a non-empty check and
+     help nobody. */
+  const alt = String(img.alt || '').trim();
+  if (alt.length < 20) {
+    console.error(`inline-images.json: "${slug}" needs alt text describing the image `
+      + `(got ${alt ? JSON.stringify(alt) : 'none'}).`);
+    process.exit(1);
+  }
 }
 
 // ── shared chrome, lifted from blog.html so the two can't drift ─────────
