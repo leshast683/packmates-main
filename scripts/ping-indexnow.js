@@ -45,7 +45,13 @@ function changedURLs() {
   const urls = new Set();
   for (const f of files) {
     if (!f.endsWith('.html') && !f.endsWith('.txt')) continue;
-    if (f.includes('/')) continue; // root-level public pages only
+    /* No path filter. There used to be a `f.includes('/')` skip here —
+       "root-level public pages only" — which was true of every public page
+       until the blog got its own directory, and then quietly dropped all
+       73 posts from the first submission that should have carried them.
+       The sitemap membership check below is the real guard anyway: a file
+       that isn't a public page isn't in the sitemap, so it can't be
+       submitted whatever directory it lives in. */
     for (const candidate of [`https://${HOST}/${f}`, f === 'index.html' ? `https://${HOST}/` : null]) {
       if (candidate && known.has(candidate)) urls.add(candidate);
     }
