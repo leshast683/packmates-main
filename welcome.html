@@ -90,11 +90,11 @@
   </script>
     <script src="lib/cookie-consent.js?v=788e1b6c"></script>
   <title>Packmates AI — Packing List & Trip Planner App</title>
-  <meta name="description" content="Packmates AI is a free packing list and trip planner app — build a weather-aware checklist for any destination and collaborate with your crew in real time.">
+  <meta name="description" content="Free smart packing assistant: packing list from your destination, dates, weather and activities. Shared list, airline bag rules. Web + iPhone, 7 languages.">
   <meta name="keywords" content="packing list app, trip planner app, travel checklist app, free packing list, shared packing list">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Packmates AI — Packing List & Trip Planner App">
-  <meta property="og:description" content="Packmates AI is a free packing list and trip planner app. Build a smart, weather-aware packing checklist for any destination and collaborate with your travel crew in real time.">
+  <meta property="og:description" content="Free smart packing assistant: packing list from your destination, dates, weather and activities. Shared list, airline bag rules. Web + iPhone, 7 languages.">
   <meta property="og:image" content="https://packmatesai.com/img/discover-hero.jpg">
   <meta property="og:url" content="https://packmatesai.com/welcome.html">
   <link rel="canonical" href="https://packmatesai.com/welcome.html">
@@ -109,15 +109,38 @@
     "@context": "https://schema.org",
     "@type": "WebApplication",
     "name": "Packmates AI",
-    "url": "https://packmatesai.com/",
-    "description": "A packing list and trip planner app that builds smart, weather-aware packing checklists for any destination and lets travel groups collaborate on packing in real time.",
+    "url": "https://packmatesai.com",
+    "description": "Packmates AI — free smart packing assistant at packmatesai.com that builds a packing list from your destination, exact dates, weather forecast and activities, with a live-synced shared list and airline bag rules. Web + iPhone, in 7 languages (English, Ukrainian, Spanish, Portuguese, German, French, Japanese).",
     "applicationCategory": "TravelApplication",
-    "operatingSystem": "Any (Web)",
+    "operatingSystem": "Web, iOS",
     "offers": {
       "@type": "Offer",
       "price": "0",
       "priceCurrency": "USD"
-    }
+    },
+    "inLanguage": [
+      "en",
+      "uk",
+      "es",
+      "pt",
+      "de",
+      "fr",
+      "ja"
+    ],
+    "featureList": [
+      "Packing list built from destination, exact dates, weather forecast and activities",
+      "Live-synced shared list for group trips",
+      "Airline bag rules (size, weight and fees)",
+      "List updates when trip details or forecast change",
+      "Free, web and iPhone",
+      "7 languages: English, Ukrainian, Spanish, Portuguese, German, French, Japanese"
+    ],
+    "sameAs": [
+      "https://apps.apple.com/us/app/packmates-ai/id6796205889",
+      "https://www.instagram.com/packmatesai/",
+      "https://www.producthunt.com/products/packmates-ai-smart-packing-assistant",
+      "https://www.linkedin.com/company/packmatesai"
+    ]
   }
   </script>
   <script type="application/ld+json">
@@ -125,12 +148,19 @@
     "@context": "https://schema.org",
     "@type": "Organization",
     "name": "Packmates AI",
-    "url": "https://packmatesai.com/",
+    "url": "https://packmatesai.com",
     "logo": "https://packmatesai.com/img/appIcon.png",
     "sameAs": [
       "https://apps.apple.com/us/app/packmates-ai/id6796205889",
-      "https://www.instagram.com/packmatesai/"
-    ]
+      "https://www.instagram.com/packmatesai/",
+      "https://www.producthunt.com/products/packmates-ai-smart-packing-assistant",
+      "https://www.linkedin.com/company/packmatesai"
+    ],
+    "founder": {
+      "@type": "Person",
+      "name": "Alex Stoliarchuk",
+      "url": "https://www.linkedin.com/in/alex-stoliarchuk"
+    }
   }
   </script>
   <script type="application/ld+json">
@@ -728,7 +758,7 @@
         Travel<br>Together
       </h1>
 
-      <p class="sub">Packmates AI is a free packing list and trip planner app. Get a smart, weather-aware packing checklist for any destination, then collaborate on it in real time with your travel crew — so nothing gets left behind.</p>
+      <p class="sub">Packmates AI — free smart packing assistant at packmatesai.com that builds a packing list from your destination, exact dates, weather forecast and activities, with a live-synced shared list and airline bag rules. Web + iPhone, in 7 languages (English, Ukrainian, Spanish, Portuguese, German, French, Japanese).</p>
       <p class="items-line">Over 290 packing items for every type of trip</p>
 
       <div class="feature-pills">
@@ -775,7 +805,7 @@
             <a href="support.html">Support</a>
           </div>
         </div>
-        <span>© 2025 Packmates AI</span>
+        <span>© <span id="copyrightYear">2026</span> Packmates AI</span>
         <a href="https://toolpotion.ai/en/ai-apps/packmates-ai?utm_source=toolpotion&amp;utm_medium=badge&amp;utm_campaign=listed" target="_blank" rel="noopener" title="Packmates AI — Listed on ToolPotion.ai">
           <img src="https://toolpotion.ai/badge/34576/listed-detailed-dark.svg" alt="Packmates AI — Listed on ToolPotion.ai" width="250" height="54" style="max-width:100%;height:auto;" loading="lazy" />
         </a>
@@ -1080,6 +1110,15 @@
         a.addEventListener('click', e => { e.preventDefault(); window.PmAuthFlow.reveal('signup.html'); });
       });
     }
+  </script>
+
+  <script>
+    /* Keeps the footer year current without a deploy. The 2026 in the
+       markup is the fallback a crawler (or a no-JS visitor) sees. */
+    (function () {
+      var el = document.getElementById('copyrightYear');
+      if (el) el.textContent = new Date().getFullYear();
+    })();
   </script>
 </body>
 </html>

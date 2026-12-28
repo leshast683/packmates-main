@@ -11,7 +11,8 @@
     "build:locales": "node scripts/build-locale-pages.js",
     "check:icons": "node scripts/build-guide-icons.js --check && node scripts/build-destination-icons.js --check",
     "build:sitemap": "node scripts/build-sitemap.js",
-    "check:sitemap": "node scripts/build-sitemap.js --check"
+    "check:sitemap": "node scripts/build-sitemap.js --check",
+    "indexnow": "node scripts/ping-indexnow.js"
   },
   "dependencies": {
     "firebase-admin": "^13.0.0"

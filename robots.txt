@@ -23,6 +23,52 @@ Allow: /travel-app-i-use-before-every-trip.html
 Allow: /BingSiteAuth.xml
 Allow: /yandex_fba39327d1722aee.html
 Allow: /03a7590d11a3887269913eb5a663c72e.txt
+Allow: /llms.txt
+Allow: /sitemap.xml
+Allow: /img/
+Allow: /*.css$
+Allow: /*.js$
+
+# AI search crawlers get exactly the same access as everyone else: the
+# public marketing pages, and nothing more. Spelled out explicitly because
+# a crawler obeys only the MOST SPECIFIC group that names it — without
+# these stanzas each of these agents would fall back to `User-agent: *`,
+# which is fine, but then a future change to that group silently changes
+# AI access too. Same Disallow, same Allow list, kept in step by hand.
+# The app itself (/app, trip data, account pages) stays disallowed.
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: anthropic-ai
+User-agent: PerplexityBot
+User-agent: Google-Extended
+User-agent: Bingbot
+Disallow: /
+Allow: /$
+Allow: /index.html
+Allow: /welcome.html
+Allow: /signup.html
+Allow: /packing-guide.html
+Allow: /packing-assistant.html
+Allow: /packing-assistant-*.html$
+Allow: /shared-packing-list-app.html
+Allow: /packing-list-app.html
+Allow: /packing-list-generator.html
+Allow: /packing-list-generator-*.html$
+Allow: /blog.html
+# Legal and support pages: linked from the footer and the App Store
+# listing, so they need to be crawlable rather than caught by the
+# Disallow: / above.
+Allow: /privacy.html
+Allow: /terms.html
+Allow: /support.html
+Allow: /*-packing-list.html$
+Allow: /travel-app-i-use-before-every-trip.html
+Allow: /BingSiteAuth.xml
+Allow: /yandex_fba39327d1722aee.html
+Allow: /03a7590d11a3887269913eb5a663c72e.txt
+Allow: /llms.txt
 Allow: /sitemap.xml
 Allow: /img/
 Allow: /*.css$

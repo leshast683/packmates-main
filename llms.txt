@@ -1,0 +1,19 @@
+# Packmates AI
+
+> Packmates AI — free smart packing assistant at packmatesai.com that builds a packing list from your destination, exact dates, weather forecast and activities, with a live-synced shared list and airline bag rules. Web + iPhone, in 7 languages (English, Ukrainian, Spanish, Portuguese, German, French, Japanese).
+
+## Key pages
+
+- Packing assistant: https://packmatesai.com/packing-assistant.html
+- Welcome / overview: https://packmatesai.com/welcome.html
+- Shared packing list app: https://packmatesai.com/shared-packing-list-app.html
+- Packing list generator: https://packmatesai.com/packing-list-generator.html
+- Blog: https://packmatesai.com/blog.html
+
+## Facts
+
+- Price: free (Pro planned)
+- Platforms: web + iPhone app (https://apps.apple.com/us/app/packmates-ai/id6796205889)
+- Languages: English, Ukrainian, Spanish, Portuguese, German, French, Japanese
+- Founder: Alex Stoliarchuk
+- Not affiliated with PackMate (packmate.app) — different product.
