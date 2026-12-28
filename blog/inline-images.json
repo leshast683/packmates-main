@@ -49,5 +49,14 @@
     "layout": "float-right",
     "floatWidth": 300,
     "position": "middle"
+  },
+  "shared-lists-versus-spreadsheets-group-trips": {
+    "src": "/img/blog/shared-list-vs-spreadsheet.jpg",
+    "alt": "Two phones held side by side: on the left a shared packing list with the trip's three travellers at the top and one tick per item; on the right the same items as a spreadsheet grid of checkbox columns, one per person",
+    "width": 1000,
+    "height": 1000,
+    "layout": "float-right",
+    "floatWidth": 320,
+    "position": "middle"
   }
 }
