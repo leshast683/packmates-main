@@ -25,6 +25,13 @@ enum BadgeLevelUpTracker {
         // this device, so whatever tier they are in was already theirs.
         guard let stored else { return nil }
 
+        // Beginner is where every account starts, so it can never be
+        // reached — only left. The upward check below already makes this
+        // unreachable (nothing ranks below index 0); it is stated outright
+        // because "Beginner Level Achieved!" is absurd enough to be worth
+        // a guard that doesn't depend on reading the next four lines.
+        guard tier.name != BadgeLevels.tiers.first?.name else { return nil }
+
         // Only ever upward. Items can't be unpacked into a lower tier in
         // normal use, but a recount after leaving a shared trip can, and
         // "Congratulations, you dropped to Beginner" would be absurd.
@@ -87,6 +94,10 @@ struct LevelUpCelebration: View {
             Image(uiImage: uiImage)
                 .resizable().scaledToFit()
                 .frame(maxWidth: 340)
+                /* Deliberately no card, no corner radius, no border: the
+                   art is a cut-out with a transparent background, so it
+                   floats on the scrim. Framing it would draw a box around
+                   empty space on three sides of the trophy. */
                 .shadow(color: .black.opacity(0.45), radius: 28, y: 10)
         } else {
             // Every tier gets a celebration even where the illustrated

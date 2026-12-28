@@ -72,6 +72,10 @@
 		6A6BA19300299D2393912D4C /* cancun.jpg in Resources */ = {isa = PBXBuildFile; fileRef = A52A62A42EC5ADA8778438DB /* cancun.jpg */; };
 		6B676EEA6193B72A348707A1 /* afternoon.png in Resources */ = {isa = PBXBuildFile; fileRef = EDCFB33FF6DA854E06FBDC9B /* afternoon.png */; };
 		FCDE1A9363BACAA2E38CE832 /* levelup_adventurer.png in Resources */ = {isa = PBXBuildFile; fileRef = 8040BCA484579E029BCBE526 /* levelup_adventurer.png */; };
+		2FB881EB2ED3416D84627337 /* levelup_world_citizen.png in Resources */ = {isa = PBXBuildFile; fileRef = 79C9291CF7E54A3EBA103671 /* levelup_world_citizen.png */; };
+		F03136C6DD7B4805ABE4CFAD /* levelup_globetrotter.png in Resources */ = {isa = PBXBuildFile; fileRef = D231F93F69B5447F94EB909C /* levelup_globetrotter.png */; };
+		FD75486D609B4628A6771751 /* levelup_explorer.png in Resources */ = {isa = PBXBuildFile; fileRef = 94F47A6C3A1B4612BE94722A /* levelup_explorer.png */; };
+		A1B2C3D4E5F60718293A4B5C /* levelup_wanderer.png in Resources */ = {isa = PBXBuildFile; fileRef = 0F1E2D3C4B5A69788796A5B4 /* levelup_wanderer.png */; };
 		6BE4E3940CC099DCE3115BD1 /* ProfileRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85D1371707CDF84D5E1B3F35 /* ProfileRepositoryTests.swift */; };
 		6BEBCD967A5242F171BD86CF /* TripProfileBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9E41F2C188B934E07EA0122 /* TripProfileBuilderTests.swift */; };
 		EFA91A326347C04416797A16 /* PackingIconAliasTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E3CECA78579386CEF6E27E1 /* PackingIconAliasTests.swift */; };
@@ -411,6 +415,10 @@
 		EBA24C7498D0833E0B5041E7 /* ChangePasswordTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangePasswordTests.swift; sourceTree = "<group>"; };
 		EDCFB33FF6DA854E06FBDC9B /* afternoon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = afternoon.png; sourceTree = "<group>"; };
 		8040BCA484579E029BCBE526 /* levelup_adventurer.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = levelup_adventurer.png; sourceTree = "<group>"; };
+		79C9291CF7E54A3EBA103671 /* levelup_world_citizen.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = levelup_world_citizen.png; sourceTree = "<group>"; };
+		D231F93F69B5447F94EB909C /* levelup_globetrotter.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = levelup_globetrotter.png; sourceTree = "<group>"; };
+		94F47A6C3A1B4612BE94722A /* levelup_explorer.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = levelup_explorer.png; sourceTree = "<group>"; };
+		0F1E2D3C4B5A69788796A5B4 /* levelup_wanderer.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = levelup_wanderer.png; sourceTree = "<group>"; };
 		EFE18D66814C37E7BE0D958B /* real_member_colors.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = real_member_colors.json; sourceTree = "<group>"; };
 		F2895D8C5DB359417C8BD8EA /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		F299E22892C962EA5B7C3E27 /* PackingListViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackingListViewModelTests.swift; sourceTree = "<group>"; };
@@ -735,6 +743,10 @@
 			children = (
 				EDCFB33FF6DA854E06FBDC9B /* afternoon.png */,
 				8040BCA484579E029BCBE526 /* levelup_adventurer.png */,
+				79C9291CF7E54A3EBA103671 /* levelup_world_citizen.png */,
+				D231F93F69B5447F94EB909C /* levelup_globetrotter.png */,
+				94F47A6C3A1B4612BE94722A /* levelup_explorer.png */,
+				0F1E2D3C4B5A69788796A5B4 /* levelup_wanderer.png */,
 				7EAA7DE508C81F730F9D82F3 /* evening.png */,
 				DE629FB9EA19BCB4BF299993 /* morning.png */,
 				A72F02E1C6D8C38B7F5F7BCA /* placeholderTrip.png */,
@@ -1080,6 +1092,10 @@
 				85DEBE4C179BDE2F82517D21 /* activity_themepark.png in Resources */,
 				6B676EEA6193B72A348707A1 /* afternoon.png in Resources */,
 				FCDE1A9363BACAA2E38CE832 /* levelup_adventurer.png in Resources */,
+				2FB881EB2ED3416D84627337 /* levelup_world_citizen.png in Resources */,
+				F03136C6DD7B4805ABE4CFAD /* levelup_globetrotter.png in Resources */,
+				FD75486D609B4628A6771751 /* levelup_explorer.png in Resources */,
+				A1B2C3D4E5F60718293A4B5C /* levelup_wanderer.png in Resources */,
 				3F27DE600F94D6958E34EC0C /* bali.jpg in Resources */,
 				9E9E884DFCE95A646E3F5613 /* banff.jpg in Resources */,
 				9D3949266B6897411B505001 /* barcelona.jpg in Resources */,
