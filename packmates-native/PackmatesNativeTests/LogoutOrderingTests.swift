@@ -21,6 +21,16 @@ import Supabase
 struct LogoutOrderingTests {
     @Test("logout() awaits signOut() to completion — session is gone immediately after, same process")
     func signInThenLogout() async throws {
+        /* The test bundle is hosted by the app, so it shares the app's
+           Keychain: whoever is signed in on this simulator gets signed out
+           by the logout() below. That is fine for the dev test account and
+           not fine for a person using the simulator, so put a human's
+           session back afterwards. Only theirs — leaving the test
+           account's session cleared is what `sessionStaysGoneInANewProcess`
+           checks for in the next process. */
+        let existing = try? await supabase.auth.session
+        let human = existing?.user.email == SupabaseConnectivityTests.testEmail ? nil : existing
+
         let auth = AuthService()
         let loginOutcome = await auth.login(
             email: SupabaseConnectivityTests.testEmail,
@@ -28,13 +38,20 @@ struct LogoutOrderingTests {
         )
         #expect(loginOutcome == .success)
 
-        let sessionBefore = try await supabase.auth.session
-        #expect(sessionBefore.user.email == SupabaseConnectivityTests.testEmail)
+        // `try?`, so a failure here can't skip the restore below.
+        let sessionBefore = try? await supabase.auth.session
+        #expect(sessionBefore?.user.email == SupabaseConnectivityTests.testEmail)
 
         await auth.logout()
 
         await #expect(throws: (any Error).self) {
             _ = try await supabase.auth.session
+        }
+
+        if let human {
+            _ = try? await supabase.auth.setSession(
+                accessToken: human.accessToken, refreshToken: human.refreshToken
+            )
         }
     }
 
