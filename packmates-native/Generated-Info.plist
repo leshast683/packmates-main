@@ -36,6 +36,14 @@
 			</array>
 		</dict>
 	</array>
+	<!--
+	  Required before anything touches the camera: iOS terminates an app
+	  that accesses it without this string, and the string is what the
+	  person reads in the permission prompt. Wording carried over from the
+	  Capacitor build, which has shipped the same feature since 1.2.
+	-->
+	<key>NSCameraUsageDescription</key>
+	<string>Packmates AI uses your camera so you can take a profile photo.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Montserrat-Regular.ttf</string>

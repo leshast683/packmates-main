@@ -1,5 +1,6 @@
 import SwiftUI
 import PhotosUI
+import UIKit
 
 /// Port of profile.html — a navy hero banner (avatar, greeting, bio,
 /// Explorer Level progress bar), a 3-stat row, and one accordion
@@ -14,6 +15,10 @@ struct ProfileView: View {
     @Environment(TabRouter.self) private var tabRouter
     @State private var viewModel = ProfileViewModel()
     @State private var avatarPickerItem: PhotosPickerItem?
+    @State private var showAvatarSourceChoice = false
+    @State private var showLibraryPicker = false
+    @State private var showCamera = false
+    @State private var showCameraDenied = false
     @State private var showDeleteConfirmation = false
     @State private var showSignOutConfirmation = false
     @State private var exportURL: URL?
@@ -159,8 +164,11 @@ struct ProfileView: View {
         .overlay(RoundedRectangle(cornerRadius: 10).stroke(.white.opacity(0.12), lineWidth: 1))
     }
 
+    /// Tapping the avatar asks where the photo should come from. It used
+    /// to go straight to the photo library despite wearing a camera glyph,
+    /// which is the one thing the icon promised it would do.
     private var avatarPickerButton: some View {
-        PhotosPicker(selection: $avatarPickerItem, matching: .images) {
+        Button { showAvatarSourceChoice = true } label: {
             ZStack(alignment: .bottomTrailing) {
                 avatarImage
                 Image(systemName: "camera")
@@ -171,8 +179,47 @@ struct ProfileView: View {
             }
         }
         .buttonStyle(.plain)
+        .confirmationDialog("", isPresented: $showAvatarSourceChoice, titleVisibility: .hidden) {
+            // Hidden where there is no camera to use — the Simulator, and
+            // any device whose camera is unavailable.
+            if CameraAccess.isAvailable {
+                Button(language.tr("profile.avatar.takePhoto")) {
+                    Task { await startCameraCapture() }
+                }
+            }
+            Button(language.tr("profile.avatar.chooseLibrary")) { showLibraryPicker = true }
+            Button(language.tr("profile.deleteModal.cancel"), role: .cancel) {}
+        }
+        .photosPicker(isPresented: $showLibraryPicker, selection: $avatarPickerItem, matching: .images)
         .onChange(of: avatarPickerItem) {
             Task { await loadAvatar() }
+        }
+        .fullScreenCover(isPresented: $showCamera) {
+            AvatarCameraPicker { image in
+                Task { await applyAvatar(image) }
+            }
+            .ignoresSafeArea()
+        }
+        .alert(language.tr("profile.avatar.cameraDeniedTitle"), isPresented: $showCameraDenied) {
+            Button(language.tr("profile.avatar.openSettings")) {
+                if let url = URL(string: UIApplication.openSettingsURLString) {
+                    UIApplication.shared.open(url)
+                }
+            }
+            Button(language.tr("profile.deleteModal.cancel"), role: .cancel) {}
+        } message: {
+            Text(language.tr("profile.avatar.cameraDeniedBody"))
+        }
+    }
+
+    /// Asks for camera access before presenting anything. Letting the
+    /// picker raise the prompt itself means a refusal leaves the person
+    /// looking at a black capture view with no explanation.
+    private func startCameraCapture() async {
+        switch await CameraAccess.request() {
+        case .granted:     showCamera = true
+        case .denied:      showCameraDenied = true
+        case .unavailable: break
         }
     }
 
@@ -376,6 +423,11 @@ struct ProfileView: View {
         guard let item = avatarPickerItem,
               let data = try? await item.loadTransferable(type: Data.self),
               let uiImage = UIImage(data: data) else { return }
+        await applyAvatar(uiImage)
+    }
+
+    /// One path for both sources: downscale, JPEG, store as a data URL.
+    private func applyAvatar(_ uiImage: UIImage) async {
         let maxDimension: CGFloat = 400
         let scale = min(1, maxDimension / max(uiImage.size.width, uiImage.size.height))
         let newSize = CGSize(width: uiImage.size.width * scale, height: uiImage.size.height * scale)

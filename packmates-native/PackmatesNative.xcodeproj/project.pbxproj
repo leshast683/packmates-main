@@ -88,6 +88,7 @@
 		7ED95F7381B8D2BAB0B72856 /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42769831D0757BF98DA2C88D /* ProfileView.swift */; };
 		F7C71B7707C97862C7F55F97 /* ContactSupportSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DBE3FEC3E2244DF0CA923C6 /* ContactSupportSheet.swift */; };
 		C5051259F13C648D6CD38DC7 /* PackmatesListSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38331AB3B7076A0EEDFDE4F1 /* PackmatesListSheet.swift */; };
+		DCD6EB9FC14D3D8F861799D8 /* AvatarCameraPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2C0B822E68CA41B59F58B5C /* AvatarCameraPicker.swift */; };
 		7F93135D10399BAEC771C595 /* DiscoverRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A29A8A4E0CF3FBC9C0DB21CE /* DiscoverRepositoryTests.swift */; };
 		801C6BBBC820EF801BB4C654 /* tokyo.jpg in Resources */ = {isa = PBXBuildFile; fileRef = F9C71BE60220E8FF1243623A /* tokyo.jpg */; };
 		802ACDFB54E43E92709117F2 /* PushNotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9F43CD6D87C1904B78B0021 /* PushNotificationService.swift */; };
@@ -279,6 +280,7 @@
 		42769831D0757BF98DA2C88D /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
 		0DBE3FEC3E2244DF0CA923C6 /* ContactSupportSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactSupportSheet.swift; sourceTree = "<group>"; };
 		38331AB3B7076A0EEDFDE4F1 /* PackmatesListSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackmatesListSheet.swift; sourceTree = "<group>"; };
+		B2C0B822E68CA41B59F58B5C /* AvatarCameraPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvatarCameraPicker.swift; sourceTree = "<group>"; };
 		4669051068792FBFD7BEE06C /* Translations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Translations.swift; sourceTree = "<group>"; };
 		478AC6BAB4D4C42867984F58 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
 		E8ECA1AEA224C868D4479F28 /* AuthChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthChrome.swift; sourceTree = "<group>"; };
@@ -835,6 +837,7 @@
 				F88F78912D2C3A1365BBE2CD /* ProfileViewModel.swift */,
 				0DBE3FEC3E2244DF0CA923C6 /* ContactSupportSheet.swift */,
 				38331AB3B7076A0EEDFDE4F1 /* PackmatesListSheet.swift */,
+				B2C0B822E68CA41B59F58B5C /* AvatarCameraPicker.swift */,
 			);
 			path = Profile;
 			sourceTree = "<group>";
@@ -1160,6 +1163,7 @@
 				DC50D1A35DFCAC82413AA0A6 /* ProfileViewModel.swift in Sources */,
 				F7C71B7707C97862C7F55F97 /* ContactSupportSheet.swift in Sources */,
 				C5051259F13C648D6CD38DC7 /* PackmatesListSheet.swift in Sources */,
+				DCD6EB9FC14D3D8F861799D8 /* AvatarCameraPicker.swift in Sources */,
 				BA605EA34B315818A9FF868B /* ContactSupportService.swift in Sources */,
 				B849DDBBC40DFE8120F78F0C /* PackingChangeBroadcast.swift in Sources */,
 				2CEACB67128359B37A528A73 /* ErrorLogService.swift in Sources */,
