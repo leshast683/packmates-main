@@ -103,5 +103,14 @@
     "layout": "float-right",
     "floatWidth": 300,
     "position": "middle"
+  },
+  "how-to-manage-trip-itinerary": {
+    "src": "/img/blog/manage-trip-itinerary.jpg",
+    "alt": "Four friends at a sunlit cafe table looking at one phone, with a shared itinerary above them listing a flight, a sightseeing stop, a meal and a hike - the first three ticked - and the trip's six travellers confirmed around it",
+    "width": 1000,
+    "height": 1000,
+    "layout": "float-right",
+    "floatWidth": 300,
+    "position": "middle"
   }
 }
