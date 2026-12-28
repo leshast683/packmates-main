@@ -8,6 +8,17 @@ import Foundation
 /// this actor queries the real repositories instead (same semantics, no
 /// local cache layer exists in this app's architecture — see
 /// ProfileRepository's doc comment for the same point).
+///
+/// Counts EVERY packed entry in `itemState`, including items no longer
+/// suggested for their trip. That deliberately differs from every "X of Y
+/// packed" display, which counts only currently-suggested items — see
+/// SuggestedTotalStore for why those had to be pinned down. Decision,
+/// 2026-12-28: leave this one alone. The displays answer "how far through
+/// this list am I", where an item that isn't on the list can't count. This
+/// answers "how much have you ever packed", where it did happen and
+/// un-counting it would walk people backwards through tiers they had
+/// already been told they'd reached. Both clients agree on this rule, so
+/// it isn't drift. Don't "fix" it.
 actor BadgeLevelsService {
     private let tripRepository = TripRepository()
     private let packingStateRepository = PackingStateRepository()
