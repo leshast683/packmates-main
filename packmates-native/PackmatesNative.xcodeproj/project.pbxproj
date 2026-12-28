@@ -71,6 +71,7 @@
 		666DB85C5E475410AF6938A1 /* ChangePasswordTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBA24C7498D0833E0B5041E7 /* ChangePasswordTests.swift */; };
 		6A6BA19300299D2393912D4C /* cancun.jpg in Resources */ = {isa = PBXBuildFile; fileRef = A52A62A42EC5ADA8778438DB /* cancun.jpg */; };
 		6B676EEA6193B72A348707A1 /* afternoon.png in Resources */ = {isa = PBXBuildFile; fileRef = EDCFB33FF6DA854E06FBDC9B /* afternoon.png */; };
+		FCDE1A9363BACAA2E38CE832 /* levelup_adventurer.png in Resources */ = {isa = PBXBuildFile; fileRef = 8040BCA484579E029BCBE526 /* levelup_adventurer.png */; };
 		6BE4E3940CC099DCE3115BD1 /* ProfileRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85D1371707CDF84D5E1B3F35 /* ProfileRepositoryTests.swift */; };
 		6BEBCD967A5242F171BD86CF /* TripProfileBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9E41F2C188B934E07EA0122 /* TripProfileBuilderTests.swift */; };
 		EFA91A326347C04416797A16 /* PackingIconAliasTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E3CECA78579386CEF6E27E1 /* PackingIconAliasTests.swift */; };
@@ -89,6 +90,7 @@
 		F7C71B7707C97862C7F55F97 /* ContactSupportSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DBE3FEC3E2244DF0CA923C6 /* ContactSupportSheet.swift */; };
 		C5051259F13C648D6CD38DC7 /* PackmatesListSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38331AB3B7076A0EEDFDE4F1 /* PackmatesListSheet.swift */; };
 		DCD6EB9FC14D3D8F861799D8 /* AvatarCameraPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2C0B822E68CA41B59F58B5C /* AvatarCameraPicker.swift */; };
+		B5EFFF5DAB377F20DB791727 /* LevelUpCelebration.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEF6D79915579464A47CF2AC /* LevelUpCelebration.swift */; };
 		7F93135D10399BAEC771C595 /* DiscoverRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A29A8A4E0CF3FBC9C0DB21CE /* DiscoverRepositoryTests.swift */; };
 		801C6BBBC820EF801BB4C654 /* tokyo.jpg in Resources */ = {isa = PBXBuildFile; fileRef = F9C71BE60220E8FF1243623A /* tokyo.jpg */; };
 		802ACDFB54E43E92709117F2 /* PushNotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9F43CD6D87C1904B78B0021 /* PushNotificationService.swift */; };
@@ -283,6 +285,7 @@
 		0DBE3FEC3E2244DF0CA923C6 /* ContactSupportSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactSupportSheet.swift; sourceTree = "<group>"; };
 		38331AB3B7076A0EEDFDE4F1 /* PackmatesListSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackmatesListSheet.swift; sourceTree = "<group>"; };
 		B2C0B822E68CA41B59F58B5C /* AvatarCameraPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvatarCameraPicker.swift; sourceTree = "<group>"; };
+		DEF6D79915579464A47CF2AC /* LevelUpCelebration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelUpCelebration.swift; sourceTree = "<group>"; };
 		4669051068792FBFD7BEE06C /* Translations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Translations.swift; sourceTree = "<group>"; };
 		478AC6BAB4D4C42867984F58 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
 		E8ECA1AEA224C868D4479F28 /* AuthChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthChrome.swift; sourceTree = "<group>"; };
@@ -407,6 +410,7 @@
 		EB237D6E8A7400EA83DC2171 /* PackingStatsBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackingStatsBar.swift; sourceTree = "<group>"; };
 		EBA24C7498D0833E0B5041E7 /* ChangePasswordTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangePasswordTests.swift; sourceTree = "<group>"; };
 		EDCFB33FF6DA854E06FBDC9B /* afternoon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = afternoon.png; sourceTree = "<group>"; };
+		8040BCA484579E029BCBE526 /* levelup_adventurer.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = levelup_adventurer.png; sourceTree = "<group>"; };
 		EFE18D66814C37E7BE0D958B /* real_member_colors.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = real_member_colors.json; sourceTree = "<group>"; };
 		F2895D8C5DB359417C8BD8EA /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		F299E22892C962EA5B7C3E27 /* PackingListViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackingListViewModelTests.swift; sourceTree = "<group>"; };
@@ -730,6 +734,7 @@
 			isa = PBXGroup;
 			children = (
 				EDCFB33FF6DA854E06FBDC9B /* afternoon.png */,
+				8040BCA484579E029BCBE526 /* levelup_adventurer.png */,
 				7EAA7DE508C81F730F9D82F3 /* evening.png */,
 				DE629FB9EA19BCB4BF299993 /* morning.png */,
 				A72F02E1C6D8C38B7F5F7BCA /* placeholderTrip.png */,
@@ -844,6 +849,7 @@
 				0DBE3FEC3E2244DF0CA923C6 /* ContactSupportSheet.swift */,
 				38331AB3B7076A0EEDFDE4F1 /* PackmatesListSheet.swift */,
 				B2C0B822E68CA41B59F58B5C /* AvatarCameraPicker.swift */,
+				DEF6D79915579464A47CF2AC /* LevelUpCelebration.swift */,
 			);
 			path = Profile;
 			sourceTree = "<group>";
@@ -1073,6 +1079,7 @@
 				36A198630A22B36A4C07ED25 /* activity_swimming.png in Resources */,
 				85DEBE4C179BDE2F82517D21 /* activity_themepark.png in Resources */,
 				6B676EEA6193B72A348707A1 /* afternoon.png in Resources */,
+				FCDE1A9363BACAA2E38CE832 /* levelup_adventurer.png in Resources */,
 				3F27DE600F94D6958E34EC0C /* bali.jpg in Resources */,
 				9E9E884DFCE95A646E3F5613 /* banff.jpg in Resources */,
 				9D3949266B6897411B505001 /* barcelona.jpg in Resources */,
@@ -1171,6 +1178,7 @@
 				F7C71B7707C97862C7F55F97 /* ContactSupportSheet.swift in Sources */,
 				C5051259F13C648D6CD38DC7 /* PackmatesListSheet.swift in Sources */,
 				DCD6EB9FC14D3D8F861799D8 /* AvatarCameraPicker.swift in Sources */,
+				B5EFFF5DAB377F20DB791727 /* LevelUpCelebration.swift in Sources */,
 				BA605EA34B315818A9FF868B /* ContactSupportService.swift in Sources */,
 				B849DDBBC40DFE8120F78F0C /* PackingChangeBroadcast.swift in Sources */,
 				2CEACB67128359B37A528A73 /* ErrorLogService.swift in Sources */,

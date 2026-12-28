@@ -139,6 +139,13 @@ final class ProfileViewModel {
         }
         totalItemsPacked = await badgeLevelsService.totalItemsPacked(userId: session.user.id)
         badgeTier = BadgeLevels.tier(for: totalItemsPacked)
+        /* This runs on launch and again on every packing change (Profile
+           re-loads on .packingStateDidChange), which makes it the one
+           place that always has a fresh total — the same reason web hangs
+           checkBadgeLevelUp() off its own recount. */
+        if let advanced = BadgeLevelUpTracker.tierIfAdvanced(to: badgeTier, userId: session.user.id) {
+            NotificationCenter.default.post(name: .badgeLevelDidAdvance, object: advanced)
+        }
 
         let tripRepository = TripRepository()
         let owned = (try? await tripRepository.fetchTrips()) ?? []

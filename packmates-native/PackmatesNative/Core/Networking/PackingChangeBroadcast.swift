@@ -39,6 +39,12 @@ extension Notification.Name {
     /// real thing — web shows one the moment `push()` accepts an entry,
     /// and the app showed nothing at all until you opened the bell.
     static let inAppNotificationDidArrive = Notification.Name("packmates.inAppNotificationDidArrive")
+
+    /// The packing tier actually advanced. Carries the `BadgeTier` as its
+    /// `object`. Posted rather than handled in place because the moment is
+    /// worth showing wherever the person happens to be — the tier is
+    /// recomputed by Profile, which is mounted but usually not on screen.
+    static let badgeLevelDidAdvance = Notification.Name("packmates.badgeLevelDidAdvance")
 }
 
 /// Collapses a burst of changes into one refresh.

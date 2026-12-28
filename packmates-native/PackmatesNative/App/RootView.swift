@@ -14,6 +14,8 @@ struct RootView: View {
     /// still on the splash or the person isn't signed in yet — in which
     /// case it waits for them instead of being dropped.
     @State private var pendingInviteCode: String?
+    /// The tier to celebrate, if one was just reached.
+    @State private var celebratingTier: BadgeTier?
 
     var body: some View {
         // Base layer behind every branch below, so the very first frame of
@@ -69,11 +71,23 @@ struct RootView: View {
                scene merely *inactive*, and shading on that would flash
                this over the UI every time one appeared, while the app
                switcher snapshot is taken only after backgrounding. */
+            /* Above every tab and the tab bar, below the privacy shade —
+               a celebration should never be the thing left on screen in
+               the app switcher. */
+            if let tier = celebratingTier {
+                LevelUpCelebration(tier: tier) { celebratingTier = nil }
+                    .zIndex(50)
+            }
+
             if privacyShade {
                 SplashView()
                     .transition(.identity)
                     .zIndex(99)
             }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .badgeLevelDidAdvance)) { note in
+            guard let tier = note.object as? BadgeTier else { return }
+            celebratingTier = tier
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
             privacyShade = true

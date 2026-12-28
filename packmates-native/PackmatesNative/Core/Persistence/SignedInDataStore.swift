@@ -32,6 +32,7 @@ enum SignedInDataStore {
         "pm_trip_shared_",    // PackingListViewModel's resolved list gender
         "pm_wx_live_",        // LiveWeatherStore
         "pm_pack_total_",     // SuggestedTotalStore
+        "pm_last_badge_tier_", // BadgeLevelUpTracker
     ]
 
     /// Called on sign-out, before anything else can read a stale value.
