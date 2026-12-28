@@ -231,7 +231,19 @@ final class HomeViewModel {
             TripProfileInput(destination: trip.destination, fromDate: trip.fromDate, destinationCountry: trip.destinationCountry, activityCategories: trip.activityCategories, id: trip.id, weatherTags: trip.weatherTags)
         )
         let keys = PackingListEngine.suggestedItemKeys(profile: profile, userGender: userGender, dismissed: state.dismissed, customItems: state.customItems)
-        let packedCount = state.itemState.values.filter(\.packed).count
+        /* Both numbers from the packing list when it has counted this trip,
+           because it knows the resolved list gender and has the live
+           forecast; this recomputation has neither. Taking only the total
+           from it and counting packed here was the bug — `itemState` holds
+           packed items that aren't suggested (anything off the AI shelf,
+           anything that stopped being suggested after a trip edit), so the
+           ring could read higher than the packing list, or past its own
+           total. The fallback counts both over the same keys. */
+        if let stored = SuggestedTotalStore.get(tripId: trip.id),
+           let storedPacked = SuggestedTotalStore.getPacked(tripId: trip.id) {
+            return (storedPacked, stored)
+        }
+        let packedCount = keys.filter { state.itemState[$0]?.packed == true }.count
         return (packedCount, keys.count)
     }
 

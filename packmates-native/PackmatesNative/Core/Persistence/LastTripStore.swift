@@ -24,7 +24,7 @@ enum LastTripStore {
     }
 }
 
-/// What the packing list last counted as this trip's suggested total.
+/// Both halves of "X of Y packed", as the packing list last counted them.
 ///
 /// Mirrors web, where packing-list.js writes `suggestedTotal` into
 /// `pm_pack_<tripId>` and profile.html simply reads it back rather than
@@ -32,17 +32,45 @@ enum LastTripStore {
 /// viewer's own gender instead of the trip's resolved one, and it could
 /// run before anything had fetched the live forecast — so a trip the
 /// packing list called 92 showed as 90 under "Recent Packing Lists".
+///
+/// `packed` is here for a second reason. Every other screen counted it as
+/// "every entry in itemState that is packed", while the packing list
+/// counts "every SUGGESTED item that is packed" — and those are not the
+/// same set. Pack something off the AI shelf (deliberately excluded from
+/// the total), or edit a trip so an item you had already packed is no
+/// longer suggested, and the dashboard ring and the Profile row start
+/// reporting a bigger number than the packing list for the same trip.
+/// Nothing guarantees packed ≤ total that way; "92 of 89" is reachable.
+/// One writer owns both numbers now, and they are counted over the same
+/// set of keys.
 enum SuggestedTotalStore {
-    private static func key(_ tripId: String) -> String { "pm_pack_total_\(tripId)" }
+    private static func totalKey(_ tripId: String) -> String { "pm_pack_total_\(tripId)" }
+    private static func packedKey(_ tripId: String) -> String { "pm_pack_packed_\(tripId)" }
 
     static func get(tripId: String) -> Int? {
-        let value = UserDefaults.standard.integer(forKey: key(tripId))
+        let value = UserDefaults.standard.integer(forKey: totalKey(tripId))
         return value > 0 ? value : nil
     }
 
-    static func set(_ total: Int, tripId: String) {
-        guard total > 0, get(tripId: tripId) != total else { return }
-        UserDefaults.standard.set(total, forKey: key(tripId))
-        NotificationCenter.default.post(name: .suggestedTotalDidChange, object: nil)
+    /// nil when this trip's list has never been opened. Zero is a real
+    /// answer — nothing packed yet — so presence is checked rather than
+    /// leaning on `integer(forKey:)`, which returns 0 for a missing key.
+    static func getPacked(tripId: String) -> Int? {
+        let defaults = UserDefaults.standard
+        guard defaults.object(forKey: packedKey(tripId)) != nil else { return nil }
+        return defaults.integer(forKey: packedKey(tripId))
+    }
+
+    static func set(total: Int, packed: Int, tripId: String) {
+        let defaults = UserDefaults.standard
+        /* Only the total is broadcast. Packed changes on every tap, and
+           waking Profile up to re-read itself that often would be a lot of
+           work to show a number the screens already refresh on
+           packingStateDidChange. */
+        if total > 0, get(tripId: tripId) != total {
+            defaults.set(total, forKey: totalKey(tripId))
+            NotificationCenter.default.post(name: .suggestedTotalDidChange, object: nil)
+        }
+        defaults.set(packed, forKey: packedKey(tripId))
     }
 }

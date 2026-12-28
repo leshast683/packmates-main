@@ -333,6 +333,13 @@ function updateCounts() {
             const raw = JSON.parse(localStorage.getItem(_PACK_KEY) || '{}');
             raw.suggestedTotal  = all.length;
             raw.totalSuggested  = totalForPct; // full count (includes dismissed)
+            /* The other half of "X of Y". Every other page counted X as
+               "every entry in itemState that is packed", which is a
+               different set from the suggested keys Y is counted over:
+               itemState also holds items a trip edit stopped suggesting.
+               So the dashboard and Profile could report more packed than
+               the list has to pack. This is the number this page shows. */
+            raw.packedCount     = packed;
             localStorage.setItem(_PACK_KEY, JSON.stringify(raw));
         } catch(e) {}
     }

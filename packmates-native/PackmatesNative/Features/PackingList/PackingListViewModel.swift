@@ -375,9 +375,11 @@ final class PackingListViewModel {
            list both called 90. */
         totalCount = keys.count
         packedCount = keys.filter { (itemState[$0]?.packed ?? false) }.count
-        // Profile's "Recent Packing Lists" reads this back rather than
-        // recomputing, the same way profile.html reads suggestedTotal.
-        SuggestedTotalStore.set(totalCount, tripId: trip.id)
+        /* Home's ring and Profile's "Recent Packing Lists" read both of
+           these back rather than recomputing — see SuggestedTotalStore for
+           why counting packed items their own way let them disagree with
+           this screen about the same trip. */
+        SuggestedTotalStore.set(total: totalCount, packed: packedCount, tripId: trip.id)
     }
 
     // MARK: AI hints

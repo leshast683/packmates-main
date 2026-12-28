@@ -467,6 +467,24 @@
       if (!result.success) { msg.className = 'msg error'; msg.textContent = result.error; }
     }
 
+    /* "<message> <Resend>" where the link carries the typed email.
+       Built as DOM nodes rather than an innerHTML template. It used to be
+       interpolated into an inline onclick, escaped for single quotes only
+       — but the attribute is delimited by double quotes, so an email
+       containing one broke out of it and anything after was parsed as
+       markup. Only ever self-inflicted, since the string is whatever the
+       person typed into their own login box and nothing prefills that
+       field from the URL. Still an injection, and there is no reason to
+       hand-escape a value when the DOM will take it verbatim. */
+    function showResendLink(msg, text, email, linkText) {
+      msg.textContent = text + ' ';
+      const a = document.createElement('a');
+      a.href = '#';
+      a.textContent = linkText;
+      a.addEventListener('click', (ev) => resendConfirmation(ev, email));
+      msg.appendChild(a);
+    }
+
     async function resendConfirmation(e, email) {
       e.preventDefault();
       const msg = document.getElementById('msg');
@@ -476,10 +494,10 @@
       const result = await Auth.resendConfirmation(email);
       if (result.success) {
         msg.className = 'msg success';
-        msg.innerHTML = tr('login.confirmationResent');
+        msg.textContent = tr('login.confirmationResent');
       } else {
         msg.className = 'msg error';
-        msg.innerHTML = `${tr('login.failedToResend', { error: result.error })} <a href="#" onclick="resendConfirmation(event,'${email.replace(/'/g,"\\'")}')">${tr('login.tryAgain')}</a>`;
+        showResendLink(msg, tr('login.failedToResend', { error: result.error }), email, tr('login.tryAgain'));
       }
     }
 
@@ -523,7 +541,7 @@
         }, 700);
       } else if (result.error === 'EMAIL_NOT_CONFIRMED') {
         msg.className = 'msg error';
-        msg.innerHTML = `${tr('login.confirmEmailFirst')} <a href="#" onclick="resendConfirmation(event,'${email.replace(/'/g,"\\'")}')">${tr('login.resendEmail')}</a>`;
+        showResendLink(msg, tr('login.confirmEmailFirst'), email, tr('login.resendEmail'));
       } else {
         const fails = parseInt(sessionStorage.getItem('pm_login_fails') || '0', 10) + 1;
         if (fails >= 5) {

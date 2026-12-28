@@ -17,7 +17,7 @@ struct SignedInDataStoreTests {
                          dismissed: [], customItems: [:], finished: false)
         LastTripStore.set(tripId, userId: userA)
         LiveWeatherStore.set(LiveWeatherFlags(rainy: true), tripId: tripId)
-        SuggestedTotalStore.set(92, tripId: tripId)
+        SuggestedTotalStore.set(total: 92, packed: 11, tripId: tripId)
         UserDefaults.standard.set("female", forKey: "pm_trip_shared_\(tripId)")
     }
 
@@ -48,12 +48,14 @@ struct SignedInDataStoreTests {
         #expect(LastTripStore.get(userId: userA) == tripId)
         #expect(LiveWeatherStore.get(tripId: tripId) != nil)
         #expect(SuggestedTotalStore.get(tripId: tripId) == 92)
+        #expect(SuggestedTotalStore.getPacked(tripId: tripId) == 11)
 
         SignedInDataStore.clearAll()
 
         #expect(LastTripStore.get(userId: userA) == nil)
         #expect(LiveWeatherStore.get(tripId: tripId) == nil)
         #expect(SuggestedTotalStore.get(tripId: tripId) == nil)
+        #expect(SuggestedTotalStore.getPacked(tripId: tripId) == nil)
         #expect(UserDefaults.standard.string(forKey: "pm_trip_shared_\(tripId)") == nil)
     }
 

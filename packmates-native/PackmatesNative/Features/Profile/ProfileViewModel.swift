@@ -38,7 +38,15 @@ final class ProfileViewModel {
     /// True once the profile has loaded at least once this session.
     private var didLoadProfile = false
     var badgeTier: BadgeTier = BadgeLevels.tiers[0]
+    /// Lifetime, across every trip. Drives the level bar and nothing else.
     var totalItemsPacked = 0
+    /// What the "Items Packed · Current trip" card shows.
+    ///
+    /// It used to show `totalItemsPacked`, which is the lifetime figure —
+    /// so the card read one number and its own subtitle promised another.
+    /// Invisible with one trip, wrong with two. profile.html has always
+    /// counted the current trip here.
+    var currentTripPacked = 0
     var isSaving = false
     var isDeletingAccount = false
     var statTrips = 0
@@ -162,6 +170,7 @@ final class ProfileViewModel {
             }
         }
 
+        computeCurrentTripPacked(userId: session.user.id, states: states)
         heroPhotoURL = Self.mostRelevantTrip(trips)?.imageUrl
         computePackingStreak(trips: trips)
         computeTravelStyle(trips: trips)
@@ -248,6 +257,23 @@ final class ProfileViewModel {
         }
     }
 
+    /// The "Items Packed · Current trip" card, which means the trip the
+    /// Packing tab would resume — profile.html reads `currentTrip` for
+    /// exactly this, and LastTripStore is this app's `currentTrip`.
+    ///
+    /// Falls back to whatever the packing list last counted; recomputing
+    /// here would need the trip's resolved list gender and its live
+    /// forecast, neither of which this screen has.
+    private func computeCurrentTripPacked(userId: UUID, states: [String: PackingState]) {
+        guard let tripId = LastTripStore.get(userId: userId) else {
+            currentTripPacked = 0
+            return
+        }
+        currentTripPacked = SuggestedTotalStore.getPacked(tripId: tripId)
+            ?? states[tripId]?.itemState.values.filter(\.packed).count
+            ?? 0
+    }
+
     /// Port of profile.html's loadRecentTrips() - 4 most recent trips with
     /// their packed/total item counts.
     ///
@@ -264,7 +290,6 @@ final class ProfileViewModel {
         recentTrips = sorted.map { t in
             let state = states[t.id]
             let itemState = state?.itemState ?? [:]
-            let packed = itemState.values.filter(\.packed).count
             // Named tripProfile, not profile: `profile` is this view model's
             // own user Profile, and shadowing it here is what made
             // `profile.gender` resolve against the wrong type.
@@ -286,8 +311,23 @@ final class ProfileViewModel {
                the trip's resolved list gender and has the live forecast
                in hand, neither of which this recomputation does. The
                engine count stays as the fallback for a trip whose list
-               has never been opened. */
-            let total = SuggestedTotalStore.get(tripId: t.id) ?? suggested.count
+               has never been opened.
+               Both numbers come from there together: taking the total from
+               the packing list while counting packed from every entry in
+               itemState mixed two different sets, and `itemState` holds
+               packed items the list doesn't suggest — anything off the AI
+               shelf, anything a trip edit stopped suggesting. That read
+               high, and could read past the total. */
+            let total: Int, packed: Int
+            if let storedTotal = SuggestedTotalStore.get(tripId: t.id),
+               let storedPacked = SuggestedTotalStore.getPacked(tripId: t.id) {
+                // Taken together or not at all — one from each source would
+                // be the same mixing of sets this is meant to stop.
+                (total, packed) = (storedTotal, storedPacked)
+            } else {
+                total = suggested.count
+                packed = suggested.filter { itemState[$0]?.packed == true }.count
+            }
             return ProfileRecentTrip(trip: t, packed: packed, total: total)
         }
     }

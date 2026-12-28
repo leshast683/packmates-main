@@ -169,3 +169,53 @@ struct PackingListEngineTests {
         #expect(Set(before).subtracting(after) == [key])
     }
 }
+
+/// The arithmetic behind every "X of Y packed" on every screen.
+///
+/// `itemState` is not a subset of the suggested list. It keeps whatever
+/// the user has touched, which includes items off the AI shelf (left out
+/// of the total on purpose) and items a trip edit stopped suggesting.
+/// Counting Y over the suggested keys while counting X over all of
+/// `itemState` mixes two different sets, and the dashboard ring, the
+/// Profile row and the packing list each used to pick their own.
+@Suite("Packed-count arithmetic")
+struct PackedCountArithmeticTests {
+    private func hawaii() -> TripProfile { PackingListEngineTests.hawaiiProfile() }
+
+    @Test("counting every packed entry can report more packed than exist to pack")
+    func countingAllEntriesOverruns() {
+        let profile = hawaii()
+        let keys = PackingListEngine.suggestedItemKeys(profile: profile, userGender: "", dismissed: [])
+
+        // Everything suggested is packed, plus three things that are not
+        // suggested at all — an AI shelf item and two from a category this
+        // trip doesn't call for.
+        var itemState: [String: ItemState] = [:]
+        for key in keys { itemState[key] = ItemState(packed: true, qty: 1) }
+        for stray in ["AI::Type-G Adapter",
+                      PackingListEngine.itemKey(.snowyWeather, "Snow Boots"),
+                      PackingListEngine.itemKey(.snowSports, "Ski Goggles")] {
+            #expect(!keys.contains(stray), "fixture assumes \(stray) isn't suggested for Hawaii in July")
+            itemState[stray] = ItemState(packed: true, qty: 1)
+        }
+
+        let countingEveryEntry = itemState.values.filter(\.packed).count
+        let countingSuggested = keys.filter { itemState[$0]?.packed == true }.count
+
+        #expect(countingEveryEntry == keys.count + 3)
+        #expect(countingEveryEntry > keys.count)   // "92 of 89"
+        #expect(countingSuggested == keys.count)   // the honest answer
+    }
+
+    @Test("packed never exceeds total when both are counted over the suggested keys")
+    func countingSuggestedCannotOverrun() {
+        let profile = hawaii()
+        let keys = PackingListEngine.suggestedItemKeys(profile: profile, userGender: "", dismissed: [])
+        var itemState: [String: ItemState] = ["AI::Packing Cubes": ItemState(packed: true, qty: 1)]
+        for key in keys.prefix(5) { itemState[key] = ItemState(packed: true, qty: 1) }
+
+        let packed = keys.filter { itemState[$0]?.packed == true }.count
+        #expect(packed == 5)
+        #expect(packed <= keys.count)
+    }
+}

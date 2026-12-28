@@ -1274,8 +1274,22 @@
       if (!trips.length) { c.innerHTML = `<div class="list-empty">${tr('profile.timeline.empty')} <a href="newTrip.html" target="_top" style="color:#7cc63e;text-decoration:none;font-weight:600">${tr('profile.recentLists.createOne')}</a></div>`; return; }
       c.innerHTML = trips.map(t => {
         const pd      = JSON.parse(localStorage.getItem(`pm_pack_${t.id}`) || '{}');
-        const total   = pd.totalSuggested ?? pd.suggestedTotal ?? Object.keys(pd.itemState || {}).length;
-        const packed  = Object.values(pd.itemState || {}).filter(v => v?.packed).length;
+        /* suggestedTotal, not totalSuggested. The two names look
+           interchangeable and are not: packing-list.js writes
+           `totalSuggested` twice with different meanings — the plain
+           suggested count when it broadcasts state, and that count plus
+           the dismissed items when it saves after a render — while
+           tripPreview.html writes the plain count under the same name.
+           Which definition a trip ends up holding depends on which page
+           touched it last. `suggestedTotal` only ever means the number
+           this row is trying to show: what the packing list calls TOTAL. */
+        const total   = pd.suggestedTotal ?? pd.totalSuggested ?? Object.keys(pd.itemState || {}).length;
+        /* Both numbers from the packing list together, or neither. Counting
+           packed from every entry in itemState while taking the total from
+           the list mixes two different sets — itemState keeps items the
+           list no longer suggests — so this row could read higher than the
+           list itself, or past its own total. */
+        const packed  = pd.packedCount ?? Object.values(pd.itemState || {}).filter(v => v?.packed).length;
         const pct     = PackingMath.calcPackedPct(packed, total);
         const dates   = t.fromDate && t.toDate ? `${fmtDate(t.fromDate)} – ${fmtDate(t.toDate)}` : tr('profile.recentLists.datesTbd');
         const img     = t.imageUrl ? `<img src="${escapeHtml(t.imageUrl)}" alt="${escapeHtml(t.destination || '')}" loading="lazy" onerror="this.style.display='none'">` : '';

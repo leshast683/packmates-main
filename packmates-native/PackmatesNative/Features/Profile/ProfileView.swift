@@ -443,7 +443,7 @@ struct ProfileView: View {
     private var statsRow: some View {
         HStack(spacing: 8) {
             statCard(icon: "calendar", value: "\(viewModel.statTrips)", label: language.tr("profile.stats.trips"), sub: language.tr("profile.stats.allTime"))
-            statCard(icon: "suitcase.fill", value: "\(viewModel.totalItemsPacked)", label: language.tr("profile.stats.itemsPacked"), sub: language.tr("profile.stats.currentTrip"))
+            statCard(icon: "suitcase.fill", value: "\(viewModel.currentTripPacked)", label: language.tr("profile.stats.itemsPacked"), sub: language.tr("profile.stats.currentTrip"))
             statCard(icon: "globe", value: "\(viewModel.statDestinations)", label: language.tr("profile.stats.destinations"), sub: language.tr("profile.stats.explored"))
             statCard(icon: "person.2.fill", value: "\(viewModel.statPackmates)", label: language.tr("profile.stats.packmates"), sub: language.tr("profile.stats.viewAll"))
         }
