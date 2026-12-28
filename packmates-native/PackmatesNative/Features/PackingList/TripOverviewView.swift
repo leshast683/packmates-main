@@ -28,6 +28,7 @@ struct TripOverviewView: View {
     @State private var newActivityName = ""
     @State private var newActivityType = activityTypeOptions[0]
     @State private var showingCopiedToast = false
+    @State private var showMembersSheet = false
     @State private var language = LanguageManager.shared
     @State private var tempUnit = TempUnitManager.shared
 
@@ -165,7 +166,21 @@ struct TripOverviewView: View {
         .padding(.horizontal, 16)
     }
 
+    /// Tapping the members box opens the roster, where an owner can add a
+    /// packmate or remove someone — the two things tripPreview.html could
+    /// do and this screen could only show.
     private var membersBox: some View {
+        Button { showMembersSheet = true } label: { membersBoxContent }
+            .buttonStyle(.plain)
+            .sheet(isPresented: $showMembersSheet) {
+                TripMembersSheet(trip: trip) {
+                    Task { await load() }
+                    NotificationCenter.default.post(name: .tripsDidChange, object: nil)
+                }
+            }
+    }
+
+    private var membersBoxContent: some View {
         VStack(spacing: 8) {
             Text(language.tr("tripPreview.tripMembers").uppercased())
                 .font(.montserrat(.heavy, size: 10)).tracking(1).foregroundStyle(Brand.textTertiary)

@@ -142,7 +142,7 @@ actor TripRepository {
         return OwnedTrip(trip: row.data, ownerId: row.userId)
     }
 
-    struct TripMember: Decodable, Sendable {
+    struct TripMember: Decodable, Sendable, Identifiable {
         let userId: UUID
         let name: String?
         /// Optional on purpose. get_trip_member_profiles only started
@@ -150,7 +150,14 @@ actor TripRepository {
         /// one — in both cases this decodes as nil and the caller falls
         /// back to the old both-genders union rather than guessing.
         let gender: String?
-        enum CodingKeys: String, CodingKey { case userId = "user_id", name, gender }
+        /// "owner" or "member". The RPC has always returned it; nothing
+        /// native decoded it until member management needed to know who is
+        /// allowed to remove whom.
+        let role: String?
+        let avatar: String?
+        var id: UUID { userId }
+        var isOwner: Bool { role == "owner" }
+        enum CodingKeys: String, CodingKey { case userId = "user_id", name, gender, role, avatar }
     }
 
     /// Real trip-mates (name only) — same `get_trip_member_profiles` RPC
@@ -183,5 +190,37 @@ actor TripRepository {
             .rpc("get_my_packmates")
             .execute()
             .value
+    }
+
+    // MARK: - Member management (owner only)
+
+    /// Adds someone already in the caller's packmates list straight to a
+    /// trip, rather than making them go through an invite link. Port of
+    /// auth.js's `DB.addPackmateToTrip`.
+    ///
+    /// Both of these are guarded server-side: the RPCs check that the
+    /// caller owns the trip, so the owner-only UI is a courtesy, not the
+    /// control.
+    func addPackmate(tripId: String, userId: UUID) async throws {
+        struct Params: Encodable {
+            let pTripId: String
+            let pUserId: UUID
+            enum CodingKeys: String, CodingKey { case pTripId = "p_trip_id", pUserId = "p_user_id" }
+        }
+        try await supabase
+            .rpc("add_packmate_to_trip", params: Params(pTripId: tripId, pUserId: userId))
+            .execute()
+    }
+
+    /// Port of auth.js's `DB.removeMember`.
+    func removeMember(tripId: String, userId: UUID) async throws {
+        struct Params: Encodable {
+            let pTripId: String
+            let pUserId: UUID
+            enum CodingKeys: String, CodingKey { case pTripId = "p_trip_id", pUserId = "p_user_id" }
+        }
+        try await supabase
+            .rpc("remove_trip_member", params: Params(pTripId: tripId, pUserId: userId))
+            .execute()
     }
 }

@@ -33,6 +33,22 @@ const { TRANSLATIONS, ITEM_TRANSLATIONS } = new Function(i18nSrc + '; return { T
 
 const LANGUAGES = ['en', 'es', 'uk', 'pt', 'de', 'fr', 'ja'];
 
+/* Strings the app has and the website doesn't.
+ *
+ * This generator rewrites Translations.swift wholesale from lib/i18n.js,
+ * so anything the app needs that the site has no use for was silently
+ * deleted the next time anyone ran it — which is exactly what happened:
+ * the camera-permission strings, the join-trip sheet and the welcome
+ * hero all vanished in one run, and nothing failed, because a missing
+ * key falls back to the key itself at runtime.
+ *
+ * Keeping them here means the file stays genuinely generated AND the
+ * app's own strings survive. Add native-only strings here, not to the
+ * .swift file. The guard below refuses to write if the existing file
+ * holds a key that is in neither source, which is the same mistake
+ * caught earlier instead of later. */
+const NATIVE_ONLY = require('./native-only-strings.json');
+
 function swiftStringLiteral(s) {
   return JSON.stringify(s); // JSON string escaping is a valid Swift string literal superset for our content (no control chars expected)
 }
@@ -52,9 +68,31 @@ function swiftStringLiteral(s) {
 enum Translations {
     static let dict: [String: [String: String]] = [\n`;
 
+  /* Refuse to silently drop anything. Every key already in the file must
+     come from one of the two sources; if it doesn't, it was hand-added
+     and this run would delete it. */
+  const existingPath = path.join(OUT_DIR, 'Translations.swift');
+  if (fs.existsSync(existingPath)) {
+    const existing = fs.readFileSync(existingPath, 'utf8');
+    const existingKeys = new Set([...existing.matchAll(/^\s*"([^"]+)":\s*"/gm)].map((m) => m[1]));
+    const known = new Set([
+      ...LANGUAGES.flatMap((l) => Object.keys(TRANSLATIONS[l] || {})),
+      ...LANGUAGES.flatMap((l) => Object.keys(NATIVE_ONLY[l] || {})),
+      ...LANGUAGES,
+    ]);
+    const orphans = [...existingKeys].filter((k) => !known.has(k));
+    if (orphans.length) {
+      console.error('Refusing to write: these keys exist in Translations.swift but in neither');
+      console.error('lib/i18n.js nor native-only-strings.json, so this run would delete them:');
+      orphans.forEach((k) => console.error('   ' + k));
+      console.error('\nAdd them to packmates-native/Scripts/native-only-strings.json and re-run.');
+      process.exit(1);
+    }
+  }
+
   let totalKeys = 0;
   for (const lang of LANGUAGES) {
-    const entries = TRANSLATIONS[lang] || {};
+    const entries = { ...(TRANSLATIONS[lang] || {}), ...(NATIVE_ONLY[lang] || {}) };
     out += `        "${lang}": [\n`;
     for (const [key, value] of Object.entries(entries)) {
       const converted = value

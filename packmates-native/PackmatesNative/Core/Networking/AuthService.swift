@@ -138,6 +138,11 @@ actor AuthService {
                 return .failure("EMAIL_NOT_CONFIRMED")
             }
             if msg.contains("invalid login") || msg.contains("invalid_credentials") {
+                /* Same report auth.js makes on a failed web login. Only
+                   for a genuinely wrong credential — not for an
+                   unconfirmed email, and not for a network error, neither
+                   of which says anything about someone guessing. */
+                SecurityEventService.shared.reportLoginFailed(email: normEmail)
                 return .failure(Self.invalidCredentialsNudge)
             }
             return .failure(error.errorDescription ?? "Login failed. Please try again.")
