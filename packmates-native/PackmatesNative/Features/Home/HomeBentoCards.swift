@@ -635,6 +635,14 @@ struct TripGridCardView: View {
                     .brightness(isPast ? -0.12 : 0)
                 }
                 .clipped()
+                /* .clipped() clips DRAWING, not hit-testing. A landscape
+                   photo scaledToFill into a 110pt-tall frame is ~247pt
+                   tall, so it overhangs ~68pt above and below — and the
+                   enclosing link kept taking taps out there, over the card
+                   ABOVE this one. That is why the bin on another trip did
+                   nothing: the tap never reached it, it opened the active
+                   trip instead. Pin the hit region to the frame. */
+                .contentShape(Rectangle())
                 .overlay(alignment: .topLeading) { badge }
 
             Text(owned.trip.name?.isEmpty == false ? owned.trip.name! : owned.trip.destination)
@@ -644,6 +652,9 @@ struct TripGridCardView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 16).padding(.top, 14).padding(.bottom, 8)
         }
+        // Belt and braces with the photo's own: the whole label takes taps
+        // only inside its laid-out frame, never from a neighbouring card.
+        .contentShape(Rectangle())
     }
 
     /// Dates and the days-away chip — the other half of the link, sharing
@@ -657,6 +668,7 @@ struct TripGridCardView: View {
             }
         }
         .lineLimit(1)
+        .contentShape(Rectangle())
     }
 
     /// Port of index.css's .trip-card-badge. The web's third state,

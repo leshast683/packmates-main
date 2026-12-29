@@ -77,11 +77,19 @@ struct HomeView: View {
             .onReceive(NotificationCenter.default.publisher(for: .packingStateDidChange)) { _ in
                 refreshCoalescer.schedule { await viewModel.load() }
             }
-            .alert("Error", isPresented: .init(get: { viewModel.errorMessage != nil }, set: { _ in viewModel.errorMessage = nil })) {
-                Button("OK") {}
-            } message: {
-                Text(viewModel.errorMessage ?? "")
-            }
+        }
+        /* On the stack, NOT on the Group the delete confirmation sits on.
+           Two .alert modifiers applied to the same view do not both work —
+           SwiftUI keeps the outermost and the inner one never presents. For
+           a while this one silently ate the delete confirmation: the bin
+           fired, tripPendingDelete was set, and no alert appeared. It only
+           started when the confirmation became an .alert; as a
+           .confirmationDialog it was a different modifier and the two
+           coexisted. Keep them on separate views. */
+        .alert("Error", isPresented: .init(get: { viewModel.errorMessage != nil }, set: { _ in viewModel.errorMessage = nil })) {
+            Button("OK") {}
+        } message: {
+            Text(viewModel.errorMessage ?? "")
         }
     }
 
